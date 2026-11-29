@@ -1288,6 +1288,24 @@
       "repo": "servicenow-sub-agent",
       "task": "PTD-148: research-items.jsonのsysId重複の自動除去",
       "note": "48a742f、ユーザーが完了を了承(計画#66)。"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-152: 全リポジトリの読み取り点検(鍵の漏えい・乗っ取り)",
+      "note": "ユーザーが完了を了承。"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "servicenow-sub-agent",
+      "task": "PTD-147: AIBLをServiceNowの日次収集に追加",
+      "note": "収集の継続を確認、ユーザーが完了を了承。"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-155: plugin-rolloutスキルに注意書きを追加",
+      "note": "36d9773、ユーザー判断「②」。"
     }
   ]
 }

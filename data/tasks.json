@@ -7818,16 +7818,16 @@
       "repo": "servicenow-sub-agent",
       "category": "feature",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "ユーザー確認待ち: 収集の継続を確認済み、完了にしてよいか。",
+      "nextAction": "なし(完了)",
       "note": "ユーザー「どんな情報が習得できるかと、これもservicenowで情報収集したい」→A「タイトルとURLだけ(推奨)」→実装案「この案で実装(推奨)」(2026-11-21)。AIBL内容はCodexで公式ページ確認(無料会員でニュース読み放題・MCP APIキー発行可・RSS無し・規約第6条)。",
       "detail": "RSSが無いため公式MCP(https://aibl-portal.com/api/mcp)のlist_newsをJSON-RPC tools/call単発(POST)で呼ぶ。REST Message「AI Research - AIBL」/news、システムプロパティaibl.api_key(password2、GitHub Secrets AIBL_API_KEY→setup_aibl_api_key.mjs)、fetchAiblNews(Authorizationヘッダー、SSE/JSON両対応、直近30日・50件、category 2、要約は保存せずAIBLカテゴリ名のみ)を実装(4bc23dc)。servicenow-setup run 35で3つとも作成・同期成功。MCPの最新記事が11/06まで(原因未確認)のため取得範囲を30日とした。",
       "output": "servicenow-sub-agent 4bc23dc",
-      "updated": "2026-11-25",
+      "updated": "2026-11-29",
       "checkHistory": [
         {
           "date": "2026-11-21",
@@ -7836,6 +7836,10 @@
         {
           "date": "2026-11-25",
           "summary": "夜間収集のAIBL記事が61件(前回50件)・最新11/24に増え、収集の継続を確認。11/7〜11/22の空白はAIBL側のlist_newsでも該当期間が0件だったため。"
+        },
+        {
+          "date": "2026-11-29",
+          "summary": "ユーザー「完了でよい」で完了を了承。"
         }
       ]
     },
@@ -7979,11 +7983,11 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "ユーザー確認待ち: 【相談11/28 12:25】変更案A(アプリ開発の指示文に「GitHub最新を優先・添付は予備」を追加)・B(AGENTS.md等に「音声中もGitHubを読める」と記載)・C(添付は予備として残す)を入れるか、PTD-151への記録でよいか(選択肢の画面が途中で閉じて未回答)。その後、アプリ開発Projectで要件定義を音声で試す。",
+      "nextAction": "ユーザー作業: docs/chatgpt-project-instructions.mdの枠の中をChatGPTのProject「アプリ開発」の指示に貼り直し、音声で要件定義を試して【実装引き継ぎ】をマネージャールームに貼る。",
       "note": "ユーザー指示「会話しながら遣り取りをする」(音声会話はClaudeではできないためChatGPT)、「chat GPT側にもgit hub更新させるようにすればいいよね？」、「codex側からclaude codeに連携はできないのかな？難しそうなら、claude codeのマネージャアプリへの実装引継ぎプロンプトを最後に作成することをルール化して」。選択「この形で反映(推奨)」、B(Codexの取り込み依頼をきっかけに即時取り込み、試験提供の機能)は「後で試す(推奨)」。音声の3時間上限後は、同じ会話を文字で続けられる(OpenAIヘルプ)。",
       "detail": "CodexからClaude Codeへ直接渡す公式の機能は確認できなかったため、①Claude以外のAIはdata/inbox/だけに書ける(ルール34変更)、②聞き取りの最後に必ず「Claude Codeのマネージャールームへの実装引き継ぎプロンプト」を出す(ルール化)、③毎晩0:05の日次ログ手順9bでinboxを取り込む、の3点で連携する形にした(9c27fc3、trig_013ikFJFo9uJtnc4PqHjSPb5を更新)。ChatGPT Projectに貼る指示文の正本はdocs/chatgpt-project-instructions.md。実装はユーザーの確認後に開始する。 11/23追記: 自動化(B=Codex経由でGitHubのアクションからClaudeの定期タスクを外部API(/fire)で起動、A=自作GPTのアクション→GAS)を調べたが、ChatGPTのチャットからCodexへ自動で渡す公式機能が無く、自作GPTは音声会話中にアクションを使えない(旧音声は2026-12-11終了予定)ため見送り、貼り付け方式に決定。Claude側で要件定義を起動されたらChatGPTでもできると案内するルールを追加(ルール34追記・new-app-kickoff手順0、44decaa)。音声相談用のProject「ServiceNow相談」(3d17d71)と「相談(実績・ナレッジ活用)」(ce87258、当初の『実績相談』から趣旨変更)の指示文を追加し、ユーザーが3つのProjectを作成。「相談」Projectからの引き継ぎで、ChatGPTのGitHub連携が24リポジトリと最新のAGENTS.mdを読めることを確認(貼り付けで通しの流れが初めて動いた)。",
       "output": "data/claude-core-rules.md(ルール34)、AGENTS.md、data/ai-config.json、data/inbox/README.md、data/inbox/_template.json、docs/chatgpt-project-instructions.md、docs/chatgpt-project-servicenow.md、docs/chatgpt-project-consult.md、.claude/skills/new-app-kickoff/SKILL.md",
-      "updated": "2026-11-28",
+      "updated": "2026-11-29",
       "checkHistory": [
         {
           "date": "2026-11-22",
@@ -7996,6 +8000,10 @@
         {
           "date": "2026-11-28",
           "summary": "ユーザー回答「音声のやり取り中にGitHubを確認できた」。ChatGPTは音声会話の最中もGitHub連携で最新の記録を読めることを確認(11/23時点の未確認事項が解決)。"
+        },
+        {
+          "date": "2026-11-29",
+          "summary": "変更案A(アプリ開発の指示文に「GitHub最新を優先・添付は予備」を追加)・B(AGENTS.md・情報の置き場に「音声中もGitHubを読める」と記録)・C(添付は予備として残す)を反映(f40b3d1)。ユーザー「３つともそれで進めて」。dashboard.htmlで表示確認・エラー0。"
         }
       ]
     },
@@ -8054,20 +8062,96 @@
       "repo": "progress-tracker-dashboard",
       "category": "process",
       "priority": "中",
+      "status": "完了",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "nextAction": "なし(完了)",
+      "note": "きっかけ: 11/14紹介のGitHubアカウント乗っ取りでCIの秘密情報を盗む手口(計画#30)と、11/22のInfoQ記事「Claude Codeの『次回から確認しない』機能から秘密情報が漏れていた」(Apiiro調査、settings.local.json等に約2,300件)。ユーザー「これやって」(11/25)。",
+      "detail": "list_reposで公開24リポジトリを取得し、作業用フォルダへgit clone --mirrorで読み取り専用取得して全履歴を点検。①鍵の入りやすいファイル(.claude/settings.local.json・会話記録.jsonl・.env・認証情報json・秘密鍵等)は履歴含め0件。②鍵の書式(GitHub・OpenAI/Anthropic・Google・Slack・AWS・秘密鍵)は93件ヒットしたが全てURLの一部(risk-/ask-/task-等)の誤検知で、単語境界付きで再検索すると0件。③GitHub Actions15本に秘密情報を外部へ送る書き方なし(外部送信先は本人のServiceNowのみ)。④9月以降に自動処理を変えたのはClaudeのみ。作者はgurii-gabreh・Claude・github-actions[bot]のほか、gurii0516名義が4件。",
+      "output": "作業用フォルダのaudit.py・result.json(リポジトリには保存していない)",
+      "updated": "2026-11-29",
+      "checkHistory": [
+        {
+          "date": "2026-11-25",
+          "summary": "24リポジトリ全履歴を点検、鍵ファイル0・鍵文字列は誤検知のみ・自動処理の外部送信なしを確認。"
+        },
+        {
+          "date": "2026-11-29",
+          "summary": "ユーザー「多分私のアカウントのため、問題なし」で完了を了承。GitHubのユーザー検索でgurii0516(id=77304613)が実在し、コミットのメールの番号と一致することを確認(所有者の確認はユーザー側)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-153",
+      "title": "Anthropic Newsの収集を修復(クラス名に頼らない読み取り方へ)",
+      "task": "anthropic.com/newsの作り直しで収集0件になっていたAnthropic Newsを、再び取得できるようにする",
+      "repo": "servicenow-sub-agent",
+      "category": "process",
+      "priority": "中",
       "status": "対応中",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "ユーザー確認待ち: ①コミット作者gurii0516(PTD、8/7〜8/8の4件)はあなたの別アカウントか ②GitHubアカウント側(2段階認証・ログイン履歴・発行済みトークン)の確認 ③完了にしてよいか。",
-      "note": "きっかけ: 11/14紹介のGitHubアカウント乗っ取りでCIの秘密情報を盗む手口(計画#30)と、11/22のInfoQ記事「Claude Codeの『次回から確認しない』機能から秘密情報が漏れていた」(Apiiro調査、settings.local.json等に約2,300件)。ユーザー「これやって」(11/25)。",
-      "detail": "list_reposで公開24リポジトリを取得し、作業用フォルダへgit clone --mirrorで読み取り専用取得して全履歴を点検。①鍵の入りやすいファイル(.claude/settings.local.json・会話記録.jsonl・.env・認証情報json・秘密鍵等)は履歴含め0件。②鍵の書式(GitHub・OpenAI/Anthropic・Google・Slack・AWS・秘密鍵)は93件ヒットしたが全てURLの一部(risk-/ask-/task-等)の誤検知で、単語境界付きで再検索すると0件。③GitHub Actions15本に秘密情報を外部へ送る書き方なし(外部送信先は本人のServiceNowのみ)。④9月以降に自動処理を変えたのはClaudeのみ。作者はgurii-gabreh・Claude・github-actions[bot]のほか、gurii0516名義が4件。",
-      "output": "作業用フォルダのaudit.py・result.json(リポジトリには保存していない)",
-      "updated": "2026-11-25",
+      "nextAction": "次回の定期実行後、research-items.jsonにAnthropic Newsの記事が入るか・エラーが無いかを確認し、完了でよいかユーザーに確認。",
+      "note": "ユーザー指示「情報取得方法を更新して取得できるようにして」(11/29、計画#11)。",
+      "detail": "ページの作り直しで、依存していたクラス(PublicationList-module-scss-module__<hash>__listItem)が消えて0件になっていた。parseAnthropicNewsHtml()を新設し、<li>/<article>内の見出し(<h2>/<h3>)を囲むリンク・最初の<time>・カテゴリのリンクだけで読む方式に変更(クラス名はビルドごとに変わるため使わない)。verify_source_urls.mjsの判定とREADMEの既知の制約も更新(fe882b0)。setupワークフローでServiceNowへ反映(run 46272245230、全ジョブ成功、Anthropic News page [OK])。公式RSSは引き続き無い(/rss.xml・/news/rss.xmlとも404)。",
+      "output": "servicenow/scheduled_job_ai_research_fetch.js、servicenow/scripts/verify_source_urls.mjs、README.md",
+      "updated": "2026-11-29",
       "checkHistory": [
         {
-          "date": "2026-11-25",
-          "summary": "24リポジトリ全履歴を点検、鍵ファイル0・鍵文字列は誤検知のみ・自動処理の外部送信なしを確認。"
+          "date": "2026-11-29",
+          "summary": "実ページで25件(ニュース22件+注目記事)のタイトル・日付・カテゴリを取得、空HTMLで0件→エラー記録を維持、node --check OK、GitHub ActionsのURL検証でOK。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-154",
+      "title": "情報源の整理: Moz BlogのRSSを新URLへ差し替え、EPIを除外",
+      "task": "Moz(カテゴリ8)の更新停止URLを公式の新RSSへ差し替え、EPI(カテゴリ9)を目的に合わないため外す",
+      "repo": "servicenow-sub-agent",
+      "category": "process",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "nextAction": "次回の定期実行後、Mozの新しい記事が入るか確認し、完了でよいかユーザーに確認。YouTube検索条件の食い違いは別途相談(未着手)。",
+      "note": "ユーザー「世の中に仕事の流れがどうなっているかを知りたい、そこからAIに同課題を落とし込めばいいかが見えてくる」「進めて」、選択「Mozだけ上書きする仕組み(推奨)」「今は触らない(推奨)」(11/29、計画#17)。",
+      "detail": "Moz: feedpress.me/mozblogは2021-09-17で更新停止→Moz公式 https://moz.com/feeds/blog.rss (最新11/28を実地確認)へ。EPI: epi.org/feedの最新が2020-08で停止、内容も米国の賃金・組合・労働法の政策中心で、目的「世の中の仕事の流れを知りAIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Space・Guardianで足りるため除外し、REMOVED_METHODSでServiceNowから削除(13b35dc)。設定スクリプトは既存設定を上書きしない作りだったため、指定項目だけ旧URL→新URLへ書き換えるENDPOINT_OVERRIDESを追加(ca373ac)。ServiceNowでMozのendpoint書き換えとEPI削除をログで確認。YouTube aitech/aitrendにもGitHubとServiceNowの検索条件の食い違いがあるが、ユーザー選択「今は触らない」。",
+      "output": "servicenow/scripts/setup_rest_messages.mjs、servicenow/scheduled_job_ai_research_fetch.js、servicenow/scripts/verify_source_urls.mjs、README.md",
+      "updated": "2026-11-29",
+      "checkHistory": [
+        {
+          "date": "2026-11-29",
+          "summary": "模擬データでmozblogのみPATCHを確認。run 46272682293でEPI削除、run 46272830456でMozのendpoint書き換えを確認、全ジョブ成功。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-155",
+      "title": "plugin-rolloutスキルに「クラウドのルームでは効かない」注意書きを追加",
+      "task": "リポジトリのenabledPluginsはクラウドで読み込まれない(CL-060)ことをスキルに明記する",
+      "repo": "progress-tracker-dashboard",
+      "category": "process",
+      "priority": "中",
+      "status": "完了",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "nextAction": "なし(完了)",
+      "note": "ユーザー「#19は②で」(11/29)。ユーザーの質問「結果的に今使えていないってこと?」には、設定に書いた分はクラウドでは効いていない・実害はほぼ無いと説明。",
+      "detail": "plugin-rolloutスキルは「リポジトリの設定に書けばクラウドでも使える」前提だったが、公式ドキュメントで読み込まれないと判明済み(CL-060)。ユーザー判断で修正はせず、SKILL.md冒頭に注意書きのみ追加(36d9773)。",
+      "output": ".claude/skills/plugin-rollout/SKILL.md",
+      "updated": "2026-11-29",
+      "checkHistory": [
+        {
+          "date": "2026-11-29",
+          "summary": "注意書きの追加を確認。"
         }
       ]
     }

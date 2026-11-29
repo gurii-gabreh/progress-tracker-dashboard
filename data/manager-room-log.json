@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-11-29T00:05:20+09:00",
+  "lastProcessedAt": "2026-11-29T23:52:32+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -816,6 +816,146 @@
         "CROSS_REPO_PATの作り直し(#14・#65)",
         "未回答の相談: #11・#17・#19・#20・#31・#46・#71"
       ]
+    },
+    {
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-29T23:52:32+09:00",
+      "summary": "【AIBL・調査結果・状況整理】11/28の続き。ChatGPTが音声中もGitHubを読めると確認(ユーザー回答)、変更案A/B/C(アプリ開発の指示文に「GitHub最新を優先・添付は予備」、AGENTS.md等に「音声中もGitHubを読める」、添付は予備で残す)を反映(f40b3d1、PTD-151)。\n\n【完了の了承】PTD-152(全リポジトリ点検、gurii0516はユーザー本人のアカウント「多分私のアカウントのため問題なし」)、PTD-147(AIBL収集「完了でよい」)。\n\n【servicenow-sub-agentの情報源】#11: Anthropic Newsはサイトの作り直しで依存クラスが消え0件→クラス名に頼らない読み取り方へ変更し反映(PTD-153)。#17: EPIは「仕事の仕方」ではなく米国の賃金・組合・労働法の政策中心と説明、ユーザーの目的「世の中の仕事の流れを知りAIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Spaceで足りると合意。Mozを公式の新RSSへ差し替え・EPIを除外。設定スクリプトが既存設定を上書きしない作りでMozが反映されなかったため、指定項目だけ書き換えるENDPOINT_OVERRIDESを追加して反映(PTD-154、CL-069)。YouTubeの検索条件の食い違いは「今は触らない」。\n\n【plugin-rollout】#19の質問「今使えていないってこと?プラグインの意味がわからない」に、プラグイン=Claude Codeの追加機能セット、リポジトリの設定に書いた分はクラウドでは効いていない(CL-060)、実害はほぼ無いと説明。ユーザー「②」で注意書きのみ追加(PTD-155)。\n\n【クレジット使用量とルームの作り直し】ユーザー「今日はあまり作業していないけど、なんでこんなにクレジットを使っている?」。使用量そのものはルームから見えないと断ったうえで、主因はこのルームが11/09から続き会話が非常に長く、1往復ごとに全体を読み直すこと、次いでCLAUDE.mdの長さ・定期処理がこの長いルームで動くこと・大きなJSONやログの読み込みと説明。ユーザー選択「今作り直す(推奨)」で週次ローテーション(CL-059、計画#46)を実施。今後はログ・一覧は必要な行だけを読む。",
+      "unresolvedCarriedOver": [
+        "【あなたの確認】【AI Lab・GitHub Pages】【PTD-145】AI学習拒否robots.txt導入済み(コメント英語化も済)、完了でよいか",
+        "【確認待ち】【servicenow-sub-agent】【PTD-153】Anthropic Newsの収集を修復・反映済み、次の定期実行で記事が入るか確認",
+        "【あなたの作業】【servicenow-sub-agent】【ID未採番】ServiceNow StudioでChoiceに\"11\"を追加(カテゴリ11用)",
+        "【保留】【progress-tracker-dashboard】【ID未採番】リポジトリの非公開化(見送り中、再検討時に声かけ)",
+        "【あなたの作業】【progress-tracker-dashboard】【ID未採番】CROSS_REPO_PATを作り直す(10/17から期限切れ)",
+        "【確認待ち】【Claude運用全般】【ID未採番】「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
+        "【確認待ち】【servicenow-sub-agent】【PTD-154】Moz差し替え・EPI除外を反映済み、次の定期実行でMozの新記事が入るか確認",
+        "【相談】【progress-tracker-dashboard】【ID未採番】CLAUDE.md固有補足の古いworker-room記述を書き換えるか",
+        "【あなたの確認】【Claude運用全般】【ID未採番】スマホのClaudeアプリで計画の欄が見えるか",
+        "【承認待ち】【progress-tracker-dashboard】【PTD-133】スマホ表示崩れ修正を完了にしてよいか(実機確認後)",
+        "【承認待ち】【progress-tracker-dashboard】【PTD-134】絞り込み欄の折りたたみを完了にしてよいか(実機確認後)",
+        "【相談】【ブログ】【PTD-112・BLOG-001/002】①SNS投稿文を作るか ②公開ペース ③PTD-112を完了にしてよいか",
+        "【あなたの確認】【AI Lab】【AIL-016】鍵マークと表紙WORKSの新文言を確認、問題なければ完了でよいか",
+        "【あなたの作業】【あとで見るメモ】【PTD-135】構想ルームの質問「どちらにしますか?」に答える",
+        "【保留】【マネージャールーム】【ID未採番】夜中のget_sessionが承認待ちで止まる件(作業Bは休止中)",
+        "【確認待ち】【progress-tracker-dashboard】【PTD-136】次のキュレーションで実データに⭐が付いたら完了確認",
+        "【確認待ち】【各アプリ作成ルーム】【PTD-138】23:40/23:42の深夜記録が動いているか確認(マネージャールーム側の確認漏れ)",
+        "【確認待ち】【各アプリ作成ルーム】【ID未採番】push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
+        "【確認待ち】【Felo・Grokルーム】【ID未採番】深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
+        "【あなたの作業】【progress-tracker-dashboard】【ID未採番】ルール33・34が他リポジトリのCLAUDE.mdに反映されない(CROSS_REPO_PAT期限切れ、上と同じ)",
+        "【あなたの確認】【English-Speaking-App】【ESA-003】ChatGPT指示文を15分(トピック10+フリー5)+進め方4点に更新済み、完了でよいか",
+        "【保留】【Claude運用全般】【ID未採番】音声中心の開発環境: 調査済み、実機検証は後日",
+        "【確認待ち】【claude-voice-bridge】【CVB-006】計画のタスクをステータス順→ID順に並べ替え、拡張機能の更新後に確認",
+        "【確認待ち】【progress-tracker-dashboard】【PTD-150】どのAIでも分かる仕組み: 1・2済み、3〜5を順に",
+        "【あなたの作業】【progress-tracker-dashboard】【PTD-149】シート廃止の残り: Webアプリのアーカイブ・Gemini用GAS停止の確認",
+        "【あなたの作業】【Claude運用全般】【PTD-151】「アプリ開発」の指示文を貼り直し→音声で要件定義を試す"
+      ],
+      "handoffPlanItems": [
+        {
+          "subject": "【あなたの確認】【AI Lab・GitHub Pages】【PTD-145】AI学習拒否robots.txt導入済み(コメント英語化も済)、完了でよいか",
+          "description": "範囲「AI Lab+GitHub Pages」(11/21)。AI Lab反映済み、gurii-gabreh.github.ioにrobots.txt・README・空index.html追加済み。確認: github.io/robots.txtの表示確認と完了の可否。"
+        },
+        {
+          "subject": "【確認待ち】【servicenow-sub-agent】【PTD-153】Anthropic Newsの収集を修復・反映済み、次の定期実行で記事が入るか確認",
+          "description": "クラス名に頼らない読み取り方へ変更(fe882b0)、ServiceNow反映済み。次: research-items.jsonにAnthropic Newsの記事が入るか確認→完了の可否。"
+        },
+        {
+          "subject": "【あなたの作業】【servicenow-sub-agent】【ID未採番】ServiceNow StudioでChoiceに\"11\"を追加(カテゴリ11用)",
+          "description": "カテゴリ11(開発の失敗談)のu_categoryの選択肢に\"11\"が無い。ユーザーがServiceNow Studioで追加。"
+        },
+        {
+          "subject": "【保留】【progress-tracker-dashboard】【ID未採番】リポジトリの非公開化(見送り中、再検討時に声かけ)",
+          "description": "ユーザー判断で見送り・現状維持。"
+        },
+        {
+          "subject": "【あなたの作業】【progress-tracker-dashboard】【ID未採番】CROSS_REPO_PATを作り直す(10/17から期限切れ)",
+          "description": "ルール配布の自動同期が401で失敗中。ユーザーがGitHubで新しいトークンを作りSecretsのCROSS_REPO_PATを更新→同期を再実行(ルール33・34も他リポジトリへ反映される)。"
+        },
+        {
+          "subject": "【確認待ち】【Claude運用全般】【ID未採番】「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
+          "description": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。"
+        },
+        {
+          "subject": "【確認待ち】【servicenow-sub-agent】【PTD-154】Moz差し替え・EPI除外を反映済み、次の定期実行でMozの新記事が入るか確認",
+          "description": "Moz→moz.com/feeds/blog.rss、EPI除外(13b35dc・ca373ac)、ServiceNow反映済み。YouTube aitech/aitrendの検索条件の食い違いは「今は触らない」。"
+        },
+        {
+          "subject": "【相談】【progress-tracker-dashboard】【ID未採番】CLAUDE.md固有補足の古いworker-room記述を書き換えるか",
+          "description": "「worker-room(session_012kTdgM...)へ実装を依頼」という古い運用が残っている。今は司令塔+サブエージェント・構想ルーム方式。"
+        },
+        {
+          "subject": "【あなたの確認】【Claude運用全般】【ID未採番】スマホのClaudeアプリで計画の欄が見えるか",
+          "description": "公式記載なし。ユーザーがスマホで確認。"
+        },
+        {
+          "subject": "【承認待ち】【progress-tracker-dashboard】【PTD-133】スマホ表示崩れ修正を完了にしてよいか(実機確認後)",
+          "description": "mainへ反映済み、スマホ実機確認待ち。"
+        },
+        {
+          "subject": "【承認待ち】【progress-tracker-dashboard】【PTD-134】絞り込み欄の折りたたみを完了にしてよいか(実機確認後)",
+          "description": "mainへ反映済み、スマホ実機確認待ち。"
+        },
+        {
+          "subject": "【相談】【ブログ】【PTD-112・BLOG-001/002】①SNS投稿文を作るか ②公開ペース ③PTD-112を完了にしてよいか",
+          "description": "原稿BLOG-001〜015が下書きのまま(公開0本)。WordPressはユーザーが貼り付けて公開する方式。"
+        },
+        {
+          "subject": "【あなたの確認】【AI Lab】【AIL-016】鍵マークと表紙WORKSの新文言を確認、問題なければ完了でよいか",
+          "description": "SSLをユーザーがONに、表紙文言も本番公開済み。"
+        },
+        {
+          "subject": "【あなたの作業】【あとで見るメモ】【PTD-135】構想ルームの質問「どちらにしますか?」に答える",
+          "description": "構想ルーム(session_011sXeDnR2ytHMGBDRtht8xw)の①要件定義の質問で止まっている。"
+        },
+        {
+          "subject": "【保留】【マネージャールーム】【ID未採番】夜中のget_sessionが承認待ちで止まる件(作業Bは休止中)",
+          "description": "CLAUDE.md定期確認の作業Bを休止中。原因未解明。"
+        },
+        {
+          "subject": "【確認待ち】【progress-tracker-dashboard】【PTD-136】次のキュレーションで実データに⭐が付いたら完了確認",
+          "description": "おすすめ⭐の仕組みは実装済み、実データでまだ付いていない。"
+        },
+        {
+          "subject": "【確認待ち】【各アプリ作成ルーム】【PTD-138】23:40/23:42の深夜記録が動いているか確認(マネージャールーム側の確認漏れ)",
+          "description": "あとで見るメモ構想=trig_01Wx8aAQBRpsUNBNmPz5mJXZ、AI Lab構想=trig_01WygZvt26TRNGcCGqgymnyH。list_triggersのlast_runで確認。"
+        },
+        {
+          "subject": "【確認待ち】【各アプリ作成ルーム】【ID未採番】push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
+          "description": "連絡トリガーtrig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUmを、各ルームのRoutineに反映済みか確認してから削除。"
+        },
+        {
+          "subject": "【確認待ち】【Felo・Grokルーム】【ID未採番】深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
+          "description": "Felo=trig_019VuSMApNDmeoH5E47KtjUJ、Grok=trig_01UVQHCw5gENymP9RQS62MPe。"
+        },
+        {
+          "subject": "【あなたの作業】【progress-tracker-dashboard】【ID未採番】ルール33・34が他リポジトリのCLAUDE.mdに反映されない(CROSS_REPO_PAT期限切れ、上と同じ)",
+          "description": "CROSS_REPO_PAT作り直し後に同期を再実行。"
+        },
+        {
+          "subject": "【あなたの確認】【English-Speaking-App】【ESA-003】ChatGPT指示文を15分(トピック10+フリー5)+進め方4点に更新済み、完了でよいか",
+          "description": "ユーザーがChatGPTに貼り直して試した後に完了確認。"
+        },
+        {
+          "subject": "【保留】【Claude運用全般】【ID未採番】音声中心の開発環境: 調査済み、実機検証は後日",
+          "description": "ユーザー選択「今は調査結果だけでよい」。"
+        },
+        {
+          "subject": "【確認待ち】【claude-voice-bridge】【CVB-006】計画のタスクをステータス順→ID順に並べ替え、拡張機能の更新後に確認",
+          "description": "ユーザーが拡張機能を更新して並びを確認→完了の可否。"
+        },
+        {
+          "subject": "【確認待ち】【progress-tracker-dashboard】【PTD-150】どのAIでも分かる仕組み: 1・2済み、3〜5を順に",
+          "description": "次: 3 🔄ルーティンの最新化(案を見せてから)→4 README更新日点検→5 各リポジトリAGENTS.md(CROSS_REPO_PAT要)。"
+        },
+        {
+          "subject": "【あなたの作業】【progress-tracker-dashboard】【PTD-149】シート廃止の残り: Webアプリのアーカイブ・Gemini用GAS停止の確認",
+          "description": "「自立型アプリ用」Webアプリのアーカイブ、ai-research-radarのGemini用GAS(collectAIResearch)を止めたか、gemini-monitorのシート停止とルール13のGemini系URL2件の扱い。"
+        },
+        {
+          "subject": "【あなたの作業】【Claude運用全般】【PTD-151】「アプリ開発」の指示文を貼り直し→音声で要件定義を試す",
+          "description": "変更案A/B/C反映済み(f40b3d1)。docs/chatgpt-project-instructions.mdの枠の中をChatGPTに貼り直し→音声で試して【実装引き継ぎ】をマネージャールームに貼る。"
+        }
+      ],
+      "handoffNote": "2026-11-29(11/30 0時台)にマネージャールームを作り直した。旧ルームの計画タブの未完了項目をhandoffPlanItemsに全件転記。新ルームはこれをTaskCreateで計画タブに作り直すこと(件名は「【ステータス】【アプリ名】【タスクID】要件」形式、説明欄に経緯・状態・次にやること)。"
     }
   ]
 }
