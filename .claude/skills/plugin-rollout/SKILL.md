@@ -3,6 +3,8 @@ name: plugin-rollout
 description: Roll out a Claude Code plugin (enabledPlugins entry, e.g. superpowers@claude-plugins-official or frontend-design@claude-plugins-official) to every repository this dashboard manages, by writing/merging .claude/settings.json in each repo and committing+pushing, so cloud/web Claude Code sessions on those repos pick the plugin up automatically at session start. Use this whenever the user says to "apply a skill/plugin everywhere," "add X to all repos' settings," or asks why a plugin they installed locally isn't available in a web session and wants it fixed at the project-settings level rather than per-machine.
 ---
 
+> **【2026-11-29注意・クラウドでは効かない】** 公式ドキュメント(code.claude.com/docs/en/cloud-environments「What carries over from your setup」)により、**リポジトリの`.claude/settings.json`の`enabledPlugins`に書いたプラグインは、クラウドのルーム(Claude Code on the web)では読み込まれない**ことが分かっている(2026-11-13確認、progress-tracker-dashboardのconcept-log.json CL-060)。このスキルは「クラウドでも自動で使える」前提で作られているため、その目的では使わないこと。クラウドで使いたい機能は、プラグインとしてではなく、必要なものを選んで各リポジトリの`.claude/skills`等へ直接置く必要がある。ユーザー判断「②使わないスキルとして置いておく」(2026-11-29)により、本スキルは修正せず注意書きのみ追加した。
+
 # Rolling a plugin out to every managed repo
 
 ## Why this exists
