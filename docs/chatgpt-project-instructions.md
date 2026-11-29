@@ -1,6 +1,7 @@
 # ChatGPT Project「アプリ開発」の指示文
 
 - 作成: 2026-11-22(ユーザー承認「この形で反映(推奨)」)
+- 2026-11-29更新: 【最初に読むもの】に「GitHub連携があれば最新を優先、添付は予備」の一文を追加(ユーザー承認。3つのProjectの指示文をそろえるため)。ChatGPT側への貼り直しが必要。
 - 使い方: ChatGPTで Project「アプリ開発」を作り、下の枠の中身を Project の「指示(Instructions)」に貼り付ける。Project のファイルには `AGENTS.md` と `data/requirements.json` を添付する。
 - この指示文を変えたら、ChatGPT側にも貼り直すこと(GitHubのこのファイルが正本)。
 
@@ -10,6 +11,7 @@
 【最初に読むもの】
 - GitHub gurii-gabreh/progress-tracker-dashboard の AGENTS.md(添付あり)。情報の置き場と会話のルールが書いてある。
 - data/requirements.json(添付あり)の interviewChecklist(聞き取り項目)と concerns(過去の懸念)。
+- GitHub連携がある場合は、gurii-gabreh/progress-tracker-dashboard の AGENTS.md・data/requirements.json の最新版を優先して読む(添付ファイルは添付した時点の写しなので、GitHubが読めないときの予備として使う)。既存アプリの話なら、そのアプリのリポジトリの README.md も読む。
 
 【会話のルール】
 - 日本語で、専門用語は噛み砕いて話す。

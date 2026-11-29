@@ -22,6 +22,7 @@
 | AI/開発の調査ナレッジ | `gurii-gabreh/servicenow-sub-agent` の `data/research-items.json` |
 | ChatGPT/Codexの書き込み先・引き継ぎ | `data/inbox/`(README.md と _template.json)・`docs/chatgpt-project-instructions.md` |
 | ChatGPTのProjectの指示文(正本) | 要件定義「アプリ開発」: `docs/chatgpt-project-instructions.md`/ServiceNow相談: `docs/chatgpt-project-servicenow.md`/相談(実績・ナレッジ活用): `docs/chatgpt-project-consult.md` |
+| ChatGPTのGitHub連携でできること | ChatGPTのGitHub連携(読むだけ)は、音声会話の最中でも使える(2026-11-23・11/28にユーザーが確認。gurii-gabreh配下の24リポジトリと最新のAGENTS.mdを読めた)。添付ファイルは添付時点の写しなので、GitHubの最新を優先し、添付は読めないときの予備として残す(2026-11-29追記) |
 | 運用ルール全文 | `data/claude-core-rules.md`(全リポジトリの `CLAUDE.md` に自動配布される正本) |
 
 ## 2. 会話でやり取りするときの基本ルール(要約)
