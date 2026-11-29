@@ -31,6 +31,8 @@ description: Record app-idea/case-study content the user manually pastes from Re
 
 5. **`sources`配列に、このスレッド自体のエントリを1件追記する**(`title`に投稿タイトル・経過期間・コメント数程度の説明、`url`にスレッドURL。URLが分からない貼り付けの場合は`url`を省略し、`title`にその旨を明記)。
 
+5a. **⭐AIおすすめを付ける(2026-11-29追加、ユーザー指示「AIおすすめを、AI最新情報以外のタブにも広げて」。AI最新情報のPTD-136と同じルール)。** この回に追加した項目の中から特に参考になるものを選び、項目に`recommended: true`と`recommendedAt: "YYYY-MM-DD"`(JSTの実施日)を付ける。件数の目安なし、該当なしなら0件でよい。過去の回の項目は変更しない(さかのぼって付けない)。記録を伴わない単独の付け直しはしない。⭐を付けた項目はユーザーへ報告する(ダッシュボードでは💾保存とは別の読み取り専用⭐列に表示される)。
+
 6. **実装は必ずPythonスクリプトをBash経由で実行する**(CLAUDE.mdルール22、データ量が多いため)。直接Edit/Writeで全文を書き換えない。スクリプトは`existing_urls`との照合→追加→`sources`追記→`updatedAt`更新→保存、の順で書く(過去バッチと同じパターン、`/tmp/.../scratchpad/append_idea_research_batch*.py`に実例が残っている)。
 
 7. **コミットメッセージに、処理したスレッドURL・追加件数・重複除外件数を明記する**(CLAUDE.mdルール24、リポジトリ自身に経緯を残す)。
