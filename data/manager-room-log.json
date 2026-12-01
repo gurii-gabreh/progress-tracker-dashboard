@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-01T12:04:24+09:00",
+  "lastProcessedAt": "2026-12-02T00:05:03+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -964,6 +964,16 @@
       "unresolvedCarriedOver": [
         "マネージャールームの作り直し(新ルーム作成・日次ログとCLAUDE.md定期確認のRoutineの付け替え)が未完了。ユーザーがいる時に承認を得て実施する",
         "11/29分のhandoffPlanItemsの各項目"
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "generatedAt": "2026-12-02T00:05:03+09:00",
+      "summary": "(この日は対象の会話なし)定期処理のみ: 11/30分の日次ログ(会話なし)を記録、CLAUDE.md定期確認は問題なし。Anthropic News(25件)・Moz(11月分8件)の収集再開を確認し、PTD-153・PTD-154の完了可否をユーザーに確認中。ルームの作り直しは承認が必要なため、ユーザーがいる時に実施待ち。",
+      "unresolvedCarriedOver": [
+        "マネージャールームの作り直し(ユーザーの承認が必要)",
+        "PTD-153・PTD-154の完了可否",
+        "未回答の相談: #20・#31・#71ほか、11/29のhandoffPlanItems"
       ]
     }
   ]
