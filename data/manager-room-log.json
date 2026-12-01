@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-11-29T23:52:32+09:00",
+  "lastProcessedAt": "2026-12-01T12:04:24+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -956,6 +956,15 @@
         }
       ],
       "handoffNote": "2026-11-29(11/30 0時台)にマネージャールームを作り直した。旧ルームの計画タブの未完了項目をhandoffPlanItemsに全件転記。新ルームはこれをTaskCreateで計画タブに作り直すこと(件名は「【ステータス】【アプリ名】【タスクID】要件」形式、説明欄に経緯・状態・次にやること)。"
+    },
+    {
+      "date": "2026-11-30",
+      "generatedAt": "2026-12-01T12:04:24+09:00",
+      "summary": "(この日は対象の会話なし)ユーザーからは「使用量の上限に達したがリセットされた、続けて」のみ。ルームの作り直し(新ルーム作成・定期処理2つの付け替え)は、付け替えに必要な操作(get_trigger等)が承認待ちのまま作業プロセスの再起動で何度も中断し、未完了。11/29分の記録と引き継ぎ一覧(handoffPlanItems)はc08fd66で保存済み。",
+      "unresolvedCarriedOver": [
+        "マネージャールームの作り直し(新ルーム作成・日次ログとCLAUDE.md定期確認のRoutineの付け替え)が未完了。ユーザーがいる時に承認を得て実施する",
+        "11/29分のhandoffPlanItemsの各項目"
+      ]
     }
   ]
 }
