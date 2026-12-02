@@ -6572,7 +6572,7 @@
       "title": "AI Lab 新規構築",
       "priority": "高",
       "status": "対応中",
-      "updated": "2026-11-02",
+      "updated": "2026-12-03",
       "category": "feature",
       "note": "2026-11-02、progress-tracker-dashboardの「🆕 新規相談」フロー(new-app-kickoffスキル)経由の構想ルームで、ユーザーと要件定義(interviewChecklist全17項目、11〜17は未定のまま起票)・市場分析7ステップを実施し、data/requirements.json(REQ-AIL-001)へ記録済み。実装はまだ着手していない。 2026-11-02、②基本設計(全12項目)完了。requirements.json(REQ-AIL-001.basicDesign)へ記録済み。 2026-11-02、③機能要件完了(通知機能の有無を確定、要件定義n=11/12/17も合わせて確定)。requirements.jsonへ記録済み。 2026-11-02、④詳細設計完了(実装済みコード根拠+パスワード方式コメント編集削除・エラーログ機能の追加設計)。 2026-11-03、デザイン設計完了(全8項目)。トップページモックアップ(Claude Design)の内容を反映、ダーク固定方針へ転換。 2026-11-03、⑤テスト完了(全9項目)。test-patterns.jsonへ初めてのパターン6件(TP-001〜006)を登録した。 2026-11-03、⑥運用・保守完了(全8項目)。 2026-11-03、⑦リリース・移行完了(全8項目)。これで①〜⑦の全フェーズの聞き取り・記録が完了した。 2026-11-07、GAS実デプロイ・GitHub Token設定・GitHub書き込みの実機動作確認が完了。途中、GASのUTF-8文字コード不具合(doPostのe.postData.contents直読み、base64Encode/getDataAsStringの文字コード未指定)を発見・修正した(concept-log.json CL-053参照)。 2026-11-07、GA4計測ID(G-MYKH40KRW1)を全ページへ設定完了。 2026-11-07、servicenow-sub-agentのresearch-items.json(キュレーション済み339件)からスコア上位かつ「実装者視点」に合う4件(MCP/RAG/エージェントの違い、NVIDIA AVOの永続メモリ+スーパーバイザー設計、UberのMCP Gateway事例、OpenClaw 2.0)を選定し、data/ai-articles.jsonへ実記事として追加した。記事投入に伴いtests/pages.spec.jsの空状態テストが実データに依存していた問題が判明し、page.routeでのモック方式に修正(test-patterns.json TP-003/TP-006の教訓を適用)。 2026-11-07、記事プレビュー機能を実装。ユーザー指示「プレビュー押したら、ブログに乗せる記事を出すように変えて」を受け、draft.html(開発用記事作成ツール、ナビ非掲載)でタイトル・概要・本文・参照元URLを入力し、プレビューボタンでlocalStorage経由article.htmlへ渡して本番と完全同一のテンプレート・CSSで表示する方式に実装(保存は別途)。SNS投稿文(X/インスタ)は「下書き」バッジ付きの簡易プレビューを別セクションに用意。Playwrightテスト3件追加、全18件パス。test-patterns.jsonへTP-007として登録。 2026-11-07、記事アイキャッチ画像の方針を確定。Gemini APIの画像生成に無料枠が無いことを公式ページで確認し(concept-log.json CL-055)、ユーザー判断によりAPI課金は行わず、「CSSグラデーション+タイトルテキスト表示(imageUrl未設定時のフォールバック)」を基本とし、画像が欲しい場合はユーザー自身がGeminiアプリへ手動でプロンプトを貼り付けて無料生成する運用とした。draft.html(記事作成ツール)に画像生成プロンプトの入力・コピー機能を実装し、下書きプレビュー画面(article.html?draftPreview=1)側にも同じプロンプトとコピーボタンを表示するようにした。",
       "content": [
@@ -6798,6 +6798,10 @@
         {
           "date": "2026-11-07",
           "summary": "ユーザー指示「WBS荷物活かして」→「開発資料側のWBSに追加して」を受け、AIL-001のcheckHistory(当時13件)をAIL-002〜016のsubtaskへ分解し、dashboard.htmlの🗓WBSガントチャートで個別タスクとして表示されるようにした(既存のcheckHistoryは経緯記録としてそのまま維持)。"
+        },
+        {
+          "date": "2026-12-03",
+          "summary": "本ルーム(AI Lab構想ルーム)の深夜記録Routine(trig_01WygZvt26TRNGcCGqgymnyH)を停止。以後、作業した都度このルームからtasks.jsonへ直接記録する運用へ変更(ユーザー指示「ルーティンストップして/jsonに書き込みは、処理した時にその都度記録するようにして/このルームの処理は普段やらないから」)。AI Labアプリ自体の実装内容に変更は無い。"
         }
       ],
       "subtasks": [
@@ -7604,7 +7608,7 @@
       "subtasks": null,
       "issues": [],
       "nextAction": "AI Lab構想ルームの深夜記録(trig_01WygZvt26TRNGcCGqgymnyH)は2026-12-02に別ルームで無効化済み。あとで見るメモ構想ルームの深夜記録も2026-12-03に停止。残る確認: 完了扱いにしてよいか(ルール30)。",
-      "note": "ユーザー指示(2026-11-21)「作業は全て他と同様にtasks.jsonに記録してほしい」「ルールのところは随時でなくていいから深夜に一括で登録でいい」「ルーム毎に深夜に更新があればtasks.jsonに更新してほしい」「これ、実装ルームを作成するときのルームに設定しておいて」。きっかけはPTD-137(AI Lab構想ルームの11/08の作業がtasks.jsonに記録漏れ)。マネージャールームからは他ルームの会話・右側の「計画」が読めないため、各ルーム自身に記録させる方式にした。\n・2026-12-03ユーザー指示(原文):「これルーティンストップして で、jsonに書き込みは、処理した時にその都度記録するようにして このルームの処理は普段やらないから」",
+      "note": "ユーザー指示(2026-11-21)「作業は全て他と同様にtasks.jsonに記録してほしい」「ルールのところは随時でなくていいから深夜に一括で登録でいい」「ルーム毎に深夜に更新があればtasks.jsonに更新してほしい」「これ、実装ルームを作成するときのルームに設定しておいて」。きっかけはPTD-137(AI Lab構想ルームの11/08の作業がtasks.jsonに記録漏れ)。マネージャールームからは他ルームの会話・右側の「計画」が読めないため、各ルーム自身に記録させる方式にした。\n・2026-12-03ユーザー指示(原文):「これルーティンストップして で、jsonに書き込みは、処理した時にその都度記録するようにして このルームの処理は普段やらないから」\n・(2026-12-03、AI Lab構想ルーム側)上記ユーザー指示は本ルームにも適用され、本ルーム自身でtrig_01WygZvt26TRNGcCGqgymnyHの無効化とai-config.jsonの状態反映を実施。",
       "detail": "(1) 既存のアプリ作成ルーム2つに、create_trigger(persistent_session_id指定)で毎晩の定期実行を設定: あとで見るメモ構想ルーム(session_011sXeDnR2ytHMGBDRtht8xw)=trig_01Wx8aAQBRpsUNBNmPz5mJXZ・JST23:40、AI Lab構想ルーム(session_011sXeDjvTxjWcKQoJBPHuFu)=trig_01WygZvt26TRNGcCGqgymnyH・JST23:42。内容: その日の会話・計画(TaskList)・コミットを振り返り、更新があればtasks.jsonへ一括反映(checkHistory追加、note/detail/nextAction最新化、新規作業は新タスク、返事待ちはnextActionに明記)、statusを完了にする判断はしない(ルール30)、承認が要る操作は使わない。(2) new-app-kickoffスキルに手順3aを追加し、今後新しく作るルームにも同じ定期実行を必ず設定し、ルームを片付ける時はトリガーも削除するようにした。マネージャールーム0:05の日次ログより前に終わるよう23時台に設定。\n・(2026-11-21追記、構想ルーム側) ユーザー指示「深夜の記録の指示文を、計画のmetadataを主にする形に更新して」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZの手順1・3を、計画タブのmetadata(taskId/detail/note/commits/checked)を主材料にし不足分だけ会話・当日コミットで補う形へupdate_triggerで変更(実行時刻・紐付け先・有効状態は不変、応答で反映確認)。AI Lab構想ルーム用(trig_01WygZvt26TRNGcCGqgymnyH)は未変更。\n・同日、マネージャールームから定期実行経由で「手順3末尾にpush失敗時の扱い(pull --rebaseで最大3回再試行、失敗時は計画を残して報告)を追加して」と依頼が届いた。ルール21に沿いユーザー本人の確認待ちで未反映。\n・(2026-12-03、あとで見るメモ構想ルーム) ユーザー指示「これルーティンストップして。jsonに書き込みは、処理した時にその都度記録するようにして。このルームの処理は普段やらないから」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZ(23:40の深夜記録)をupdate_triggerでenabled=falseに変更(削除はしていない、応答で無効化を確認)。以後このルームはルール14の4の深夜一括記録の例外とし、作業した都度その場でtasks.jsonへ記録する。これに伴い、11/21にマネージャールームから届いた『深夜記録にpush失敗時の決まりを追加』の依頼は対象のRoutineが止まったため不要とした。",
       "output": ".claude/skills/new-app-kickoff/SKILL.md、定期実行2件",
       "updated": "2026-12-03",
@@ -7624,6 +7628,10 @@
         {
           "date": "2026-12-03",
           "summary": "あとで見るメモ構想ルームの深夜記録Routineを停止(無効化)。このルームは作業の都度その場で記録する運用へ変更。push失敗時の決まり追加依頼は不要に。"
+        },
+        {
+          "date": "2026-12-03",
+          "summary": "AI Lab構想ルーム自身の対応として、trig_01WygZvt26TRNGcCGqgymnyH(毎晩23:42の深夜記録)をenabled:falseで無効化(2026-12-02実施済みを本ルームで確認・記録)。ai-config.jsonのroutineLoopReview該当行も停止反映。以後このルームは作業の都度その場でtasks.jsonへ記録する。"
         }
       ]
     },
