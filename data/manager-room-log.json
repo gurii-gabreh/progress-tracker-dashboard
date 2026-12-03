@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-03T00:19:47+09:00",
+  "lastProcessedAt": "2026-12-04T00:26:49+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1130,6 +1130,16 @@
         }
       ],
       "handoffNote": "2026-12-03、マネージャールームを作り直し。新ルームはこのhandoffPlanItemsをTaskCreateで計画タブに作り直すこと(11/29版から、PTD-153・154の状態とai-config更新の項目を反映済み)。定期処理2つは新ルームへ付け替え(旧ルームでは一時停止→削除)。"
+    },
+    {
+      "date": "2026-12-03",
+      "generatedAt": "2026-12-04T00:26:49+09:00",
+      "summary": "【新マネージャールーム(session_011sXeDmD9aoyPoJ1k65xP84)の12/03分。同日付の前エントリは旧ルームの作り直し・引き継ぎ分】\n1. 引き継ぎ: 旧ルームのhandoffPlanItems 27件を計画(#1〜27)に作り直した。list_triggersで日次ログ(trig_013iuvAyGJdmMYDqW9gywENf)はこのルームに付け替え済みと確認。CLAUDE.md定期確認は当初このルーム向けが見当たらず、旧trig_01B8WDLsp3nkR7hYoSWiq9tV(旧ルーム紐付け・停止中)だけだったため【相談12/03 00:20:19】(計画#28)を出した。その後12:08(JST)に新しいCLAUDE.md定期確認(trig_01BTeNuEr8fPNSiq8MKYGYSu、プロンプト上は旧trigは削除済みと記載)がこのルームで発火したため、付け替え自体は済んでいたとみられる(平日12時の発火のため作業Aは行わず終了。祝日確認は内閣府の2026年一覧ページを直接確認できず、民間サイトの照合で12/03は祝日に当たらないと判断)。#28はユーザー確認待ち。\n2. Feloルームからの依頼(定期処理経由、01:13頃着): Felo・Grok・AI Lab構想ルームの深夜記録Routineを停止し都度記録へ変更したこと(d9af7a3・21a6d48・d4a9dc7、Feloはget_triggerでenabled=false確認)を受け、ルール14の4に『ルーム立ち上げ時に記録方式(深夜一括/都度)をAIが質問する』を追記してほしいという依頼。他セッション経由のためユーザー本人の確認待ちとし【相談12/03 01:13:28】(計画#29)を出した。未実施。\n3. ユーザー質問「Datadog / AWS CloudWatch / PagerDuty とは」: 公式サイト・公式ドキュメントを根拠に、Datadog=総合監視(オブザーバビリティ)、CloudWatch=AWS付属の監視、PagerDuty=当番呼び出し・インシデント管理、と回答。料金は未確認のため記載せず、現アプリ(GitHub Pages+GAS)では当面不要と説明。\n4. 夜間処理(12/04 0時): C-番号の未採番0件、inbox取り込み待ち0件、完了タスクのdetail空欄0件、credit-log未反映0件、Task-WBS差分0件。",
+      "unresolvedCarriedOver": [
+        "【相談12/03 00:20:19】CLAUDE.md定期確認の付け替え(計画#28、新トリガーの発火を確認済み→閉じてよいか確認)",
+        "【相談12/03 01:13:28】ルール14の4へ『ルーム立ち上げ時に記録方式を質問』を追記するか(計画#29、Feloルームからの依頼)",
+        "計画#1〜27(旧ルームからの引き継ぎ、内容は前エントリのhandoffPlanItems参照)"
+      ]
     }
   ]
 }
