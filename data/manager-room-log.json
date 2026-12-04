@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-04T00:26:49+09:00",
+  "lastProcessedAt": "2026-12-05T00:01:46+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1139,6 +1139,17 @@
         "【相談12/03 00:20:19】CLAUDE.md定期確認の付け替え(計画#28、新トリガーの発火を確認済み→閉じてよいか確認)",
         "【相談12/03 01:13:28】ルール14の4へ『ルーム立ち上げ時に記録方式を質問』を追記するか(計画#29、Feloルームからの依頼)",
         "計画#1〜27(旧ルームからの引き継ぎ、内容は前エントリのhandoffPlanItems参照)"
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "generatedAt": "2026-12-05T00:01:46+09:00",
+      "summary": "1. 夜間処理(00:00〜): 12/03分の日次ログを記録(9e08074)。C-番号・inbox・detail空欄・credit-log・Task-WBSすべて差分0件。CLAUDE.md定期確認(平日0時)はclaude-core-rules.mdの最終変更が11/23のため全文読み直しを省略し「確認済み、問題なし」。12時の発火は平日のため作業なし。計画#28を「CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか」に更新。\n2. ジャーナルアプリ(mirai-journal)の相談: ユーザー「ジャーナルアプリってここで面談できる?」→面談はGeminiアプリ(Gemini Live+Gem、CVB-002)で行い、記録はClaude Codeがjournals.jsonへ書き込む設計(MJ-001/MJ-002)と回答。ユーザー「手で入力もできるようにしてほしい」→選択肢で確認し、ユーザー回答: ①ジャーナル専用ルームを作り、手入力やChatGPTでの聞き取り結果を貼る仕様にしたい ②ChatGPT用プロンプトも格納したい(Gemini用の面談指示文はclaude-voice-bridgeのwidget-journal.jsのGEM_PROMPT_TEXTにあることを確認)③両対応(PC・iPhone)④記録内容全て ⑤面談AIはGemini・ChatGPTの両方を使えるようにする ⑥専用ルームは貼ったその場で記録 ⑦分析は今のまま(Codex分析→Claude確認)。\n   これを受けて計画(1 ChatGPT用指示文をmirai-journal/docs/chatgpt-project-journal.mdに作成、2 手入力ひな形、3 journals.jsonに記録元(Gemini/ChatGPT/手入力)項目を追加、4 README・settings.html更新、5 専用ルーム作成、6 動作確認)を提示。アプリは表示専用のまま(MJ-001の設計を維持)。手入力範囲(日付・本文・習慣○×・関連目標の4つで良いか)と着手可否の確認画面が中断されたため、12:03に【相談12/04 12:03】として文章で再提示。未着手。",
+      "unresolvedCarriedOver": [
+        "【相談12/04 12:03】ジャーナル: 手入力の範囲(4項目でよいか)と計画1〜6で進めてよいか",
+        "【相談12/03 00:20:19】計画#28を閉じてよいか",
+        "【相談12/03 01:13:28】ルール14の4への『ルーム立ち上げ時に記録方式を質問』追記(計画#29)",
+        "計画#1〜27(旧ルームからの引き継ぎ)"
       ]
     }
   ]
