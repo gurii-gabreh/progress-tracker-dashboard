@@ -8182,7 +8182,102 @@
           "summary": "注意書きの追加を確認。"
         }
       ]
+    },
+    {
+      "category": "improvement",
+      "priority": "高",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-06",
+      "id": "PTD-156",
+      "repo": "progress-tracker-dashboard",
+      "status": "対応中",
+      "title": "クレジット消費の削減(定期処理の削減・CLAUDE.md軽量化)",
+      "task": "クレジット消費を減らす: A=定期処理の発火回数を減らす、B=CLAUDE.mdを「止める決まりは残す・手順はスキル・経緯は詳細ファイル」に分けて軽くする",
+      "note": "ユーザー相談「クレジットの消費が最近激しい」「code-review-graphで必要な箇所のみを読むようになると聞いたが本当?」→ユーザー指示「ABの順に進めてほしい」「① この分け方で進めて」。",
+      "detail": "調査: code-review-graph(MIT・無料・ローカル)はソースコードの構造用で、Markdown・JSON中心のこの運用には効きにくいと判断(公式README)。Claude Code公式Manage costsで、会話全体がリクエストごとに送られること、待機中でも定期処理の発火ごとに全文脈を送ること、CLAUDE.mdは200行以内推奨・専門手順はスキルへ(本文は使用時のみ読込)を確認。A: CLAUDE.md定期確認を平日12時に発火しないよう、毎日0時(trig_01BTeNuEr8fPNSiq8MKYGYSu)と土日12時(新設trig_01HeRgE5soWbCeQ3cjnrJHV6)に分割。B: 共通ルールを約2.3万字→約4,500字(約2割)にする短縮案を作成しユーザーに提示。移し先の第一弾としてroom-recordsスキル(表記・計画タブ・深夜記録・ID一意採番・ルーム作り直し手順)を新設(6215f75)。",
+      "output": "data/ai-config.json, .claude/skills/room-records/SKILL.md, 定期処理2件",
+      "nextAction": "ユーザー確認待ち: CLAUDE.md短縮案(【相談12/06 12:20】)を反映してよいか。承認後、元の全文をdocs/claude-core-rules-detail.mdへ保存し、room-messagingスキル作成・subagent-role-orchestration追記・ai-config.json整合を行う。",
+      "checkHistory": [
+        {
+          "date": "2026-12-06",
+          "summary": "A実施(定期処理の分割、update/create_triggerの結果で紐付け先・cronを確認)。Bは短縮案提示とroom-recordsスキル作成まで。"
+        }
+      ]
+    },
+    {
+      "category": "feature",
+      "priority": "中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-06",
+      "id": "PTD-157",
+      "repo": "progress-tracker-dashboard",
+      "status": "対応中",
+      "title": "スマホ用の短いまとめスキル(【スマホ要約】mobile-summary)",
+      "task": "スマホで長文が読みにくい問題への対応として、今の状況3行・決めてほしいこと1件1行・作業待ちだけを返すスキルを作る",
+      "note": "ユーザー相談「携帯だと作業が進まない」「画面が見づらいのと、長文読むのが結構大変」「スマホの場合は、現状を一回出させるようにすればいいのかな?」→「①はスキル化するってことだよね?それして」。",
+      "detail": "mobile-summaryスキルを新設(fe99928)し、ai-config.jsonのスキル登録簿に追加。ルール27に従いclaude-voice-bridgeのdata/templates.jsonへ起動フレーズ「【スマホ要約】mobile-summaryスキルを呼び出して実行してください。」をtype: skillで登録(b82e125)。",
+      "output": ".claude/skills/mobile-summary/SKILL.md, claude-voice-bridge data/templates.json",
+      "nextAction": "ユーザー確認待ち: スマホで【スマホ要約】を試し、使い勝手を確認。",
+      "checkHistory": [
+        {
+          "date": "2026-12-06",
+          "summary": "JSON妥当性とスキル一覧への読み込みを確認。実機での利用は未確認。"
+        }
+      ]
+    },
+    {
+      "category": "feature",
+      "priority": "中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-06",
+      "id": "CVB-007",
+      "repo": "claude-voice-bridge",
+      "status": "完了",
+      "title": "サイドアプリにtasks.jsonの未完了を読むボタン・スマホ版の未完了タスクタブを追加",
+      "task": "画面の計画欄の読み取りとは別に、progress-tracker-dashboardのtasks.jsonから未完了を読むボタンをPC拡張・スマホ版に追加し、スマホ版は専用タブに分ける",
+      "note": "ユーザー指示「サイドアプリにはいままでの画面からタスクを取得と、task.jsonから取得するボタンをそれぞれ分けて作って」「未完了のタスク用にタブ作ってわけて」、選択「PC拡張とスマホ版の両方」「アプリごとに折りたたみ」「同じ(入力欄に挿入)」。完了了承「見れたから完了で問題なし」。",
+      "detail": "背景: CVB-004の計画欄読み取りは画面依存のため、ルームを作り直すと空になり引き継げない。sidepanel.html/jsに「📥 tasks.jsonの未完了を読み込む」と「🗂 tasks.jsonの未完了(アプリ別)」を追加し、raw.githubusercontentのtasks.jsonから完了・中止・スキップ以外を抽出してrepo別に折りたたみ表示、押すと【状態】【アプリ】【ID】件名を入力欄へ挿入(9014d8a)。スマホ版(webapp/index.html)は同じ一覧をタップでコピーし、3つ目のタブ「🗂 未完了タスク」に分離して初回表示時に自動読み込み(cddade0)。ブラウザが読むためClaudeのクレジットは使わない。",
+      "output": "sidepanel.html, sidepanel.js, webapp/index.html",
+      "nextAction": "なし(完了)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-06",
+          "summary": "PlaywrightのiPhone 13相当で116件・17グループ表示、タブ切替、ページエラー0件を確認。PC拡張はnode --check。ユーザーがスマホで確認し完了を了承。"
+        }
+      ]
+    },
+    {
+      "category": "feature",
+      "priority": "中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-06",
+      "id": "MJ-004",
+      "repo": "mirai-journal",
+      "status": "未着手",
+      "title": "ジャーナルの手入力・ChatGPT面談対応・専用ルーム",
+      "task": "ジャーナル専用ルームを作り、手入力やChatGPTでの聞き取り結果を貼ってその場で記録できるようにする。ChatGPT用の面談指示文も格納する",
+      "note": "ユーザー「ジャーナルアプリってここで面談できる?」「手で入力もできるようにしてほしい」「ジャーナル専用ルームを作り、そこに手入力化chatGPTでの聞き取り下結果を貼り付ける仕様としたい」。選択: 両対応、記録内容全て、Gemini・ChatGPT両方、貼ったその場で記録、分析はCodex→Claude確認。",
+      "detail": "計画(未着手): 1 ChatGPT用面談指示文をmirai-journal/docs/chatgpt-project-journal.mdに作成(Gemini用はclaude-voice-bridgeのwidget-journal.jsのGEM_PROMPT_TEXT)2 手入力ひな形 3 journals.jsonに記録元(Gemini/ChatGPT/手入力)項目を追加 4 README・settings.html更新 5 専用ルーム作成 6 動作確認。アプリは表示専用のまま(MJ-001の設計を維持)。",
+      "nextAction": "ユーザー確認待ち: 手入力は日付・本文・習慣○×・関連目標の4つでよいか、計画1〜6で進めてよいか(【相談12/04 12:03】)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-06",
+          "summary": "12/04に方針を聞き取り、計画を提示。12/05に相談内容を噛み砕いて再提示。回答待ち。"
+        }
+      ]
     }
   ],
-  "updatedAt": "2026-11-23T01:04:20+09:00"
+  "updatedAt": "2026-12-06"
 }

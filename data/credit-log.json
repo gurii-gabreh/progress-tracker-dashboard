@@ -1306,6 +1306,12 @@
       "repo": "progress-tracker-dashboard",
       "task": "PTD-155: plugin-rolloutスキルに注意書きを追加",
       "note": "36d9773、ユーザー判断「②」。"
+    },
+    {
+      "date": "2026-12-06",
+      "repo": "claude-voice-bridge",
+      "task": "CVB-007: サイドアプリにtasks.jsonの未完了を読むボタン・スマホ版の未完了タスクタブを追加",
+      "note": "9014d8a・cddade0、ユーザーが完了を了承。"
     }
   ]
 }
