@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-09T00:01:17+09:00",
+  "lastProcessedAt": "2026-12-10T00:01:58+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1197,6 +1197,20 @@
         "【相談12/04 12:03】ジャーナル計画(MJ-004)",
         "PTD-157 【スマホ要約】を試す",
         "#28・#29・#8、旧ルームからの引き継ぎ#1〜27"
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "generatedAt": "2026-12-10T00:01:58+09:00",
+      "summary": "1. 夜間処理: 12/08分の日次ログ(1452f44)・CLAUDE.md定期確認(変更なし)。週次ローテーションの目安(12/10ごろ)を案内。\n2. ユーザー「今、作業ってどこまでやったっけ?」→12/06の作業と決めてほしいこと4件を短く提示。\n3. 「1すすめて」「2すすめて」: CLAUDE.md短縮を反映(9da7895、共通ルール約2.3万字→約4,700字、このリポジトリのCLAUDE.mdは約5.5万→約1.3万バイト、短縮前全文はdocs/claude-core-rules-detail.md、ルール19→room-messaging新設、ルール18原文→subagent-role-orchestration、ルール13のURL→docs/knowledge-sources.md)。Superpowersを要約・改変したverify-first・debug-root-causeを新設(PTD-158)。同期ワークフローは他リポジトリ分がCROSS_REPO_PAT期限切れで失敗(#5)。\n4. ジャーナル(MJ-004): ユーザー「1 はい、2 はい」で実装(mirai-journal 962e724)。ChatGPT用指示文・手入力ひな形・記録元source・説明更新、ジャーナル専用ルーム(session_011sXeDp9xvpmKV2Xc1BsjDM)作成。verify-firstを初適用(実装前7項目失敗→実装後全成功)。使い方を手順で説明、ユーザー「わかった」。試した後に完了確認予定。\n5. ハッカソン: 自動収集(Devpost)は継続中だがhackathon-research.jsonは10/18から未更新、PTD-065はユーザーのGitHub Actions実行待ちと説明。締切が先の5件(Twilio Voice AI・Open Agentic Web・Codegeist・Code for Humanity・Cloud9×JetBrains)を紹介、参加資格は未確認。\n6. AIニュース(ルール33): AIBL公式MCPで最新取得、ChatGPT/Codex利用枠の共通化・Skills over MCP・Claude Duet日本・AnthropicのRust移行・DeepL Aure v2等を紹介。MCPの説明(AIと外部をつなぐ口の共通規格)。ServiceNowの収集は正常(毎日約100〜140件)で、止まっているのはAIBL新着(11/28以降0件)とClaude側のキュレーション(11/21以降)と訂正。ユーザー「②で様子見で」→PTD-159、12/12ごろ再確認。\n7. 夜間記録(12/10 0時): PTD-156・MJ-004を更新、PTD-158・PTD-159を新規、CL-071、Task-WBSに2件追加。",
+      "unresolvedCarriedOver": [
+        "MJ-004 専用ルームで試して完了確認",
+        "PTD-156 クレジットの減り方を見て完了確認",
+        "PTD-158 スキル内容の確認",
+        "PTD-159 12/12ごろAIBL再確認",
+        "ハッカソン5件の次の対応(①資格確認②候補更新③見るだけ)",
+        "ルームの作り直し(12/10目安)",
+        "#28・#29・#8、旧ルーム引き継ぎ#1〜27"
       ]
     }
   ]
