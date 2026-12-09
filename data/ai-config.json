@@ -85,7 +85,7 @@
         "スプレッドシートへの書き込みは常にGAS(gas/Code.gs)経由に統一する",
         "実装を行った際は、その実装箇所と経緯を、progress-tracker-dashboardのtasks.json/concept-log.jsonへの記録とは別に、実装した対象リポジトリ自身の中にも(コミットメッセージ等で)残す(2026-09-12追加、ユーザー指摘)",
         "実装を行った際は、コミット・pushで終わらせず、必ずマージ(mainへの反映)まで完了させる。作業ブランチでの実装自体が既に了承済みなら、マージ自体に別途の確認は不要(2026-09-12追加、ユーザー指摘)",
-        "CLAUDE.mdの内容を定期的に自己確認するRoutineを設定済み(平日0時/休日祝日は12時間毎に発火、2026-09-13追加、出典: claude-core-rules.mdルール16)",
+        "CLAUDE.mdの内容を定期的に自己確認するRoutineを設定済み(2026-12-06から毎日0時+土日12時に発火(クレジット削減、PTD-156)、2026-09-13追加、出典: claude-core-rules.mdルール16)",
         "JSONデータを設計する際は、1ファイルに詰め込みすぎず、かといって細かく分けすぎず、以下の基準で粒度を決める(2026-10-04、mirai-journalのデータ設計を相談した際にユーザーと合意した一般原則): ①更新頻度(高頻度で追記されるログと、低頻度でしか変わらない集計・設定データは分ける) ②書き込み方式との相性(GAS経由の書き込みはファイル全体を読んで全体を書き戻す方式のため、頻繁に書くログと滅多に書かないデータを同じファイルに同居させると、小さな更新のたびに無関係な巨大データまで毎回読み書きすることになり非効率) ③破損時の被害範囲(1ファイルにまとめるほど、書き込みミス1回の被害が広がる) ④git差分の見やすさ(ファイルを分けておくと、何がどう変わったかがコミット差分から一目で分かる)。",
         "公開用アプリ(例: ai-lab)をGitHub Pagesで公開する場合、独自ドメイン設定時にDNSのCNAMEレコードが公開情報として誰でも見られるため、GitHubアカウント名が特定され、そこから同じアカウントの他の公開リポジトリ(progress-tracker-dashboard含む)まで辿られるリスクがある(2026-11-08発覚)。このため、外部公開するサイトはGitHub Pagesではなく、独自サーバー(Xサーバー等)への自動デプロイ(GitHub Actions経由のFTPS転送等)を標準方針とする。開発自体は引き続きGitHub上で行い、pushをトリガーに自動反映する。デプロイ用の認証情報は、用途ごとに権限を限定した専用アカウント(例: 当該サブドメイン専用のFTPアカウント)を使い、漏洩時の被害範囲を限定する。"
       ]
@@ -217,6 +217,21 @@
           "name": "mobile-summary",
           "repo": "gurii-gabreh/progress-tracker-dashboard",
           "summary": "スマホから「【スマホ要約】mobile-summaryスキルを呼び出して実行してください。」と送ると、今の状況(3行)・決めてほしいこと(1件1行)・作業待ちだけを短く返すスキル。「○番を詳しく」で1件だけ詳細を出す。2026-12-06、ユーザー相談「携帯だと作業が進まない」「長文読むのが結構大変」への対応。"
+        },
+        {
+          "name": "room-messaging",
+          "repo": "gurii-gabreh/progress-tracker-dashboard",
+          "summary": "休止中の別ルームへ連絡する手順(create_trigger→fire_trigger→delete_trigger、承認で止まったらユーザーに中継を依頼)。claude-core-rules.mdルール19の本文を原文のまま移したもの。2026-12-09、CLAUDE.md短縮(PTD-156)に伴い作成。"
+        },
+        {
+          "name": "verify-first",
+          "repo": "gurii-gabreh/progress-tracker-dashboard",
+          "summary": "機能追加・不具合修正の実装前に『何を確かめれば完成か』を決め、先に確認が失敗するのを見てから実装し、同じ確認で成功を確かめる(テスト先行)。自動テストが無い前提で確認スクリプト・Playwrightに読み替え。Superpowers(MIT)のtest-driven-developmentを要約・改変。2026-12-09、ユーザー承認「2すすめて」。ルール12の詳しい手順。"
+        },
+        {
+          "name": "debug-root-cause",
+          "repo": "gurii-gabreh/progress-tracker-dashboard",
+          "summary": "不具合は原因を調べ終えるまで直さない・仮説は1つずつ・3回直してだめなら設計をユーザーと相談する、という調べ方。Superpowers(MIT)のsystematic-debuggingを要約・改変。2026-12-09、ユーザー承認「2すすめて」。ルール7の詳しい手順。"
         }
       ]
     },
@@ -524,7 +539,7 @@
     },
     "claudeMdCheck": {
       "title": "📄 CLAUDE.md定期確認",
-      "overview": "平日は日本時間0時に1回、土日祝日は0時・12時の12時間おきに発火するRoutine(現在のマネージャールームに紐付け。IDはlist_triggersで確認、ルール28)が、CLAUDE.md(正本data/claude-core-rules.md)を読み直し、見落とし・矛盾が無いか確認する仕組み(2026-09-13追加、ユーザー指示)。",
+      "overview": "2026-12-06から、毎日日本時間0時(「CLAUDE.md定期確認(毎日0時)」)と土日12時(「CLAUDE.md定期確認(土日12時)」)に発火する(平日12時の空発火をやめ、祝日12時の回も無くした。クレジット削減、PTD-156)。旧文面: 平日は日本時間0時に1回、土日祝日は0時・12時の12時間おきに発火するRoutine(現在のマネージャールームに紐付け。IDはlist_triggersで確認、ルール28)が、CLAUDE.md(正本data/claude-core-rules.md)を読み直し、見落とし・矛盾が無いか確認する仕組み(2026-09-13追加、ユーザー指示)。",
       "points": [
         "祝日判定はWebSearch等で信頼できる情報源から毎回確認する(平日/休日の発火頻度が変わるため)",
         "問題が無ければ「確認済み、問題なし」とだけ簡潔に報告する",
@@ -976,6 +991,27 @@
           "path": ".claude/skills/mobile-summary/SKILL.md",
           "createdAt": "2026-12-06",
           "summary": "スマホから「【スマホ要約】mobile-summaryスキルを呼び出して実行してください。」と送ると、今の状況(3行)・決めてほしいこと(1件1行)・作業待ちだけを短く返すスキル。「○番を詳しく」で1件だけ詳細を出す。2026-12-06、ユーザー相談「携帯だと作業が進まない」「長文読むのが結構大変」への対応。"
+        },
+        {
+          "name": "room-messaging",
+          "repo": "gurii-gabreh/progress-tracker-dashboard",
+          "path": ".claude/skills/room-messaging/SKILL.md",
+          "createdAt": "2026-12-09",
+          "summary": "休止中の別ルームへ連絡する手順(create_trigger→fire_trigger→delete_trigger、承認で止まったらユーザーに中継を依頼)。claude-core-rules.mdルール19の本文を原文のまま移したもの。2026-12-09、CLAUDE.md短縮(PTD-156)に伴い作成。"
+        },
+        {
+          "name": "verify-first",
+          "repo": "gurii-gabreh/progress-tracker-dashboard",
+          "path": ".claude/skills/verify-first/SKILL.md",
+          "createdAt": "2026-12-09",
+          "summary": "機能追加・不具合修正の実装前に『何を確かめれば完成か』を決め、先に確認が失敗するのを見てから実装し、同じ確認で成功を確かめる(テスト先行)。自動テストが無い前提で確認スクリプト・Playwrightに読み替え。Superpowers(MIT)のtest-driven-developmentを要約・改変。2026-12-09、ユーザー承認「2すすめて」。ルール12の詳しい手順。"
+        },
+        {
+          "name": "debug-root-cause",
+          "repo": "gurii-gabreh/progress-tracker-dashboard",
+          "path": ".claude/skills/debug-root-cause/SKILL.md",
+          "createdAt": "2026-12-09",
+          "summary": "不具合は原因を調べ終えるまで直さない・仮説は1つずつ・3回直してだめなら設計をユーザーと相談する、という調べ方。Superpowers(MIT)のsystematic-debuggingを要約・改変。2026-12-09、ユーザー承認「2すすめて」。ルール7の詳しい手順。"
         }
       ],
       "note": "新しく定型作業をスキル化した場合は、このregistry配列にエントリを追記すること(SKILL.md本体は各リポジトリ側で管理し、ここへ複製しない)。加えて、そのスキルがチャット文言による固定の起動フレーズを持つ場合は、claude-voice-bridgeリポジトリのdata/templates.jsonにも\"type\": \"skill\"付きで追記すること(サイドパネルの「🔧 スキル呼び出し文言」の折りたたみに反映させるため。claude-core-rules.mdルール27、2026-09-19追加)。 triggerTypeフィールド: \"user\"はチャットへの固定フレーズでユーザーが能動的に呼び出すスキル(claude-voice-bridgeのdata/templates.jsonにも登録)、\"ai\"は依頼内容・状況をAIが判断して自分で適用するスキル(2026-09-19追加)。"
