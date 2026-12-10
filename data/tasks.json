@@ -8334,7 +8334,31 @@
           "summary": "research-items.jsonの日別件数とAIBLの最終取得日、AIBL MCPの結果を確認。"
         }
       ]
+    },
+    {
+      "id": "PTD-160",
+      "repo": "servicenow-sub-agent",
+      "category": "feature",
+      "priority": "中",
+      "status": "検討中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-10",
+      "title": "ServiceNowの質問・過去の実績を検索できるアプリ(PDIで実装確認・実績JSONの自動上書き)",
+      "task": "ServiceNowに関する質問や過去の実績を検索できるアプリを作る。必要に応じてPDIにAPIでつないで実装して確かめ、実績をナレッジJSONへ自動で上書きする",
+      "note": "ユーザー相談「servicenowの質問や過去の実績を検索できるアプリを作りたい。デベロッパ環境に今APIでつながっているから実装して確かめる等できるようにしたい。ナレッジとしてJSONデータにいままでの実績を自動で上書きするスタイル」「だからREST APIでここからSNに指示だせばいいよね?」。",
+      "detail": "既存資産: servicenow-sub-agentのGitHub Actions(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRETのSecretsでPDIへOAuth接続、servicenow-export-research.ymlで毎日JSONを自動更新)、GitHub Pagesの画面(index.html)、ChatGPT Project「ServiceNow相談」(docs/chatgpt-project-servicenow.md、11/23)。このルームのネットワーク許可先に*.service-now.comが無く、認証情報も無いため、現状は直接REST不可と確認(get_environment)。案A: ServiceNow用の環境を別に作り許可先追加+request_credentialでBasic認証を登録し直接REST(OAuthのトークン取得はプロキシの注入方式では使えない可能性が高い)。案B: このルームからGitHub Actionsを起動して結果を受け取る(新しい鍵不要、1回数分)。",
+      "output": "なし",
+      "nextAction": "ユーザー確認待ち: 接続方式(A直接/B Actions経由)、要件定義をChatGPT Project『アプリ開発』かこのルームか、端末(PC/iPhone/両対応)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-10",
+          "summary": "既存の接続方式・画面・ChatGPT Projectを確認し、環境のネットワーク設定を確認(PDIは許可先外)。"
+        }
+      ]
     }
   ],
-  "updatedAt": "2026-12-09"
+  "updatedAt": "2026-12-10"
 }

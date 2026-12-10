@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-10T00:01:58+09:00",
+  "lastProcessedAt": "2026-12-11T00:01:40+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1210,6 +1210,21 @@
         "PTD-159 12/12ごろAIBL再確認",
         "ハッカソン5件の次の対応(①資格確認②候補更新③見るだけ)",
         "ルームの作り直し(12/10目安)",
+        "#28・#29・#8、旧ルーム引き継ぎ#1〜27"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "generatedAt": "2026-12-11T00:01:40+09:00",
+      "summary": "1. 夜間処理: 12/09分の日次ログ(ab2fc66)、CLAUDE.md定期確認(12/09短縮版から変更なし。固有補足の古いworker-room記述が今の運用と合わない点は相談#8で返事待ちと報告)。\n2. 新規相談(PTD-160): ユーザー「ServiceNowの質問や過去の実績を検索できるアプリを作りたい。PDIにAPIでつないで実装して確かめたい。実績をJSONへ自動上書き」→作れる、既存のGitHub Actions(PDI接続・毎日のJSON export)・GitHub Pages画面・ChatGPT Project『ServiceNow相談』を使い回せると回答。ユーザー「REST APIでここからSNに指示だせばいいよね?」→get_environmentでPDIが許可先外・認証情報なしを確認し、A(ServiceNow用環境を別に作り直接REST、Basic認証)/B(GitHub Actions経由)を提示、Aを推奨。要件定義の場所(ChatGPT/このルーム)と端末も含め返事待ち。\n3. 夜間記録(12/11 0時): PTD-160を追加、Task-WBSに追加。C-番号0件・inbox 0件。",
+      "unresolvedCarriedOver": [
+        "PTD-160 接続方式A/B・要件定義の場所・端末",
+        "MJ-004 試して完了確認",
+        "PTD-156 クレジットの減り方",
+        "PTD-158 スキル内容の確認",
+        "PTD-159 12/12ごろAIBL再確認",
+        "ハッカソン5件の次の対応",
+        "ルームの作り直し(12/10目安を経過)",
         "#28・#29・#8、旧ルーム引き継ぎ#1〜27"
       ]
     }
