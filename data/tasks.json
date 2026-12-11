@@ -4022,14 +4022,18 @@
           "priority": "中",
           "status": "未着手",
           "category": "manual",
-          "updated": "2026-09-12",
+          "updated": "2026-12-11",
           "content": "GitHub Actionsのsync-claude-md.ymlが、CROSS_REPO_PAT(他リポジトリのCLAUDE.mdを更新するための個人アクセストークン)の認証エラー(401 Bad Credentials)で、直近3回連続(2026-09-06×2、2026-09-12)失敗し続けている。progress-tracker-dashboard自身は既定のGITHUB_TOKENで更新できるが、kizashi・supermarket-price-tracker・gemini-monitor・ai-research-radar・Knowledge-Dashboard・study-app・servicenow-sub-agentの7リポジトリへは反映されていない。",
           "note": "2026-09-12、ルール23・24追加の反映確認中に発覚。ユーザー作業タスク: GitHubの個人アクセストークン設定画面(Settings → Developer settings → Personal access tokens)で新しいトークンを発行し、このリポジトリのSecrets(Settings → Secrets and variables → Actions → CROSS_REPO_PAT)に登録し直す必要がある。AI側からは実行できない。完了後、再度sync-claude-md.ymlの実行結果を確認する。",
-          "nextAction": "ユーザーがCROSS_REPO_PATを再発行・再登録",
+          "nextAction": "ユーザー作業待ち: GitHubで新しいトークンを作りSecretsのCROSS_REPO_PATを更新→sync-claude-md.ymlを再実行(12/09に短縮したCLAUDE.md・ルール33/34が他リポジトリへ反映される)。",
           "checkHistory": [
             {
               "date": "2026-09-12",
               "summary": "sync-claude-md.yml実行結果を確認したところ、CROSS_REPO_PATの401エラーで全7リポジトリへの反映が失敗していると判明。タスク化のみ行い、以後は繰り返し口頭で確認せずここで追跡する。"
+            },
+            {
+              "date": "2026-12-11",
+              "summary": "12/09の同期ワークフローも他リポジトリ分が失敗(期限切れが原因とみられる)。ルーム作り直しに伴い計画タブの#5・#20をこのタスクに統合。"
             }
           ],
           "issues": []
@@ -8358,7 +8362,295 @@
           "summary": "既存の接続方式・画面・ChatGPT Projectを確認し、環境のネットワーク設定を確認(PDIは許可先外)。"
         }
       ]
+    },
+    {
+      "id": "PTD-161",
+      "repo": "servicenow-sub-agent",
+      "category": "improvement",
+      "priority": "中",
+      "status": "未着手",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "ServiceNow StudioでChoiceに\"11\"を追加(カテゴリ11用)",
+      "task": "【あなたの作業】【servicenow-sub-agent】【ID未採番】ServiceNow StudioでChoiceに\"11\"を追加(カテゴリ11用)",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "カテゴリ11(開発の失敗談)のu_categoryの選択肢に\"11\"が無い。ユーザーがServiceNow Studioで追加。",
+      "output": "なし",
+      "nextAction": "カテゴリ11(開発の失敗談)のu_categoryの選択肢に\"11\"が無い。ユーザーがServiceNow Studioで追加。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-162",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "保留",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "リポジトリの非公開化(見送り中、再検討時に声かけ)",
+      "task": "【保留】【progress-tracker-dashboard】【ID未採番】リポジトリの非公開化(見送り中、再検討時に声かけ)",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "ユーザー判断で見送り・現状維持。",
+      "output": "なし",
+      "nextAction": "ユーザー判断で見送り・現状維持。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-163",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
+      "task": "【確認待ち】【Claude運用全般】【ID未採番】「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。",
+      "output": "なし",
+      "nextAction": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-164",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "検討中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "CLAUDE.md固有補足の古いworker-room記述を書き換えるか",
+      "task": "【相談】【progress-tracker-dashboard】【ID未採番】CLAUDE.md固有補足の古いworker-room記述を書き換えるか",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "「worker-room(session_012kTdgM...)へ実装を依頼」という古い運用が残っている。今は司令塔+サブエージェント・構想ルーム方式。",
+      "output": "なし",
+      "nextAction": "「worker-room(session_012kTdgM...)へ実装を依頼」という古い運用が残っている。今は司令塔+サブエージェント・構想ルーム方式。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-165",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "スマホのClaudeアプリで計画の欄が見えるか",
+      "task": "【あなたの確認】【Claude運用全般】【ID未採番】スマホのClaudeアプリで計画の欄が見えるか",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "公式記載なし。ユーザーがスマホで確認。",
+      "output": "なし",
+      "nextAction": "公式記載なし。ユーザーがスマホで確認。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-166",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "保留",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "夜中のget_sessionが承認待ちで止まる件(作業Bは休止中)",
+      "task": "【保留】【マネージャールーム】【ID未採番】夜中のget_sessionが承認待ちで止まる件(作業Bは休止中)",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "CLAUDE.md定期確認の作業Bを休止中。原因未解明。",
+      "output": "なし",
+      "nextAction": "CLAUDE.md定期確認の作業Bを休止中。原因未解明。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-167",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
+      "task": "【確認待ち】【各アプリ作成ルーム】【ID未採番】push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "連絡トリガーtrig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUmを、各ルームのRoutineに反映済みか確認してから削除。",
+      "output": "なし",
+      "nextAction": "連絡トリガーtrig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUmを、各ルームのRoutineに反映済みか確認してから削除。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-168",
+      "repo": "servicenow-sub-agent",
+      "category": "improvement",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
+      "task": "【確認待ち】【Felo・Grokルーム】【ID未採番】深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "Felo=trig_019VuSMApNDmeoH5E47KtjUJ、Grok=trig_01UVQHCw5gENymP9RQS62MPe。",
+      "output": "なし",
+      "nextAction": "Felo=trig_019VuSMApNDmeoH5E47KtjUJ、Grok=trig_01UVQHCw5gENymP9RQS62MPe。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-169",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "未着手",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
+      "task": "【あなたの作業】【マネージャールーム】【ID未採番】ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "detail": "12/03に定期処理2つを旧ルームで一時停止→新ルームへ付け替え。trigger_idと紐付け先(新ルーム)を🔄ルーティンに反映する。",
+      "output": "なし",
+      "nextAction": "12/03に定期処理2つを旧ルームで一時停止→新ルームへ付け替え。trigger_idと紐付け先(新ルーム)を🔄ルーティンに反映する。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-170",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
+      "task": "【あなたの確認】【マネージャールーム】【PTD-170】CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
+      "note": "2026-12-11、ルーム作り直しで計画タブの【ID未採番】項目を登録。",
+      "detail": "12/03作り直し時、CLAUDE.md定期確認の付け替えが見当たらず相談→12/03 12:08に新トリガーの発火を確認、12/06に毎日0時+土日12時へ分割。閉じてよいかユーザー確認待ち。",
+      "output": "なし",
+      "nextAction": "ユーザー確認待ち: CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-171",
+      "repo": "progress-tracker-dashboard",
+      "category": "improvement",
+      "priority": "中",
+      "status": "検討中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "ルール14の4に「ルーム立ち上げ時に記録方式(深夜一括/都度)を質問」を追記するか",
+      "task": "【相談】【Claude運用全般】【PTD-171】ルール14の4に「ルーム立ち上げ時に記録方式(深夜一括/都度)を質問」を追記するか",
+      "note": "2026-12-11、ルーム作り直しで計画タブの【ID未採番】項目を登録。",
+      "detail": "12/03 Feloルームからの依頼(定期処理経由)。Felo・Grok・AI Lab構想ルームは深夜記録を停止し都度記録に変更済み。共通ルールへの追記はユーザー本人の確認待ち(12/09のCLAUDE.md短縮後はroom-recordsスキルへの追記が適切)。",
+      "output": "なし",
+      "nextAction": "ユーザー確認待ち: ルール14の4に「ルーム立ち上げ時に記録方式(深夜一括/都度)を質問」を追記するか",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-172",
+      "repo": "progress-tracker-dashboard",
+      "category": "investigation",
+      "priority": "低",
+      "status": "保留",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-11",
+      "title": "音声中心の開発環境: 調査済み、実機検証は後日",
+      "task": "【保留】【Claude運用全般】【ID未採番】音声中心の開発環境: 調査済み、実機検証は後日",
+      "note": "2026-12-11、ルーム作り直しで計画タブの【ID未採番】項目を登録。",
+      "detail": "ユーザー選択「今は調査結果だけでよい」。",
+      "output": "なし",
+      "nextAction": "保留中(ユーザー選択「今は調査結果だけでよい」)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-11",
+          "summary": "ルーム作り直しに伴いtasks.jsonへ登録。"
+        }
+      ]
     }
   ],
-  "updatedAt": "2026-12-10"
+  "updatedAt": "2026-12-11"
 }
