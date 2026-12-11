@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-11T21:02:08+09:00",
+  "lastProcessedAt": "2026-12-12T00:03:00+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1412,6 +1412,15 @@
         }
       ],
       "handoffNote": "2026-12-11作り直し。新ルームはhandoffPlanItemsを計画タブに作り直すこと(全件にタスクIDあり、tasks.jsonにも登録済み)。"
+    },
+    {
+      "date": "2026-12-11",
+      "generatedAt": "2026-12-12T00:03:00+09:00",
+      "summary": "【新マネージャールーム(session_011sXeDnezcsCBm78iqxinoE)の12/11分】※同日の旧ルーム分(作り直し準備)は直前のエントリ。\n1. ルーム立ち上げ(21:02〜21:09): room-recordsスキル手順6に沿い、12/11エントリのhandoffPlanItems 35件を計画タブに作り直した(件名・説明欄はそのまま、metadata.taskIdに3つ目の【】のID)。list_triggersで定期処理3つ(日次ログ trig_01W7KtS8hmiRMLypSyEUfgXE・CLAUDE.md定期確認 毎日0時 trig_01WoWZFPPd5pkHqugtfYRNtW・土日12時 trig_01CRaG6nCkrred6ZTiWVfXcG)の紐付け先がこのルームで有効なこと、旧ルームの同名トリガーが一覧に無い(削除済み)ことを確認。ユーザーへ相談5件・完了確認13件・作業待ち6件を【スマホ要約】形式で報告。あわせて、各ルームの深夜記録4本(23:40/42/44/46)が12/02から無効、連絡トリガー2件(trig_016gr9…・trig_01QMFR…)が残存という事実を報告(PTD-138/167/168の材料)。\n2. PTD-160の範囲拡大(21:10〜21:16): ユーザー「servicenowのチェック項目や相談アプリの方を進めたい。チェックシートを案件ごとに作りたい。タイトルは決めておき、項目はクリックでチェック。案件ごとに1シート・ページを分けたい。今までの実績・記録をナレッジとして調べられるように。相談時はナレッジを基に回答し、無いものは調べる。デベロッパ(PDI)で実装できるかも含め、できれば実装できるようにしたい」。既存資産(servicenow-sub-agentのActions・Pages画面・ChatGPT『ServiceNow相談』)の流用を前提に相談。AskUserQuestionの回答: 要件定義=このルーム、端末=両対応、案件データ=業務情報は入らない(個人学習用、公開リポジトリ可)、以前のチェック項目=別のClaudeルーム→ユーザーが旧マネージャールーム(12/03〜)の共有リンクを提示。manager-room-log(12/02以降)・tasks.json・servicenow-sub-agent・docs/chatgpt-project-servicenow.mdを検索したがチェック項目の記録は見つからず、旧ルームの会話は直接読めない。取り方(旧ルームへroom-messagingで依頼/ユーザーが貼る/PTD-160の相談自体を指していた)を選択肢で出したが、ワーカー再起動で回答前に中断。実装は未着手。",
+      "unresolvedCarriedOver": [
+        "PTD-160 以前のServiceNowチェック項目の取り方(旧ルームへ依頼/ユーザーが貼る/PTD-160自体)→その後このルームで要件定義",
+        "引き継ぎ35件のうち相談5件・完了確認13件・ユーザー作業6件(計画タブ参照)"
+      ]
     }
   ]
 }
