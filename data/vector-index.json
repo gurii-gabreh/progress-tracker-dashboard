@@ -1,7 +1,7 @@
 {
   "description": "既存の正本JSON(tasks.json・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:trueのみ])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-  "generatedAt": "2026-12-11T12:02:32Z",
+  "generatedAt": "2026-12-11T15:03:26Z",
   "chunkCount": 796,
   "chunks": [
     {
@@ -120659,8 +120659,8 @@
       "id": "tasks:PTD-160",
       "source": "tasks.json",
       "ref": "servicenow-sub-agent/PTD-160",
-      "text": "ServiceNowに関する質問や過去の実績を検索できるアプリを作る。必要に応じてPDIにAPIでつないで実装して確かめ、実績をナレッジJSONへ自動で上書きする\n既存資産: servicenow-sub-agentのGitHub Actions(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRETのSecretsでPDIへOAuth接続、servicenow-export-research.ymlで毎日JSONを自動更新)、GitHub Pagesの画面(index.html)、ChatGPT Project「ServiceNow相談」(docs/chatgpt-project-servicenow.md、11/23)。このルームのネットワーク許可先に*.service-now.comが無く、認証情報も無いため、現状は直接REST不可と確認(get_environment)。案A: ServiceNow用の環境を別に作り許可先追加+request_credentialでBasic認証を登録し直接REST(OAuthのトークン取得はプロキシの注入方式では使えない可能性が高い)。案B: このルームからGitHub Actionsを起動して結果を受け取る(新しい鍵不要、1回数分)。\nユーザー相談「servicenowの質問や過去の実績を検索できるアプリを作りたい。デベロッパ環境に今APIでつながっているから実装して確かめる等できるようにしたい。ナレッジとしてJSONデータにいままでの実績を自動で上書きするスタイル」「だからREST APIでここからSNに指示だせばいいよね?」。",
-      "hash": "4ac56bb6ece897be",
+      "text": "ServiceNowに関する質問や過去の実績を検索できるアプリを作る。必要に応じてPDIにAPIでつないで実装して確かめ、実績をナレッジJSONへ自動で上書きする\n既存資産: servicenow-sub-agentのGitHub Actions(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRETのSecretsでPDIへOAuth接続、servicenow-export-research.ymlで毎日JSONを自動更新)、GitHub Pagesの画面(index.html)、ChatGPT Project「ServiceNow相談」(docs/chatgpt-project-servicenow.md、11/23)。このルームのネットワーク許可先に*.service-now.comが無く、認証情報も無いため、現状は直接REST不可と確認(get_environment)。案A: ServiceNow用の環境を別に作り許可先追加+request_credentialでBasic認証を登録し直接REST(OAuthのトークン取得はプロキシの注入方式では使えない可能性が高い)。案B: このルームからGitHub Actionsを起動して結果を受け取る(新しい鍵不要、1回数分)。 【12/11追加】決定: 要件定義はマネージャールーム(このルーム)で行う/端末は両対応/案件データに業務情報は入らない(個人学習用のため公開リポジトリ+GitHub Pagesで可)。「前に相談したチェック項目」はユーザーによると旧マネージャールーム(session_011sXeDmD9aoyPoJ1k65xP84)だが、manager-room-log・tasks.json・servicenow-sub-agent・docs/chatgpt-project-servicenow.mdに記録が無く未取得。PDI接続方式A/Bは要件定義の中で決める。\nユーザー相談「servicenowの質問や過去の実績を検索できるアプリを作りたい。デベロッパ環境に今APIでつながっているから実装して確かめる等できるようにしたい。ナレッジとしてJSONデータにいままでの実績を自動で上書きするスタイル」「だからREST APIでここからSNに指示だせばいいよね?」。 2026-12-11、ユーザーが範囲を拡大:「チェックシートを案件ごとに作りたい。タイトルは決めておき、チェックする項目はクリックするとチェックできる仕様。案件ごとに1つのシートを作り、ページを分けたい。ナレッジ用のいままでの実績や記録した内容を調べられるようにしたい。ここで相談するときもそのナレッジをもとに回答されたり、ないものはしらべてもらいたい。デベロッパで実際に実装できるかも含めてできれば実装できるようにしたい」。",
+      "hash": "c6a0672ec378c061",
       "embedding": [
         -0.476610392332077,
         -0.18671000003814697,
