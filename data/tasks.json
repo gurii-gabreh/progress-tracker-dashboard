@@ -8355,13 +8355,13 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-12",
+      "updated": "2026-12-13",
       "title": "ServiceNowの質問・過去の実績を検索できるアプリ(PDIで実装確認・実績JSONの自動上書き)",
       "task": "ServiceNowに関する質問や過去の実績を検索できるアプリを作る。必要に応じてPDIにAPIでつないで実装して確かめ、実績をナレッジJSONへ自動で上書きする",
       "note": "ユーザー相談「servicenowの質問や過去の実績を検索できるアプリを作りたい。デベロッパ環境に今APIでつながっているから実装して確かめる等できるようにしたい。ナレッジとしてJSONデータにいままでの実績を自動で上書きするスタイル」「だからREST APIでここからSNに指示だせばいいよね?」。 2026-12-11、ユーザーが範囲を拡大:「チェックシートを案件ごとに作りたい。タイトルは決めておき、チェックする項目はクリックするとチェックできる仕様。案件ごとに1つのシートを作り、ページを分けたい。ナレッジ用のいままでの実績や記録した内容を調べられるようにしたい。ここで相談するときもそのナレッジをもとに回答されたり、ないものはしらべてもらいたい。デベロッパで実際に実装できるかも含めてできれば実装できるようにしたい」。",
       "detail": "既存資産: servicenow-sub-agentのGitHub Actions(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRETのSecretsでPDIへOAuth接続、servicenow-export-research.ymlで毎日JSONを自動更新)、GitHub Pagesの画面(index.html)、ChatGPT Project「ServiceNow相談」(docs/chatgpt-project-servicenow.md、11/23)。このルームのネットワーク許可先に*.service-now.comが無く、認証情報も無いため、現状は直接REST不可と確認(get_environment)。案A: ServiceNow用の環境を別に作り許可先追加+request_credentialでBasic認証を登録し直接REST(OAuthのトークン取得はプロキシの注入方式では使えない可能性が高い)。案B: このルームからGitHub Actionsを起動して結果を受け取る(新しい鍵不要、1回数分)。 【12/11追加】決定: 要件定義はマネージャールーム(このルーム)で行う/端末は両対応/案件データに業務情報は入らない(個人学習用のため公開リポジトリ+GitHub Pagesで可)。「前に相談したチェック項目」はユーザーによると旧マネージャールーム(session_011sXeDmD9aoyPoJ1k65xP84)だが、manager-room-log・tasks.json・servicenow-sub-agent・docs/chatgpt-project-servicenow.mdに記録が無く未取得。PDI接続方式A/Bは要件定義の中で決める。 【12/12追加】専用構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)で②基本設計12問を確定し、requirements.jsonのREQ-SNK-001.basicDesignに記録した(全体構成=GitHub Pages+GitHubのJSON+GAS書き込み、案件ごとにJSONを分ける、shaによる上書き防止、保存履歴モーダル、Playwrightテスト10項目など)。設計判断はconcept-log CL-072。 【12/12マネージャールーム】要件定義18問を聞き取りREQ-SNK-001として登録(d1a3e26)。目的は本業のServiceNow開発用(12/11の「個人学習用」は訂正)、入れるのは一般化した知識のみ・勤務先規定は確認済み。チェック項目の中身は旧ルームの引き継ぎにも無く、要件定義で新しく決めると決定(12/11の持ち越し事項は解決)。PDIは公式ガイド(業務・本番目的は規約違反)を踏まえ汎用的な技術検証のみ。市場分析はユーザー判断で省略。ユーザーがgurii-gabreh/sn-check-knowledge(公開)を作成し、専用構想ルームを作成して引き継いだ。",
       "output": "なし",
-      "nextAction": "ユーザー作業待ち: ServiceNowの画面画像をアップロード→Claudeが概要・操作を一般化してナレッジJSONへ記録(12/12ユーザー指示、③機能要件より先に行う)。その後③機能要件。(12/11の「以前のチェック項目の取り方」は12/12マネージャールームで「要件定義で新しく決める」と決定済み)",
+      "nextAction": "ユーザー確認待ち: 追加のナレッジ画像があればアップロード/KN-001〜003の最新公式ドキュメントとの照合方法/その後③機能要件。(12/11時点の「以前のチェック項目の取り方」はこのルームで解決を確認できていないため持ち越し)",
       "checkHistory": [
         {
           "date": "2026-12-10",
@@ -8382,6 +8382,10 @@
         {
           "date": "2026-12-12",
           "summary": "マネージャールームで要件定義18問を確定しREQ-SNK-001を登録(d1a3e26、dashboard読込エラー0件をPlaywrightで確認)。リポジトリ作成(ユーザー)・専用構想ルーム作成まで実施し引き継ぎ完了。"
+        },
+        {
+          "date": "2026-12-13",
+          "summary": "ユーザーがアップロードした画像6枚(2017年のOneNote作業メモ「MID Server 導入」)を読み取り、一般化して sn-check-knowledge/data/knowledge.json を新規作成、KN-001〜003(導入準備/インストール/アンインストール)を登録(36afe51)。社名を含む一文は除外、メモ内の画面キャプチャは同期エラーで読めず未記録。古い情報のため infoAsOf・officialCheck(未)の2項目を追加(ユーザー選択)。"
         }
       ]
     },
