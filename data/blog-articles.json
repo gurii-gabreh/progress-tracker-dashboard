@@ -44,7 +44,10 @@
           "title": "Agent swarm: what it is, how it works, and how to build one",
           "url": "https://mastra.ai/articles/agent-swarm"
         }
-      ]
+      ],
+      "snsPost": {
+        "text": "最近よく聞く「Agent AI」と「Agent Swarm」、違いを説明できますか？🤖🐝\n\n『自分で考えて作業まで進めるAI』と『役割分担した複数のAIがチームで動く仕組み』。専門用語なしで、ざっくり整理しました。\n\n詳しくはブログで📝"
+      }
     },
     {
       "id": "BLOG-002",
@@ -88,7 +91,10 @@
           "url": "https://uxplanet.org/claude-code-skills-vs-mods-vs-plugins-vs-agents-whats-the-difference-5fccf8c1b4e6"
         }
       ],
-      "uncertaintyNote": "modsの正式リリース時期は情報源間で記述が食い違っており(claudelog.comは2026年10月1日のv2.1.287で標準搭載としているが、別のコミュニティリポジトリは早期アクセスAPIに依存すると記載)、断定できなかったため本文では時期に触れていない。"
+      "uncertaintyNote": "modsの正式リリース時期は情報源間で記述が食い違っており(claudelog.comは2026年10月1日のv2.1.287で標準搭載としているが、別のコミュニティリポジトリは早期アクセスAPIに依存すると記載)、断定できなかったため本文では時期に触れていない。",
+      "snsPost": {
+        "text": "Claude Codeの「mods」「Skills」「Plugins」、ごちゃごちゃになっていませんか？🧩\n\n『見た目・動きを変える』『やり方を教える』『まとめる箱』――3つの違いと、使うときの注意点をまとめました。\n\n詳しくはブログで📝"
+      }
     },
     {
       "id": "BLOG-003",
