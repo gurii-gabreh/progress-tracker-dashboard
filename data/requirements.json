@@ -1711,27 +1711,27 @@
           {
             "n": 4,
             "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
-            "answer": ""
+            "answer": "画面: Playwrightで自動テストを作り、リポジトリに置く。GASへの送信はテスト内で偽の応答に差し替え、iPhone幅の表示も確認する。GAS: デプロイ後に本物で1回手動確認する(JSONが書き換わる・日本語が化けない・合言葉が違うと拒否される・保存履歴が増える)。テストはこのルームで動かしてからmainへ反映する。GitHub Actionsでの自動実行は最初は作らない(12/12、推奨案でユーザー確定)。"
           },
           {
             "n": 5,
             "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
-            "answer": ""
+            "answer": "素のJavaScript(フレームワークなし、他の管理対象リポジトリと同じ形)。画面3つ(index.html/case.html/knowledge.html)。共通: css/style.css、js/common.js(ヘッダー・合言葉の設定)、js/api.js(JSONの読み込みとGASへの保存を1か所にまとめる)。画面ごと: js/case.js、js/knowledge.js。gas/Code.gs(鍵はコードに書かず、スクリプトプロパティから読む)。tests/(Playwright)。(12/12、推奨案でユーザー確定)"
           },
           {
             "n": 6,
             "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
-            "answer": ""
+            "answer": "新しく使う外部APIはなし。①画面→GAS Webアプリ: 保存ボタンでfetchのPOST(合言葉と変更内容を送り、GASは成功/失敗の理由を返す)。ブラウザからGASへのPOSTの送り方(CORSのプリフライト回避)は、実装時に公式ドキュメントと過去アプリのgas/を確認して決める。②GAS→GitHub: REST APIのContents APIでJSONを読んで書き戻す(UTF-8を明示)。③Claudeのルーム→PDI: 専用の環境からServiceNow REST API(Basic認証)を直接呼ぶ。接続前にDeveloper Program Agreementの原文を確認し、環境の作成と認証情報の登録は実行前にユーザーへ確認する。④ChatGPT「ServiceNow相談」→公開JSON: 読むだけ。(12/12、推奨案でユーザー確定)"
           },
           {
             "n": 7,
             "question": "内部(コンポーネント間)インタフェース設計",
-            "answer": ""
+            "answer": "画面は窓口係のjs/api.jsだけに読み込み・保存を頼む(関数例: loadJson/createCase/saveCase/addKnowledge)。GASへ送る形は1つにそろえる: {action(createCase/saveCase/addKnowledge), passphrase, payload}。返事は{ok:true, savedAt}か{ok:false, error}。GASの処理順: 合言葉の照合→GitHubから今のJSONを取得→書き換え(保存履歴に1行追加)→書き戻し。同時保存の対策: 書き戻しのときにGitHub APIで読んだ時点の版(sha)を確認し、他の端末で先に保存されていたら上書きせず、画面に「他の端末で保存されています。再読み込みしてください」と出す(PC・iPhone併用でチェックが消えないように)。(12/12、かみくだいた説明のあとユーザー確定)"
           },
           {
             "n": 8,
             "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
-            "answer": ""
+            "answer": "data/template.json=雛形(固定タイトル5つと、その下の項目。項目ごとにIDを付ける。Claudeがたまに直す)。data/cases/index.json=案件の一覧(ID・案件名・作成日・最終保存日)。data/cases/<案件ID>.json=案件ごとのファイル(作成時に雛形を丸ごとコピーしたチェック項目・チェック状態・保存履歴)。data/knowledge.json=ナレッジ全件(ID・タイトル・分類・本文・タグ・どの案件で得たか・日付。数百件までで追加の頻度も低いため1ファイル)。案件ごとに分ける理由: 保存のたびにほかの案件まで読み書きしないため、また壊れたときの影響を1案件にとどめるため(ai-config.jsonのjsonSplittingPrinciple、AI Labで記事ごとにコメントを分けた実績)。雛形は作成時にコピーするため、雛形を直しても進行中の案件は変わらず、次の案件から反映される。(12/12、推奨案でユーザー確定)"
           },
           {
             "n": 9,
