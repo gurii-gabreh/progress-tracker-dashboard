@@ -6380,9 +6380,9 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。残り記事(mods編)の作成待ち。",
+      "nextAction": "ユーザー確認待ち: PTD-112(記事原稿の保存先+ダッシュボード表示)を完了にしてよいか。投稿作業(15本の貼り付け・画像・SNS投稿)はユーザー側。(旧記載「残り記事(mods編)の作成待ち」はBLOG-002として作成済みのため削除)",
       "note": "複業相談(①SNS動画→②ブログで作り方を販売のファネル)の一環。「気になるキーワード」タブに保存したAIトレンド記事(data/user-preferences.jsonのlikedItems)を元にブログ記事を書くことになり、ユーザー指示「作成した記事内容は、調査資料の記事をまとめているJSONにも保存しておくように」「記事作成列を追加しチェックを入れて、この欄は読み取り専用で編集不可に」への対応。",
-      "detail": "① data/blog-articles.jsonを新設(rule29のJSON分割原則: likedItemsは『何を保存したか』、blog-articlesは『実際に書いた記事の原稿』で性質・更新頻度が異なるため別ファイルに分離)。sourceItemIdでuser-preferences.jsonのlikedItemsと紐付ける構造。1本目(Agent AI/Agent Swarm解説)をsections形式(WordPressのカスタムHTMLブロック単位に分割、画像挿入箇所はimage-placeholderで明示)で格納した。② user-preferences.jsonの該当likedItemに articleCreated(bool)/articleCreatedAtフィールドを追加し、entrySchemaにも説明を追記。③ dashboard.htmlのrenderKeywordsList()(🔍調査資料→💬気になるキーワード)に「📝記事作成」列を追加。researchCheckboxTd等の既存チェック列と同じrt-checkクラスを使い見た目を統一しつつ、disabled属性で編集不可(読み取り専用)にした(ユーザー明示指示)。\n\n【2026-11-01追記】ユーザー指示「さっきのプレビューは気になるキーワードページに適用して/一覧表の見出し行を固定して/プレビュー押したらモーダルでブロックごとにHTMLをコピーできるように/画像もドラッグでワードプレスへ貼れるように」への対応。① 調査資料タブ全体(research-tableクラスの全テーブル)について、.research-table-wrapにoverflow-y:auto+max-height:65vhを持たせ、theadをposition:stickyにすることで、表ごとに独立したスクロール領域内で見出し行が固定されるようにした(ページ全体のdevdocs-sticky-headとのtop位置競合を避けるため、ページ単位ではなく表単位のスクロールコンテナを採用)。② dashboard.html本体にdata/blog-articles.jsonを読み込むloadBlogArticles()を追加し、気になるキーワード表の「記事作成」済み行に「👁プレビュー」ボタンを追加。押すと既存のmodal-overlay/modal-boxパターンを再利用したモーダルが開き、記事のsectionsを1ブロックずつ表示、各ブロックをクリックするとそのHTML(生コード)をクリップボードへコピーできる。③ 画像挿入箇所(image-placeholder)はsection.imageUrlがあれば実際の<img draggable>として表示し、ブラウザ標準のドラッグ機能でWordPress側タブへドラッグできる設計にした。ただしこのセッションのネットワーク許可設定で画像素材サイト(Pixabay等)に接続できないため、現時点でimageUrlを持つsectionは無く、実際に試せる画像はまだ無い(ユーザーへ要報告)。以前作成したスタンドアロンArtifact版プレビュー(https://claude.ai/artifact/UndxREv3uiyMca5Gyn5fje)は、この本実装により役目を終えたが削除はしていない。\n\n【2026-11-01追記・Gemini画像生成プロンプトのコピー機能追加】ユーザー指示「記事を作成した際に、プレビュー画面の画像張り込むところにGeminiへの画像生成指示文を作成してクリックしたらコピーできるようにしてほしい」への対応。このセッションには画像生成機能自体が無く、フリー素材サイト(Pixabay等)もCloudflareのJS challengeで取得できないため、画像はユーザーがGeminiで生成する運用に決定(経緯: ネットワーク許可後もpixabay.comはCloudflareのボット対策で403、cdn.pixabay.comは未許可)。image-placeholderセクションに新フィールド`imagePrompt`を追加し、既存BLOG-001/002にも抽象的・概念的な表現(実在の人物・企業ロゴ・キャラクターを避ける方針、ユーザーと合意済み)のプロンプト文を設定した。dashboard.htmlのプレビューモーダルで、画像未取得のimage-placeholderにimagePromptがあれば表示し、既存の.ap-block HTMLコピー機能と同じclipboard.writeText+execCommandフォールバックのパターンを再利用してコピーボタンを実装した(新しい仕組みを増やさず既存パターンを再利用、ルール23)。",
+      "detail": "① data/blog-articles.jsonを新設(rule29のJSON分割原則: likedItemsは『何を保存したか』、blog-articlesは『実際に書いた記事の原稿』で性質・更新頻度が異なるため別ファイルに分離)。sourceItemIdでuser-preferences.jsonのlikedItemsと紐付ける構造。1本目(Agent AI/Agent Swarm解説)をsections形式(WordPressのカスタムHTMLブロック単位に分割、画像挿入箇所はimage-placeholderで明示)で格納した。② user-preferences.jsonの該当likedItemに articleCreated(bool)/articleCreatedAtフィールドを追加し、entrySchemaにも説明を追記。③ dashboard.htmlのrenderKeywordsList()(🔍調査資料→💬気になるキーワード)に「📝記事作成」列を追加。researchCheckboxTd等の既存チェック列と同じrt-checkクラスを使い見た目を統一しつつ、disabled属性で編集不可(読み取り専用)にした(ユーザー明示指示)。\n\n【2026-11-01追記】ユーザー指示「さっきのプレビューは気になるキーワードページに適用して/一覧表の見出し行を固定して/プレビュー押したらモーダルでブロックごとにHTMLをコピーできるように/画像もドラッグでワードプレスへ貼れるように」への対応。① 調査資料タブ全体(research-tableクラスの全テーブル)について、.research-table-wrapにoverflow-y:auto+max-height:65vhを持たせ、theadをposition:stickyにすることで、表ごとに独立したスクロール領域内で見出し行が固定されるようにした(ページ全体のdevdocs-sticky-headとのtop位置競合を避けるため、ページ単位ではなく表単位のスクロールコンテナを採用)。② dashboard.html本体にdata/blog-articles.jsonを読み込むloadBlogArticles()を追加し、気になるキーワード表の「記事作成」済み行に「👁プレビュー」ボタンを追加。押すと既存のmodal-overlay/modal-boxパターンを再利用したモーダルが開き、記事のsectionsを1ブロックずつ表示、各ブロックをクリックするとそのHTML(生コード)をクリップボードへコピーできる。③ 画像挿入箇所(image-placeholder)はsection.imageUrlがあれば実際の<img draggable>として表示し、ブラウザ標準のドラッグ機能でWordPress側タブへドラッグできる設計にした。ただしこのセッションのネットワーク許可設定で画像素材サイト(Pixabay等)に接続できないため、現時点でimageUrlを持つsectionは無く、実際に試せる画像はまだ無い(ユーザーへ要報告)。以前作成したスタンドアロンArtifact版プレビュー(https://claude.ai/artifact/UndxREv3uiyMca5Gyn5fje)は、この本実装により役目を終えたが削除はしていない。\n\n【2026-11-01追記・Gemini画像生成プロンプトのコピー機能追加】ユーザー指示「記事を作成した際に、プレビュー画面の画像張り込むところにGeminiへの画像生成指示文を作成してクリックしたらコピーできるようにしてほしい」への対応。このセッションには画像生成機能自体が無く、フリー素材サイト(Pixabay等)もCloudflareのJS challengeで取得できないため、画像はユーザーがGeminiで生成する運用に決定(経緯: ネットワーク許可後もpixabay.comはCloudflareのボット対策で403、cdn.pixabay.comは未許可)。image-placeholderセクションに新フィールド`imagePrompt`を追加し、既存BLOG-001/002にも抽象的・概念的な表現(実在の人物・企業ロゴ・キャラクターを避ける方針、ユーザーと合意済み)のプロンプト文を設定した。dashboard.htmlのプレビューモーダルで、画像未取得のimage-placeholderにimagePromptがあれば表示し、既存の.ap-block HTMLコピー機能と同じclipboard.writeText+execCommandフォールバックのパターンを再利用してコピーボタンを実装した(新しい仕組みを増やさず既存パターンを再利用、ルール23)。 【12/12】ユーザー指示「sns用の投稿文」を受け、BLOG-001・002にsnsPostを追加し、15本すべてにSNS投稿文がそろった(d18abe4)。残りはユーザーによるWordPressへの貼り付け・Geminiでの画像作成(15か所、プロンプトのみで画像0枚)・SNS投稿。",
       "output": "progress-tracker-dashboard/data/blog-articles.json, data/user-preferences.json, dashboard.html",
       "relatedTasks": [
         "PTD-108"
@@ -6395,8 +6395,13 @@
         {
           "date": "2026-11-01",
           "summary": "JS構文チェック(node --check)・ID/クラス整合性チェック・ローカルHTTPサーバーでの表示確認まで完了。main反映はこれから。"
+        },
+        {
+          "date": "2026-12-12",
+          "summary": "BLOG-001・002にSNS投稿文を追加(d18abe4)。JSON妥当性OK、dashboardでsnsPost付き15件・JSエラー0件をPlaywrightで確認。"
         }
-      ]
+      ],
+      "updated": "2026-12-12"
     },
     {
       "id": "PTD-113",
@@ -8345,7 +8350,7 @@
       "repo": "sn-check-knowledge",
       "category": "feature",
       "priority": "中",
-      "status": "検討中",
+      "status": "対応中",
       "goal": null,
       "steps": null,
       "subtasks": null,
@@ -8354,9 +8359,9 @@
       "title": "ServiceNowの質問・過去の実績を検索できるアプリ(PDIで実装確認・実績JSONの自動上書き)",
       "task": "ServiceNowに関する質問や過去の実績を検索できるアプリを作る。必要に応じてPDIにAPIでつないで実装して確かめ、実績をナレッジJSONへ自動で上書きする",
       "note": "ユーザー相談「servicenowの質問や過去の実績を検索できるアプリを作りたい。デベロッパ環境に今APIでつながっているから実装して確かめる等できるようにしたい。ナレッジとしてJSONデータにいままでの実績を自動で上書きするスタイル」「だからREST APIでここからSNに指示だせばいいよね?」。 2026-12-11、ユーザーが範囲を拡大:「チェックシートを案件ごとに作りたい。タイトルは決めておき、チェックする項目はクリックするとチェックできる仕様。案件ごとに1つのシートを作り、ページを分けたい。ナレッジ用のいままでの実績や記録した内容を調べられるようにしたい。ここで相談するときもそのナレッジをもとに回答されたり、ないものはしらべてもらいたい。デベロッパで実際に実装できるかも含めてできれば実装できるようにしたい」。",
-      "detail": "既存資産: servicenow-sub-agentのGitHub Actions(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRETのSecretsでPDIへOAuth接続、servicenow-export-research.ymlで毎日JSONを自動更新)、GitHub Pagesの画面(index.html)、ChatGPT Project「ServiceNow相談」(docs/chatgpt-project-servicenow.md、11/23)。このルームのネットワーク許可先に*.service-now.comが無く、認証情報も無いため、現状は直接REST不可と確認(get_environment)。案A: ServiceNow用の環境を別に作り許可先追加+request_credentialでBasic認証を登録し直接REST(OAuthのトークン取得はプロキシの注入方式では使えない可能性が高い)。案B: このルームからGitHub Actionsを起動して結果を受け取る(新しい鍵不要、1回数分)。 【12/11追加】決定: 要件定義はマネージャールーム(このルーム)で行う/端末は両対応/案件データに業務情報は入らない(個人学習用のため公開リポジトリ+GitHub Pagesで可)。「前に相談したチェック項目」はユーザーによると旧マネージャールーム(session_011sXeDmD9aoyPoJ1k65xP84)だが、manager-room-log・tasks.json・servicenow-sub-agent・docs/chatgpt-project-servicenow.mdに記録が無く未取得。PDI接続方式A/Bは要件定義の中で決める。 【12/12追加】専用構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)で②基本設計12問を確定し、requirements.jsonのREQ-SNK-001.basicDesignに記録した(全体構成=GitHub Pages+GitHubのJSON+GAS書き込み、案件ごとにJSONを分ける、shaによる上書き防止、保存履歴モーダル、Playwrightテスト10項目など)。設計判断はconcept-log CL-072。",
+      "detail": "既存資産: servicenow-sub-agentのGitHub Actions(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRETのSecretsでPDIへOAuth接続、servicenow-export-research.ymlで毎日JSONを自動更新)、GitHub Pagesの画面(index.html)、ChatGPT Project「ServiceNow相談」(docs/chatgpt-project-servicenow.md、11/23)。このルームのネットワーク許可先に*.service-now.comが無く、認証情報も無いため、現状は直接REST不可と確認(get_environment)。案A: ServiceNow用の環境を別に作り許可先追加+request_credentialでBasic認証を登録し直接REST(OAuthのトークン取得はプロキシの注入方式では使えない可能性が高い)。案B: このルームからGitHub Actionsを起動して結果を受け取る(新しい鍵不要、1回数分)。 【12/11追加】決定: 要件定義はマネージャールーム(このルーム)で行う/端末は両対応/案件データに業務情報は入らない(個人学習用のため公開リポジトリ+GitHub Pagesで可)。「前に相談したチェック項目」はユーザーによると旧マネージャールーム(session_011sXeDmD9aoyPoJ1k65xP84)だが、manager-room-log・tasks.json・servicenow-sub-agent・docs/chatgpt-project-servicenow.mdに記録が無く未取得。PDI接続方式A/Bは要件定義の中で決める。 【12/12追加】専用構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)で②基本設計12問を確定し、requirements.jsonのREQ-SNK-001.basicDesignに記録した(全体構成=GitHub Pages+GitHubのJSON+GAS書き込み、案件ごとにJSONを分ける、shaによる上書き防止、保存履歴モーダル、Playwrightテスト10項目など)。設計判断はconcept-log CL-072。 【12/12マネージャールーム】要件定義18問を聞き取りREQ-SNK-001として登録(d1a3e26)。目的は本業のServiceNow開発用(12/11の「個人学習用」は訂正)、入れるのは一般化した知識のみ・勤務先規定は確認済み。チェック項目の中身は旧ルームの引き継ぎにも無く、要件定義で新しく決めると決定(12/11の持ち越し事項は解決)。PDIは公式ガイド(業務・本番目的は規約違反)を踏まえ汎用的な技術検証のみ。市場分析はユーザー判断で省略。ユーザーがgurii-gabreh/sn-check-knowledge(公開)を作成し、専用構想ルームを作成して引き継いだ。",
       "output": "なし",
-      "nextAction": "ユーザー作業待ち: ServiceNowの画面画像をアップロード→Claudeが概要・操作を一般化してナレッジJSONへ記録(12/12ユーザー指示、③機能要件より先に行う)。その後③機能要件。(12/11時点の「以前のチェック項目の取り方」はこのルームで解決を確認できていないため持ち越し)",
+      "nextAction": "ユーザー作業待ち: ServiceNowの画面画像をアップロード→Claudeが概要・操作を一般化してナレッジJSONへ記録(12/12ユーザー指示、③機能要件より先に行う)。その後③機能要件。(12/11の「以前のチェック項目の取り方」は12/12マネージャールームで「要件定義で新しく決める」と決定済み)",
       "checkHistory": [
         {
           "date": "2026-12-10",
@@ -8373,6 +8378,10 @@
         {
           "date": "2026-12-12",
           "summary": "repo欄をservicenow-sub-agentからsn-check-knowledgeへ変更(ユーザー承認、要件定義8番で別リポジトリと決定済みのため)。"
+        },
+        {
+          "date": "2026-12-12",
+          "summary": "マネージャールームで要件定義18問を確定しREQ-SNK-001を登録(d1a3e26、dashboard読込エラー0件をPlaywrightで確認)。リポジトリ作成(ユーザー)・専用構想ルーム作成まで実施し引き継ぎ完了。"
         }
       ]
     },
