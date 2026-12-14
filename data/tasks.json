@@ -8705,11 +8705,15 @@
       "note": "2026-12-14〜15、SN Check & Knowledge構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)でのユーザー相談「ポータルにあるウィジェットにリンクを追加したい。実際にSNを操作してどうやってやるかを調べて」「実際にポータルにページを作り、そこにリンクを追加しろ」。対象=Service Portal(/sp)の既存ウィジェットの中。作るのは自作ウィジェットだけ(Icon Linkは使わない、ユーザー選択)。PDIはdev215226(以前のservicenow-sub-agent用dev395932とは別、ユーザー選択)。",
       "detail": "公式サイト(docs/www/developer.servicenow.com)がDefault環境から読めず、Codexは未ログイン。ユーザー承認のもと個人用の専用環境「SN Check & Knowledge」(env_01QBCBVovJw7j7PTQBQFeyML、許可先=dev215226.service-now.com・developer.servicenow.com・www.servicenow.com・docs.servicenow.com)を作成したが、構想ルームは他セッションが作ったため環境を移せず、専用環境で新しい作業ルームを作って引き継ぐ(ユーザー選択の案A)。作業の前に、Developer Program Agreementの原文確認・Basic認証の登録(request_credential)・PDIで作る内容の承認が必要。",
       "output": "なし",
-      "nextAction": "新しい作業ルームで: 規約の原文確認→Basic認証の登録→作成内容の承認→PDIで作成・確認→ユーザーがブラウザで/sp?id=snk_link_testを確認。",
+      "nextAction": "ユーザー回答待ち: 規約の懸念(公開リポジトリにあるPDIホスト名の扱い/Basic認証の環境登録の可否/ナレッジ公開の範囲・画面キャプチャをしない)を決めてから、手順2(Basic認証の登録)へ進む。",
       "checkHistory": [
         {
           "date": "2026-12-15",
           "summary": "専用環境を作成(構想ルームは移動不可)。専用環境で作業ルームを作成して引き継ぎ。"
+        },
+        {
+          "date": "2026-12-15",
+          "summary": "作業ルームで手順1を実施: developer.servicenow.comのフッター「Terms of Use」(ServiceNow Developer Agreement Version 2.0, October 19, 2020、is_current=true)の原文を全文確認。PDIへは未接続。要点: 2.1/4.1/4.6.3=非本番・自分の内部での開発/検証/研修のみ、本番データ・機密データ禁止、他者へのサービス(実装・カスタマイズ等)提供禁止。2.2=ログイン情報・パスワードを誰にも共有・開示しない。5.2=PDIのURLとパスワードはServiceNowの機密情報扱い、画面キャプチャ・記録の禁止、PDI・機能について事前同意なしの公表禁止。懸念: 公開リポジトリ(progress-tracker-dashboard・sn-check-knowledge)のJSONにPDIのホスト名が既に書かれている、Basic認証を環境に登録することが2.2の「開示」に当たるか判断できない。ユーザーへ報告し相談中(作業停止)。"
         }
       ]
     }
