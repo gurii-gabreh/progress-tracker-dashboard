@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-14T00:01:06+09:00",
+  "lastProcessedAt": "2026-12-15T00:01:15+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1440,6 +1440,16 @@
       "unresolvedCarriedOver": [
         "PTD-112を完了にしてよいか(ユーザー確認待ち)",
         "引き継ぎ分の相談・完了確認・ユーザー作業(計画タブ参照)"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "generatedAt": "2026-12-15T00:01:15+09:00",
+      "summary": "1. 夜間処理(00:0x〜00:08): 12/13分の日次ログ(対象の会話なし、81a1cd6)。CLAUDE.md定期確認(毎日0時)は12/09短縮版から変更なし。\n2. Webでこのルームが表示されない件(00:15〜00:20): ユーザー「web側でこのルームが表示されない」。get_sessionで状態=RUNNING・接続済み・アーカイブなし・親は旧マネージャールーム(create_sessionで自動作成)を確認。原因は不明(Web一覧の表示ルールの公式情報が確認できず、推測で直さない)と回答し、URL直開き(https://claude.ai/code/session_011sXeDnezcsCBm78iqxinoE)を案内。ユーザー「アーカイブされるとこっちも出てこないよね?」→アーカイブはされておらず原因ではない、アーカイブすると読み取り専用になり定期処理の届け先も失うのでしないよう回答。直すならAnthropicサポートへの問い合わせを案内。\n3. PDIへの更新可否(00:25): ユーザー「ここで依頼すればservicenowのデベロッパーに更新かけられる?」→get_environmentで、このルーム(Default環境)の許可先にPDIが無く認証情報も無いため直接は不可と回答。方法1=servicenow-sub-agentのGitHub Actions(servicenow-setup.yml等)経由(新しい鍵不要、数分待ち、リポジトリ追加が必要)、方法2=専用環境で直接(SN Check & KnowledgeのA案、PDI規約原文の確認後)。何を更新したいか・どのルームでやるかを確認中。PTD-161(選択肢「11」の追加)は方法1で代行できる可能性がある(未検証)と補足。",
+      "unresolvedCarriedOver": [
+        "PDIへの更新: 何を更新したいか・どのルームで行うか(ユーザー確認待ち)",
+        "Webの一覧にこのルームが表示されない件(原因不明、サポート問い合わせはユーザー判断)",
+        "PTD-112を完了にしてよいか(ユーザー確認待ち)"
       ]
     }
   ]

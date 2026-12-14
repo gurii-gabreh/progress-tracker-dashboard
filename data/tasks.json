@@ -8407,17 +8407,21 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-11",
+      "updated": "2026-12-14",
       "title": "ServiceNow StudioでChoiceに\"11\"を追加(カテゴリ11用)",
       "task": "【あなたの作業】【servicenow-sub-agent】【ID未採番】ServiceNow StudioでChoiceに\"11\"を追加(カテゴリ11用)",
       "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
       "detail": "カテゴリ11(開発の失敗談)のu_categoryの選択肢に\"11\"が無い。ユーザーがServiceNow Studioで追加。",
       "output": "なし",
-      "nextAction": "カテゴリ11(開発の失敗談)のu_categoryの選択肢に\"11\"が無い。ユーザーがServiceNow Studioで追加。",
+      "nextAction": "ユーザー確認待ち: ServiceNow Studioで自分で追加するか、マネージャールームがservicenow-sub-agentのGitHub Actions経由で代行するか(代行可否は未検証)。",
       "checkHistory": [
         {
           "date": "2026-12-11",
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        },
+        {
+          "date": "2026-12-14",
+          "summary": "ユーザーからPDIへの更新可否の質問を受け、servicenow-sub-agentのGitHub Actions経由で選択肢「11」の追加を代行できる可能性を提示(未検証)。何を更新するか・どのルームで行うかユーザー確認待ち。"
         }
       ]
     },
