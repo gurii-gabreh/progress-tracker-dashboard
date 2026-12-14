@@ -1019,7 +1019,7 @@
     "serviceNowResearch": {
       "repo": "gurii-gabreh/servicenow-sub-agent",
       "taskId": "PTD-046",
-      "description": "ServiceNow PDI(dev395932.service-now.com)上で、AI・アプリ開発に関わる5観点の情報を無料の公開API/RSS/公式サイトから日次で自動収集し、u_ai_research_itemテーブルへ蓄積するパイプライン。収集の実行主体はServiceNow自身であり、GitHub Actionsは収集を行わない(検証・設定登録・エクスポートのみを担当)。",
+      "description": "ServiceNow PDI(dev3*****.service-now.com)上で、AI・アプリ開発に関わる5観点の情報を無料の公開API/RSS/公式サイトから日次で自動収集し、u_ai_research_itemテーブルへ蓄積するパイプライン。収集の実行主体はServiceNow自身であり、GitHub Actionsは収集を行わない(検証・設定登録・エクスポートのみを担当)。",
       "pipeline": {
         "collect": "ServiceNow PDIのScheduled Job(scheduled_job_ai_research_fetch.js、日次)が、sn_ws.RESTMessageV2経由で各情報源へHTTP GETし、その場でレスポンスを解析してu_ai_research_itemへinsertする。認証はいずれも不要(no authentication)。",
         "export": "GitHub Actions(servicenow-export-research.yml、毎日00:30 UTC=09:30 JST、ServiceNow側の収集完了後を狙ったタイミング)がexport_research_items.mjsを実行し、ServiceNow Table APIでu_ai_research_item全件を取得してservicenow-sub-agentリポジトリのdata/research-items.jsonへマージ保存する。既存の日本語要約(summaryJa等)は上書きしない。",

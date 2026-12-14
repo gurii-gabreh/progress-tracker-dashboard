@@ -3722,12 +3722,12 @@
       "status": "完了",
       "updated": "2026-08-29",
       "note": "PTD-045(承認待ち停止問題)の調査中に判明した、別原因の問題として2026-08-29に分離・独立起票。worker-room(session_012kTdgM1PApMPsJC8N4ew95)が既存GAS Web App(gas/Code.gsのdoGet、script.google.com/macros/.../exec)へWebFetchでアクセスした際、EGRESS_BLOCKEDで即座に失敗した。これは人間の承認待ちではなく、Claude Codeクラウド環境自体のネットワークegressポリシー(許可リストにないドメインへの通信のハードブロック)が原因と判明した。",
-      "detail": "manager-room自身が`https://dev395932.service-now.com`へのWebFetchで同様のEGRESS_BLOCKEDを実測確認した。対応として、claude.ai/codeの環境設定(環境ID: env_018RUEaP8exW47iEZ2fvHrTx、名前「Default」)でネットワークアクセスを「カスタム」に変更し、`dev395932.service-now.com`を許可ドメインに追加した(ユーザーがスクリーンショットで設定内容を確認済み)。ただしこの変更は新しいセッションにのみ反映されるため、新規worker-room(session_01TLDaksWuu1pJC5P2groimM)を作成し、実際に`dev395932.service-now.com`への接続に成功したことを確認済み(2026-08-29)。今後、別のドメインへアクセスする必要が生じた場合も、同様に環境設定のカスタム許可リストへ追加が必要になる。",
+      "detail": "manager-room自身が`https://dev3*****.service-now.com`へのWebFetchで同様のEGRESS_BLOCKEDを実測確認した。対応として、claude.ai/codeの環境設定(環境ID: env_018RUEaP8exW47iEZ2fvHrTx、名前「Default」)でネットワークアクセスを「カスタム」に変更し、`dev3*****.service-now.com`を許可ドメインに追加した(ユーザーがスクリーンショットで設定内容を確認済み)。ただしこの変更は新しいセッションにのみ反映されるため、新規worker-room(session_01TLDaksWuu1pJC5P2groimM)を作成し、実際に`dev3*****.service-now.com`への接続に成功したことを確認済み(2026-08-29)。今後、別のドメインへアクセスする必要が生じた場合も、同様に環境設定のカスタム許可リストへ追加が必要になる。",
       "output": "",
       "checkHistory": [
         {
           "date": "2026-08-29",
-          "summary": "PTD-045の調査中に発見。環境のネットワークアクセス設定をカスタムにしdev395932.service-now.comを許可リストに追加、新規worker-roomで接続確認まで完了したため解決済みとした。"
+          "summary": "PTD-045の調査中に発見。環境のネットワークアクセス設定をカスタムにしdev3*****.service-now.comを許可リストに追加、新規worker-roomで接続確認まで完了したため解決済みとした。"
         }
       ],
       "issues": []
@@ -3761,10 +3761,10 @@
       "detail": "【worker-room実施結果(2026-08-29)】servicenow-sub-agentリポジトリに以下を実装しコミット・push済み(commit 28da0f9)。(1) CLAUDE.mdへCORE-RULESマーカーを設置(sync_claude_md.pyのTARGETSには既に登録済みのため、次回data/claude-core-rules.md更新時から自動同期される)。(2) 単一テーブル(u_ai_research_item)+category列という設計(正規化分割ではなく横断的な分類軸として1テーブルにまとめた。判断根拠はdata/concept-log.jsonのCL-005参照)。(3) arXiv/Hacker News/3ブログ向けのREST Message構成案と、実際にScheduled Jobへ貼り付けるスクリプト本体(servicenow/scheduled_job_ai_research_fetch.js)。ServiceNow側の認証情報は一切含めていない。\n\n【重要な制約】このworker-roomセッションはネットワークegressポリシーによりexport.arxiv.org・hn.algolia.com・www.anthropic.com等へ実地アクセスできず(PTD-051で判明した制約と同根)、情報源のAPI/RSS URL・レスポンス形式を実機検証できていない。arXiv APIとHacker News Algolia APIは長年安定した既知の公開APIのため形式には比較的自信があるが、3つのブログRSSのURLは変更されている可能性がある。またXML解析はServiceNowのXMLDocument2 APIの挙動を確認できなかったため、あえて正規表現ベースの単純な抽出方式にした(README「既知の制約」に詳細)。\n\n【ServiceNow側の実機セットアップ・検証(人の手作業が必要)】テーブル作成・REST Message作成・Scheduled Job作成・RSS URL検証の4点は、いずれもServiceNowのUI操作が必要で自動化できないため、PTD-047〜050としてsubtask化した(運用ルール7: 手動設定が2件以上あるためmanualSetupへ1文で詰め込まず分割)。",
       "output": "",
       "content": [
-        "ServiceNow PDI(dev395932.service-now.com)上に、AI研究5観点を無料の公開API/RSSから日次収集するパイプラインを構築する",
+        "ServiceNow PDI(dev3*****.service-now.com)上に、AI研究5観点を無料の公開API/RSSから日次収集するパイプラインを構築する",
         "リポジトリ(servicenow-sub-agent)側の設計・コードは完了。ServiceNow側の実機セットアップ(テーブル/REST Message/Scheduled Job作成、RSS URL検証)は人が行う必要がある(下記subtasks参照)"
       ],
-      "nextAction": "下のsubtasks(PTD-047〜050)を、ServiceNow PDI(dev395932.service-now.com)側で1件ずつ手動セットアップする",
+      "nextAction": "下のsubtasks(PTD-047〜050)を、ServiceNow PDI(dev3*****.service-now.com)側で1件ずつ手動セットアップする",
       "subtasks": [
         {
           "repo": "servicenow-sub-agent",
@@ -3778,7 +3778,7 @@
           "content": [
             "servicenow-sub-agentリポジトリのREADME.md「セットアップ手順 1.」記載のフィールド定義通りに、Studioまたは「システム定義 > テーブル」からu_ai_research_itemテーブルを作成する"
           ],
-          "manualSetup": "ServiceNow PDI(dev395932.service-now.com)のStudioで、README.mdのフィールド一覧(u_category/u_title/u_summary/u_source_url/u_source_name/u_published_at/u_fetched_at/u_dedup_key)通りにテーブルを作成し、u_dedup_keyにUnique制約を付ける",
+          "manualSetup": "ServiceNow PDI(dev3*****.service-now.com)のStudioで、README.mdのフィールド一覧(u_category/u_title/u_summary/u_source_url/u_source_name/u_published_at/u_fetched_at/u_dedup_key)通りにテーブルを作成し、u_dedup_keyにUnique制約を付ける",
           "note": "詳細なフィールド型・長さはservicenow-sub-agent/README.md参照",
           "checkHistory": [
             {
@@ -4051,7 +4051,7 @@
         },
         {
           "date": "2026-08-29",
-          "summary": "PTD-051の対応によりこのworker-roomからdev395932.service-now.comへの疎通を実機確認(ログイン画面が正常に返る)。ただし認証情報は未提供のため先へは進めず、manager-room経由でユーザーへ認証方式を確認したところ、OAuth 2.0(Client Credentials grant)・認証情報はservicenow-sub-agentリポジトリのGitHub Actions Secretsに保管、との回答を得た(この回答自体はスケジュールRoutine経由の中継のため、このセッションからも改めて直接確認中)。ServiceNow公式ドキュメント(www.servicenow.com)はegress許可リスト外でEGRESS_BLOCKEDだったため、Web検索経由でOAuth API Endpoint作成手順を裏取りした。設計判断・技術的な制約(GitHub Actions Secretsは対話セッションから読めない)はconcept-log.jsonのCL-007に記録。PTD-048・PTD-049をTable API経由で自動化する場合の実装方式(GitHub Actionsワークフロー内で実行するか、このセッションへ一時的に認証情報を提供するか)がまだ確定していないため、PTD-048・049の実装には未着手。またPTD-050の実機検証にはdev395932.service-now.com以外にexport.arxiv.org・hn.algolia.com・各ブログRSSドメインのegress許可も別途必要になる見込み(PTD-051と同じ対応が必要)。"
+          "summary": "PTD-051の対応によりこのworker-roomからdev3*****.service-now.comへの疎通を実機確認(ログイン画面が正常に返る)。ただし認証情報は未提供のため先へは進めず、manager-room経由でユーザーへ認証方式を確認したところ、OAuth 2.0(Client Credentials grant)・認証情報はservicenow-sub-agentリポジトリのGitHub Actions Secretsに保管、との回答を得た(この回答自体はスケジュールRoutine経由の中継のため、このセッションからも改めて直接確認中)。ServiceNow公式ドキュメント(www.servicenow.com)はegress許可リスト外でEGRESS_BLOCKEDだったため、Web検索経由でOAuth API Endpoint作成手順を裏取りした。設計判断・技術的な制約(GitHub Actions Secretsは対話セッションから読めない)はconcept-log.jsonのCL-007に記録。PTD-048・PTD-049をTable API経由で自動化する場合の実装方式(GitHub Actionsワークフロー内で実行するか、このセッションへ一時的に認証情報を提供するか)がまだ確定していないため、PTD-048・049の実装には未着手。またPTD-050の実機検証にはdev3*****.service-now.com以外にexport.arxiv.org・hn.algolia.com・各ブログRSSドメインのegress許可も別途必要になる見込み(PTD-051と同じ対応が必要)。"
         },
         {
           "date": "2026-09-18",
@@ -4185,7 +4185,7 @@
         },
         {
           "date": "2026-11-02",
-          "summary": "日次キュレーションRoutine(PTD-114)のステップ1実行中、research-items.jsonに2026-10-24以降新規データが1件も無いことに気付き調査。GitHub Actions「ServiceNowリサーチデータのエクスポート(PTD-058)」の実行履歴を確認した結果、2026-10-25(run#59、直前の成功はrun#58=10-24)から2026-11-02(run#67)まで9日連続で失敗していた。失敗ジョブのログを確認したところ、GitHub Actions側のエラーではなく、ServiceNow側がOAuthトークン発行を拒否している: `OAuthトークン取得に失敗: HTTP 401 {\"error_description\":\"access_denied\",\"error\":\"server_error\"}`(servicenow/scripts/lib/servicenow_client.mjs:30)。ServiceNow PDI(dev395932.service-now.com)側のApplication Registry設定・PDI休止状態等が疑われるが、確証のある原因はServiceNow管理コンソール側を見ないと特定できず、認証情報を扱う領域のため私からは断定・対応できない(CLAUDE.md安全ルール)。ユーザーへ相談し対応待ち。"
+          "summary": "日次キュレーションRoutine(PTD-114)のステップ1実行中、research-items.jsonに2026-10-24以降新規データが1件も無いことに気付き調査。GitHub Actions「ServiceNowリサーチデータのエクスポート(PTD-058)」の実行履歴を確認した結果、2026-10-25(run#59、直前の成功はrun#58=10-24)から2026-11-02(run#67)まで9日連続で失敗していた。失敗ジョブのログを確認したところ、GitHub Actions側のエラーではなく、ServiceNow側がOAuthトークン発行を拒否している: `OAuthトークン取得に失敗: HTTP 401 {\"error_description\":\"access_denied\",\"error\":\"server_error\"}`(servicenow/scripts/lib/servicenow_client.mjs:30)。ServiceNow PDI(dev3*****.service-now.com)側のApplication Registry設定・PDI休止状態等が疑われるが、確証のある原因はServiceNow管理コンソール側を見ないと特定できず、認証情報を扱う領域のため私からは断定・対応できない(CLAUDE.md安全ルール)。ユーザーへ相談し対応待ち。"
         },
         {
           "date": "2026-11-04",
@@ -7211,7 +7211,7 @@
     },
     {
       "id": "PTD-124",
-      "title": "ServiceNow PDI(dev395932)がリクレーム(自動回収)され再構築対応中",
+      "title": "ServiceNow PDI(dev3*****)がリクレーム(自動回収)され再構築対応中",
       "task": "ServiceNow PDIのOAuth 401連続失敗を調査し、PDIリクレームと判明。新PDIでの再構築を進行中",
       "repo": "servicenow-sub-agent",
       "category": "architecture",
@@ -8700,12 +8700,12 @@
       "subtasks": null,
       "issues": [],
       "updated": "2026-12-15",
-      "title": "Service Portalにページを作り、自作ウィジェットでリンクを追加する手順をPDI(dev215226)で検証",
+      "title": "Service Portalにページを作り、自作ウィジェットでリンクを追加する手順をPDI(dev2*****)で検証",
       "task": "PDIにページsnk_link_testを作り、テスト用の自作ウィジェット「SNK Link Sample」(Body HTML templateに<a href=\"?id=sc_home\">)を置いて、ポータルのウィジェットへリンクを追加する手順を実地で確かめる",
-      "note": "2026-12-14〜15、SN Check & Knowledge構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)でのユーザー相談「ポータルにあるウィジェットにリンクを追加したい。実際にSNを操作してどうやってやるかを調べて」「実際にポータルにページを作り、そこにリンクを追加しろ」。対象=Service Portal(/sp)の既存ウィジェットの中。作るのは自作ウィジェットだけ(Icon Linkは使わない、ユーザー選択)。PDIはdev215226(以前のservicenow-sub-agent用dev395932とは別、ユーザー選択)。",
-      "detail": "公式サイト(docs/www/developer.servicenow.com)がDefault環境から読めず、Codexは未ログイン。ユーザー承認のもと個人用の専用環境「SN Check & Knowledge」(env_01QBCBVovJw7j7PTQBQFeyML、許可先=dev215226.service-now.com・developer.servicenow.com・www.servicenow.com・docs.servicenow.com)を作成したが、構想ルームは他セッションが作ったため環境を移せず、専用環境で新しい作業ルームを作って引き継ぐ(ユーザー選択の案A)。作業の前に、Developer Program Agreementの原文確認・Basic認証の登録(request_credential)・PDIで作る内容の承認が必要。",
+      "note": "2026-12-14〜15、SN Check & Knowledge構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)でのユーザー相談「ポータルにあるウィジェットにリンクを追加したい。実際にSNを操作してどうやってやるかを調べて」「実際にポータルにページを作り、そこにリンクを追加しろ」。対象=Service Portal(/sp)の既存ウィジェットの中。作るのは自作ウィジェットだけ(Icon Linkは使わない、ユーザー選択)。PDIはdev2*****(以前のservicenow-sub-agent用dev3*****とは別、ユーザー選択)。",
+      "detail": "公式サイト(docs/www/developer.servicenow.com)がDefault環境から読めず、Codexは未ログイン。ユーザー承認のもと個人用の専用環境「SN Check & Knowledge」(env_01QBCBVovJw7j7PTQBQFeyML、許可先=dev2*****.service-now.com・developer.servicenow.com・www.servicenow.com・docs.servicenow.com)を作成したが、構想ルームは他セッションが作ったため環境を移せず、専用環境で新しい作業ルームを作って引き継ぐ(ユーザー選択の案A)。作業の前に、Developer Program Agreementの原文確認・Basic認証の登録(request_credential)・PDIで作る内容の承認が必要。",
       "output": "なし",
-      "nextAction": "ユーザー回答待ち: 規約の懸念(公開リポジトリにあるPDIホスト名の扱い/Basic認証の環境登録の可否/ナレッジ公開の範囲・画面キャプチャをしない)を決めてから、手順2(Basic認証の登録)へ進む。",
+      "nextAction": "手順2: request_credentialでPDI(dev2*****)のBasic認証をユーザーが登録→接続確認(休止中ならユーザーが起こす)→手順3: 作成内容の承認。",
       "checkHistory": [
         {
           "date": "2026-12-15",
@@ -8714,6 +8714,10 @@
         {
           "date": "2026-12-15",
           "summary": "作業ルームで手順1を実施: developer.servicenow.comのフッター「Terms of Use」(ServiceNow Developer Agreement Version 2.0, October 19, 2020、is_current=true)の原文を全文確認。PDIへは未接続。要点: 2.1/4.1/4.6.3=非本番・自分の内部での開発/検証/研修のみ、本番データ・機密データ禁止、他者へのサービス(実装・カスタマイズ等)提供禁止。2.2=ログイン情報・パスワードを誰にも共有・開示しない。5.2=PDIのURLとパスワードはServiceNowの機密情報扱い、画面キャプチャ・記録の禁止、PDI・機能について事前同意なしの公表禁止。懸念: 公開リポジトリ(progress-tracker-dashboard・sn-check-knowledge)のJSONにPDIのホスト名が既に書かれている、Basic認証を環境に登録することが2.2の「開示」に当たるか判断できない。ユーザーへ報告し相談中(作業停止)。"
+        },
+        {
+          "date": "2026-12-15",
+          "summary": "ユーザー回答(規約の懸念3点): ①PDIのホスト名は今後公開リポジトリに書かず、既存も伏せ字にする→tasks/concept-log/ai-config/vector-indexの24か所をdev3*****・dev2*****へ置き換え(過去のGit履歴には残る。servicenow-sub-agent等の他リポジトリは未確認)。②Basic認証はユーザーが規約を自分で確認したうえで登録する。③KN-009は公式ドキュメントで裏付けた一般的な手順だけにし、PDIのURL・画面キャプチャは載せない。"
         }
       ]
     }
