@@ -8688,6 +8688,30 @@
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録。"
         }
       ]
+    },
+    {
+      "id": "PTD-173",
+      "repo": "sn-check-knowledge",
+      "category": "research",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-15",
+      "title": "Service Portalにページを作り、自作ウィジェットでリンクを追加する手順をPDI(dev215226)で検証",
+      "task": "PDIにページsnk_link_testを作り、テスト用の自作ウィジェット「SNK Link Sample」(Body HTML templateに<a href=\"?id=sc_home\">)を置いて、ポータルのウィジェットへリンクを追加する手順を実地で確かめる",
+      "note": "2026-12-14〜15、SN Check & Knowledge構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)でのユーザー相談「ポータルにあるウィジェットにリンクを追加したい。実際にSNを操作してどうやってやるかを調べて」「実際にポータルにページを作り、そこにリンクを追加しろ」。対象=Service Portal(/sp)の既存ウィジェットの中。作るのは自作ウィジェットだけ(Icon Linkは使わない、ユーザー選択)。PDIはdev215226(以前のservicenow-sub-agent用dev395932とは別、ユーザー選択)。",
+      "detail": "公式サイト(docs/www/developer.servicenow.com)がDefault環境から読めず、Codexは未ログイン。ユーザー承認のもと個人用の専用環境「SN Check & Knowledge」(env_01QBCBVovJw7j7PTQBQFeyML、許可先=dev215226.service-now.com・developer.servicenow.com・www.servicenow.com・docs.servicenow.com)を作成したが、構想ルームは他セッションが作ったため環境を移せず、専用環境で新しい作業ルームを作って引き継ぐ(ユーザー選択の案A)。作業の前に、Developer Program Agreementの原文確認・Basic認証の登録(request_credential)・PDIで作る内容の承認が必要。",
+      "output": "なし",
+      "nextAction": "新しい作業ルームで: 規約の原文確認→Basic認証の登録→作成内容の承認→PDIで作成・確認→ユーザーがブラウザで/sp?id=snk_link_testを確認。",
+      "checkHistory": [
+        {
+          "date": "2026-12-15",
+          "summary": "専用環境を作成(構想ルームは移動不可)。専用環境で作業ルームを作成して引き継ぎ。"
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-11"
