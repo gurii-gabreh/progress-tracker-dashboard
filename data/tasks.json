@@ -8705,7 +8705,7 @@
       "note": "2026-12-14〜15、SN Check & Knowledge構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)でのユーザー相談「ポータルにあるウィジェットにリンクを追加したい。実際にSNを操作してどうやってやるかを調べて」「実際にポータルにページを作り、そこにリンクを追加しろ」。対象=Service Portal(/sp)の既存ウィジェットの中。作るのは自作ウィジェットだけ(Icon Linkは使わない、ユーザー選択)。PDIはdev2*****(以前のservicenow-sub-agent用dev3*****とは別、ユーザー選択)。",
       "detail": "公式サイト(docs/www/developer.servicenow.com)がDefault環境から読めず、Codexは未ログイン。ユーザー承認のもと個人用の専用環境「SN Check & Knowledge」(env_01QBCBVovJw7j7PTQBQFeyML、許可先=dev2*****.service-now.com・developer.servicenow.com・www.servicenow.com・docs.servicenow.com)を作成したが、構想ルームは他セッションが作ったため環境を移せず、専用環境で新しい作業ルームを作って引き継ぐ(ユーザー選択の案A)。作業の前に、Developer Program Agreementの原文確認・Basic認証の登録(request_credential)・PDIで作る内容の承認が必要。",
       "output": "なし",
-      "nextAction": "手順2: request_credentialでPDI(dev2*****)のBasic認証をユーザーが登録→接続確認(休止中ならユーザーが起こす)→手順3: 作成内容の承認。",
+      "nextAction": "ユーザー確認待ち: 認証フォームで保存できたか/PDIにブラウザでそのユーザー名・パスワードでログインできるか。確認後に読み取りを再試行→手順3(作成内容の承認)。",
       "checkHistory": [
         {
           "date": "2026-12-15",
@@ -8718,6 +8718,10 @@
         {
           "date": "2026-12-15",
           "summary": "ユーザー回答(規約の懸念3点): ①PDIのホスト名は今後公開リポジトリに書かず、既存も伏せ字にする→tasks/concept-log/ai-config/vector-indexの24か所をdev3*****・dev2*****へ置き換え(過去のGit履歴には残る。servicenow-sub-agent等の他リポジトリは未確認)。②Basic認証はユーザーが規約を自分で確認したうえで登録する。③KN-009は公式ドキュメントで裏付けた一般的な手順だけにし、PDIのURL・画面キャプチャは載せない。"
+        },
+        {
+          "date": "2026-12-15",
+          "summary": "手順2: request_credential(Basic)の結果はsaved。環境のネットワークシークレットにPDIのホスト宛て1件の登録を確認。読み取りだけのREST(sp_portalの一覧)を3回試したが、すべてHTTP 401「User is not authenticated / Required to provide Auth information」。PDIはJSONで応答しており休止中ではない。原因(フォームでの保存失敗/ユーザー名・パスワードの誤り/アカウントのロック等)は未特定。ユーザーに確認中。PDIへの作成・変更はまだしていない。"
         }
       ]
     }
