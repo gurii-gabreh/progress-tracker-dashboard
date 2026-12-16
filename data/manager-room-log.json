@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-16T00:01:18+09:00",
+  "lastProcessedAt": "2026-12-17T00:01:14+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1459,6 +1459,16 @@
       "unresolvedCarriedOver": [
         "ポータルの新しいページ: どのポータルか(A〜D)とページの内容(ユーザー確認待ち)",
         "PDIへの更新: 何を更新したいか",
+        "PTD-161: 自分で追加か代行か",
+        "PTD-112を完了にしてよいか"
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "generatedAt": "2026-12-17T00:01:14+09:00",
+      "summary": "(この日は対象の会話なし)",
+      "unresolvedCarriedOver": [
+        "PDIへの更新: 何を更新したいか(PTD-173と同じなら不要)",
         "PTD-161: 自分で追加か代行か",
         "PTD-112を完了にしてよいか"
       ]
