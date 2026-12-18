@@ -8760,6 +8760,30 @@
           "summary": "手順2: request_credential(Basic)の結果はsaved。環境のネットワークシークレットにPDIのホスト宛て1件の登録を確認。読み取りだけのREST(sp_portalの一覧)を3回試したが、すべてHTTP 401「User is not authenticated / Required to provide Auth information」。PDIはJSONで応答しており休止中ではない。原因(フォームでの保存失敗/ユーザー名・パスワードの誤り/アカウントのロック等)は未特定。ユーザーに確認中。PDIへの作成・変更はまだしていない。"
         }
       ]
+    },
+    {
+      "id": "PTD-174",
+      "repo": "sn-check-knowledge",
+      "category": "feature",
+      "priority": "高",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-19",
+      "title": "SN Check & Knowledge 仮版を作って動かす(①見るだけ版→②保存版)",
+      "task": "④詳細設計の残り(5〜9問)を仮決めにして、土日で仮版を作る。①見るだけ版(4画面)→②保存版(GAS経由で案件の作成・チェックの保存・ナレッジの追加)。",
+      "note": "2026-12-19、ユーザー要望「とりあえず、この土日で仮でもいいから作って動かしたい」。範囲はユーザー選択「①見るだけ版→②保存版」、詳細設計5〜9問はユーザー選択「Claude案で仮決め」。",
+      "detail": "仮版①(cd97b50): index/case/knowledge/cautions の4画面、css/style.css、js/api.js(読み込み窓口、保存は未対応)、js/common.js(ヘッダー・⚙合言葉・お知らせ・未保存の離脱確認)、各画面のjs。template.json・knowledge.jsonに機能⑦のキーワード7つを付与。data/cases/index.json(空)。README。tests/smoke.js(Playwright、PC幅・iPhone幅で26項目)。verify-first: 実装前にテストが失敗することを確認→実装後26/26成功。GitHub PagesのAPIはこの環境のプロキシで許可されておらず、Pagesの有効化はユーザー作業(基本設計3番どおり)。",
+      "output": "https://github.com/gurii-gabreh/sn-check-knowledge(Pages有効化後 https://gurii-gabreh.github.io/sn-check-knowledge/)",
+      "nextAction": "ユーザー作業待ち: sn-check-knowledgeのSettings→PagesでmainブランチのルートからPagesを有効化し、PC・iPhoneで表示を確認。その後、仮版②保存版(GASのデプロイ・鍵の登録はユーザー作業)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-19",
+          "summary": "仮版①見るだけ版を作成しmainへ反映(cd97b50)。確認テスト26/26成功(実装前は失敗を確認)。iPhone幅のスクリーンショットで表示も確認。"
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-11"
