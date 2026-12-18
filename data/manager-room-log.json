@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-18T00:06:06+09:00",
+  "lastProcessedAt": "2026-12-19T00:06:04+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1477,6 +1477,16 @@
       "date": "2026-12-17",
       "generatedAt": "2026-12-18T00:06:06+09:00",
       "summary": "1. 夜間処理(12/17 00:0x): 12/16分の日次ログ(対象の会話なし、c61e326)。CLAUDE.md定期確認(毎日0時)で、正本data/claude-core-rules.mdのルール31にServiceNow回答のOOTB判定形式(【OOTB判定】【根拠】【回答】、確かめられなければ未確定)が追記されたこと(91f3ce8、12/16ユーザー指示)を確認。CLAUDE.mdと正本の一致・他ルールとの矛盾なしを報告。ユーザーとの会話はなし。",
+      "unresolvedCarriedOver": [
+        "PDIへの更新: 何を更新したいか(PTD-173と同じなら不要)",
+        "PTD-161: 自分で追加か代行か",
+        "PTD-112を完了にしてよいか"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "generatedAt": "2026-12-19T00:06:04+09:00",
+      "summary": "(この日は対象の会話なし)",
       "unresolvedCarriedOver": [
         "PDIへの更新: 何を更新したいか(PTD-173と同じなら不要)",
         "PTD-161: 自分で追加か代行か",
