@@ -1312,6 +1312,12 @@
       "repo": "claude-voice-bridge",
       "task": "CVB-007: サイドアプリにtasks.jsonの未完了を読むボタン・スマホ版の未完了タスクタブを追加",
       "note": "9014d8a・cddade0、ユーザーが完了を了承。"
+    },
+    {
+      "date": "2026-12-19",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-112: ブログ記事原稿の保存先(blog-articles.json)+作成済みフラグ・プレビュー・画像プロンプト/SNS投稿文コピーのダッシュボード表示",
+      "note": "ユーザーが12/19に完了を了承。公開作業はPTD-176へ分離。"
     }
   ]
 }
