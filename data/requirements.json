@@ -77,7 +77,67 @@
         "question": "AIに許す操作の範囲と承認の要否(アプリの中でAI・自動処理に何を許すか。閲覧・作成・更新・削除・外部送信ごとに「AIだけで実行/人が確認/人の承認後に実行」のどれにするかを整理する。この5つの分け方は公式の標準ではなく整理の目安で、アプリに合わせて分け方を変えてよい)(2026-11-21追加、ユーザー承認。11・12番は「人がアプリを使う」観点で、AIに何を許すかを聞く項目が無かったため。根拠: BCG「The Authorization Gap in AI Agent Governance」(2026)、servicenow-sub-agentのresearch-items.json x-research-felo-2026-11-21-01)"
       }
     ],
-    "note": "対象外・未確定など、10項目にきれいに収まらない話が出た場合もanswers配列の該当するnの回答テキスト内に書き添えてよい(例:「(対象外)◯◯はやらない」)。10項目全ての回答が揃った後、data/tasks.jsonのissues・concept-log.json・servicenow-sub-agentのresearch-items.json・過去のrequirements配列・concernsと照合し、該当する過去のトラブル・懸念が見つかったらconcernReviewへ記録する。"
+    "note": "対象外・未確定など、10項目にきれいに収まらない話が出た場合もanswers配列の該当するnの回答テキスト内に書き添えてよい(例:「(対象外)◯◯はやらない」)。10項目全ての回答が揃った後、data/tasks.jsonのissues・concept-log.json・servicenow-sub-agentのresearch-items.json・過去のrequirements配列・concernsと照合し、該当する過去のトラブル・懸念が見つかったらconcernReviewへ記録する。",
+    "babokPerspectives": {
+      "description": "2026-12-19追加、ユーザー指示「ビジネスアナリシスの考え方を要件定義の内容に観点として追加して」(選択: 共通の要件定義とSNのチェックシートの両方)。18項目の並び・項目名は変えない決まり(2026-09-25)のため、項目は増やさず、18項目の聞き取りが終わった後に下の6観点で抜けがないかを見直す。抜けが見つかったら該当nの回答に書き添えるか、ユーザーに追加で質問する。見直しの結果はconcernReviewと同じ要件エントリのnoteに一言残す。根拠: IIBA BABOK v3の6つの知識エリア(https://www.iiba.org/career-resources/a-business-analysis-professionals-foundation-for-success/babok/ 、日本語解説 https://it.impress.co.jp/articles/-/12571)。BABOK原文の定義そのものは未確認。",
+      "items": [
+        {
+          "key": "planningMonitoring",
+          "area": "ビジネスアナリシスの計画とモニタリング",
+          "check": "関係者(依頼者・利用者・承認者)と、誰が最終的に承認するかが分かっているか",
+          "relatedN": [
+            2,
+            10,
+            18
+          ]
+        },
+        {
+          "key": "elicitationCollaboration",
+          "area": "引き出しと協働",
+          "check": "聞き取った内容をまとめて、依頼者と認識を合わせたか",
+          "relatedN": [
+            17
+          ]
+        },
+        {
+          "key": "requirementsLifecycle",
+          "area": "要求のライフサイクル管理",
+          "check": "要求の優先順位と、要求が変わったときの扱い(承認・記録先)が決まっているか",
+          "relatedN": [
+            6,
+            9
+          ]
+        },
+        {
+          "key": "strategyAnalysis",
+          "area": "戦略アナリシス",
+          "check": "なぜ必要か(困りごと・目的)と、今のやり方(As-Is)とあるべき姿(To-Be)の差が言葉になっているか",
+          "relatedN": [
+            2,
+            3
+          ]
+        },
+        {
+          "key": "radd",
+          "area": "要求の分析と設計定義",
+          "check": "要求が、使う場面・データ・機能として整理され、設計へ渡せる形になっているか",
+          "relatedN": [
+            6,
+            7,
+            17
+          ]
+        },
+        {
+          "key": "solutionEvaluation",
+          "area": "ソリューションの評価",
+          "check": "作った後に、目的を達成できたかを何で確かめるか(指標)が決まっているか",
+          "relatedN": [
+            2,
+            15
+          ]
+        }
+      ]
+    }
   },
   "requirements": [
     {
