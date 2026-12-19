@@ -79,8 +79,20 @@
     ],
     "note": "対象外・未確定など、10項目にきれいに収まらない話が出た場合もanswers配列の該当するnの回答テキスト内に書き添えてよい(例:「(対象外)◯◯はやらない」)。10項目全ての回答が揃った後、data/tasks.jsonのissues・concept-log.json・servicenow-sub-agentのresearch-items.json・過去のrequirements配列・concernsと照合し、該当する過去のトラブル・懸念が見つかったらconcernReviewへ記録する。",
     "babokPerspectives": {
-      "description": "2026-12-19追加、ユーザー指示「ビジネスアナリシスの考え方を要件定義の内容に観点として追加して」(選択: 共通の要件定義とSNのチェックシートの両方)。18項目の並び・項目名は変えない決まり(2026-09-25)のため、項目は増やさず、18項目の聞き取りが終わった後に下の6観点で抜けがないかを見直す。抜けが見つかったら該当nの回答に書き添えるか、ユーザーに追加で質問する。見直しの結果はconcernReviewと同じ要件エントリのnoteに一言残す。根拠: IIBA BABOK v3の6つの知識エリア(https://www.iiba.org/career-resources/a-business-analysis-professionals-foundation-for-success/babok/ 、日本語解説 https://it.impress.co.jp/articles/-/12571)。BABOK原文の定義そのものは未確認。",
+      "description": "2026-12-19追加、ユーザー指示「ビジネスアナリシスの考え方を要件定義の内容に観点として追加して」(選択: 共通の要件定義とSNのチェックシートの両方)。18項目の並び・項目名は変えない決まり(2026-09-25)のため、項目は増やさず、18項目の聞き取りが終わった後に下の6観点で抜けがないかを見直す。抜けが見つかったら該当nの回答に書き添えるか、ユーザーに追加で質問する。見直しの結果はconcernReviewと同じ要件エントリのnoteに一言残す。根拠: IIBA BABOK v3の6つの知識エリア(https://www.iiba.org/career-resources/a-business-analysis-professionals-foundation-for-success/babok/ 、日本語解説 https://it.impress.co.jp/articles/-/12571)。BABOK原文の定義そのものは未確認。 2026-12-19追記: 先頭に『本当の問題の見極め(rootProblem)』を追加し、7観点とした(最初に確認する)。機能追加・改修の相談でも同じ考え方を使う(claude-core-rules.mdルール15追記)。",
       "items": [
+        {
+          "key": "rootProblem",
+          "area": "本当の問題の見極め(戦略アナリシスを深掘り)",
+          "check": "言われた要望(表面的な内容・解決策の指定)の奥にある、本当に困っていること・目的は何か。「なぜ必要か」を繰り返して根本の問題を言葉にし、解決策ありきになっていないか、別のやり方の方が困りごとを解けないかを確かめたか",
+          "relatedN": [
+            2,
+            3,
+            17
+          ],
+          "addedAt": "2026-12-19",
+          "note": "2026-12-19追加、ユーザー指示「要件定義時は表面的な内容でなく、本当の問題を見極めるところを追加して」。他の観点より先に確認する"
+        },
         {
           "key": "planningMonitoring",
           "area": "ビジネスアナリシスの計画とモニタリング",
