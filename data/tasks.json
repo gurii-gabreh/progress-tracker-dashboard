@@ -8787,17 +8787,21 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-19",
+      "updated": "2026-12-20",
       "title": "SN Check & Knowledge 仮版を作って動かす(①見るだけ版→②保存版)",
       "task": "④詳細設計の残り(5〜9問)を仮決めにして、土日で仮版を作る。①見るだけ版(4画面)→②保存版(GAS経由で案件の作成・チェックの保存・ナレッジの追加)。",
       "note": "2026-12-19、ユーザー要望「とりあえず、この土日で仮でもいいから作って動かしたい」。範囲はユーザー選択「①見るだけ版→②保存版」、詳細設計5〜9問はユーザー選択「Claude案で仮決め」。",
-      "detail": "仮版①(cd97b50): index/case/knowledge/cautions の4画面、css/style.css、js/api.js(読み込み窓口、保存は未対応)、js/common.js(ヘッダー・⚙合言葉・お知らせ・未保存の離脱確認)、各画面のjs。template.json・knowledge.jsonに機能⑦のキーワード7つを付与。data/cases/index.json(空)。README。tests/smoke.js(Playwright、PC幅・iPhone幅で26項目)。verify-first: 実装前にテストが失敗することを確認→実装後26/26成功。GitHub PagesのAPIはこの環境のプロキシで許可されておらず、Pagesの有効化はユーザー作業(基本設計3番どおり)。",
+      "detail": "仮版①(cd97b50): index/case/knowledge/cautions の4画面、css/style.css、js/api.js(読み込み窓口、保存は未対応)、js/common.js(ヘッダー・⚙合言葉・お知らせ・未保存の離脱確認)、各画面のjs。template.json・knowledge.jsonに機能⑦のキーワード7つを付与。data/cases/index.json(空)。README。tests/smoke.js(Playwright、PC幅・iPhone幅で26項目)。verify-first: 実装前にテストが失敗することを確認→実装後26/26成功。GitHub PagesのAPIはこの環境のプロキシで許可されておらず、Pagesの有効化はユーザー作業(基本設計3番どおり)。 【12/20 仮版②】(c3e7fce) gas/Code.gs(合言葉確認・GitHub読み書き・UTF-8を3か所明示(CL-053)・版(sha)で競合検出・LockService・案件ID形式チェック)、案件作成・チェック保存・保存履歴・画面からのナレッジ追加、チェックシートはGAS経由で最新を読む(基本設計1・7番変更、ユーザー了承)、template.jsonの各項目に関連ナレッジ番号(knowledge)を追加し📘ボタンで呼び出し(ユーザー了承の対応表、新しい文章は作らない)、ナレッジ画面に関係するチェック項目を逆向き表示。確認テスト gas-logic 14/14・save 28/28・smoke 26/26(各テストは実装前に失敗を確認)。12/20、テストのチェック項目TST-002・003を追加(432d475)。",
       "output": "https://github.com/gurii-gabreh/sn-check-knowledge(Pages有効化後 https://gurii-gabreh.github.io/sn-check-knowledge/)",
-      "nextAction": "ユーザー作業待ち: sn-check-knowledgeのSettings→PagesでmainブランチのルートからPagesを有効化し、PC・iPhoneで表示を確認。その後、仮版②保存版(GASのデプロイ・鍵の登録はユーザー作業)。",
+      "nextAction": "ユーザー作業待ち: GitHubの鍵(Fine-grained、sn-check-knowledgeのContents読み書き)作成→GASプロジェクト作成・Code.gs貼り付け→スクリプトプロパティにGITHUB_TOKEN・PASSPHRASE登録→ウェブアプリとしてデプロイしURLをClaudeへ→ClaudeがURLをjs/config.jsに設定→各端末の⚙設定で合言葉入力→本物で手動確認(基本設計4番)。",
       "checkHistory": [
         {
           "date": "2026-12-19",
           "summary": "仮版①見るだけ版を作成しmainへ反映(cd97b50)。確認テスト26/26成功(実装前は失敗を確認)。iPhone幅のスクリーンショットで表示も確認。"
+        },
+        {
+          "date": "2026-12-20",
+          "summary": "仮版②保存版を作成しmainへ反映(c3e7fce)。確認テスト3種すべて成功。本物のGASでの動作確認は、ユーザーのGASデプロイ・鍵と合言葉の登録後。"
         }
       ]
     },
