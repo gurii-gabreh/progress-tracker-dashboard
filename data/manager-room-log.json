@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-21T00:06:07+09:00",
+  "lastProcessedAt": "2026-12-22T00:06:01+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1509,6 +1509,16 @@
       "date": "2026-12-20",
       "generatedAt": "2026-12-21T00:06:07+09:00",
       "summary": "1. 夜間処理(00:0x): 12/19分の日次ログ(cde81be)。PTD-112完了・credit-log追記、MJ-005/PTD-175/PTD-176起票、Task-WBS同期(73176fd)。CLAUDE.md定期確認(毎日0時)でルール15追記(0502b5a)とCLAUDE.mdの一致・他ルールとの矛盾なしを確認。土日12時も変更なし。\n2. MJ-005: ユーザー「専用ルームで実装」→ジャーナル専用ルーム(session_011sXeDp9xvpmKV2Xc1BsjDM)へ依頼文(経緯・決定事項・設計案・守り・懸念)をcreate_triggerで届けようとしたが、承認画面への応答前に次のメッセージが届き未実行(拒否ではない)。再送か手動中継かをユーザーに確認中。",
+      "unresolvedCarriedOver": [
+        "MJ-005: ジャーナル専用ルームへの依頼を再送するか、ユーザーが貼るか",
+        "PTD-175: dashboardの新規相談文面とChatGPT指示文への反映可否",
+        "画面(ジャーナル・チェックシート・ナレッジ)を見せる(合図待ち)"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "generatedAt": "2026-12-22T00:06:01+09:00",
+      "summary": "(この日は対象の会話なし)",
       "unresolvedCarriedOver": [
         "MJ-005: ジャーナル専用ルームへの依頼を再送するか、ユーザーが貼るか",
         "PTD-175: dashboardの新規相談文面とChatGPT指示文への反映可否",
