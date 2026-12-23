@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-23T00:06:07+09:00",
+  "lastProcessedAt": "2026-12-24T00:06:20+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1528,6 +1528,16 @@
     {
       "date": "2026-12-22",
       "generatedAt": "2026-12-23T00:06:07+09:00",
+      "summary": "(この日は対象の会話なし)",
+      "unresolvedCarriedOver": [
+        "MJ-005: ジャーナル専用ルームへの依頼を再送するか、ユーザーが貼るか",
+        "PTD-175: dashboardの新規相談文面とChatGPT指示文への反映可否",
+        "画面(ジャーナル・チェックシート・ナレッジ)を見せる(合図待ち)"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "generatedAt": "2026-12-24T00:06:20+09:00",
       "summary": "(この日は対象の会話なし)",
       "unresolvedCarriedOver": [
         "MJ-005: ジャーナル専用ルームへの依頼を再送するか、ユーザーが貼るか",
