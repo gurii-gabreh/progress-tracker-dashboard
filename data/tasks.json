@@ -7628,16 +7628,16 @@
       "repo": "progress-tracker-dashboard",
       "category": "process",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "AI Lab構想ルームの深夜記録(trig_01WygZvt26TRNGcCGqgymnyH)は2026-12-02に別ルームで無効化済み。あとで見るメモ構想ルームの深夜記録も2026-12-03に停止。残る確認: 完了扱いにしてよいか(ルール30)。",
+      "nextAction": null,
       "note": "ユーザー指示(2026-11-21)「作業は全て他と同様にtasks.jsonに記録してほしい」「ルールのところは随時でなくていいから深夜に一括で登録でいい」「ルーム毎に深夜に更新があればtasks.jsonに更新してほしい」「これ、実装ルームを作成するときのルームに設定しておいて」。きっかけはPTD-137(AI Lab構想ルームの11/08の作業がtasks.jsonに記録漏れ)。マネージャールームからは他ルームの会話・右側の「計画」が読めないため、各ルーム自身に記録させる方式にした。\n・2026-12-03ユーザー指示(原文):「これルーティンストップして で、jsonに書き込みは、処理した時にその都度記録するようにして このルームの処理は普段やらないから」\n・(2026-12-03、AI Lab構想ルーム側)上記ユーザー指示は本ルームにも適用され、本ルーム自身でtrig_01WygZvt26TRNGcCGqgymnyHの無効化とai-config.jsonの状態反映を実施。",
-      "detail": "(1) 既存のアプリ作成ルーム2つに、create_trigger(persistent_session_id指定)で毎晩の定期実行を設定: あとで見るメモ構想ルーム(session_011sXeDnR2ytHMGBDRtht8xw)=trig_01Wx8aAQBRpsUNBNmPz5mJXZ・JST23:40、AI Lab構想ルーム(session_011sXeDjvTxjWcKQoJBPHuFu)=trig_01WygZvt26TRNGcCGqgymnyH・JST23:42。内容: その日の会話・計画(TaskList)・コミットを振り返り、更新があればtasks.jsonへ一括反映(checkHistory追加、note/detail/nextAction最新化、新規作業は新タスク、返事待ちはnextActionに明記)、statusを完了にする判断はしない(ルール30)、承認が要る操作は使わない。(2) new-app-kickoffスキルに手順3aを追加し、今後新しく作るルームにも同じ定期実行を必ず設定し、ルームを片付ける時はトリガーも削除するようにした。マネージャールーム0:05の日次ログより前に終わるよう23時台に設定。\n・(2026-11-21追記、構想ルーム側) ユーザー指示「深夜の記録の指示文を、計画のmetadataを主にする形に更新して」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZの手順1・3を、計画タブのmetadata(taskId/detail/note/commits/checked)を主材料にし不足分だけ会話・当日コミットで補う形へupdate_triggerで変更(実行時刻・紐付け先・有効状態は不変、応答で反映確認)。AI Lab構想ルーム用(trig_01WygZvt26TRNGcCGqgymnyH)は未変更。\n・同日、マネージャールームから定期実行経由で「手順3末尾にpush失敗時の扱い(pull --rebaseで最大3回再試行、失敗時は計画を残して報告)を追加して」と依頼が届いた。ルール21に沿いユーザー本人の確認待ちで未反映。\n・(2026-12-03、あとで見るメモ構想ルーム) ユーザー指示「これルーティンストップして。jsonに書き込みは、処理した時にその都度記録するようにして。このルームの処理は普段やらないから」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZ(23:40の深夜記録)をupdate_triggerでenabled=falseに変更(削除はしていない、応答で無効化を確認)。以後このルームはルール14の4の深夜一括記録の例外とし、作業した都度その場でtasks.jsonへ記録する。これに伴い、11/21にマネージャールームから届いた『深夜記録にpush失敗時の決まりを追加』の依頼は対象のRoutineが止まったため不要とした。",
+      "detail": "(1) 既存のアプリ作成ルーム2つに、create_trigger(persistent_session_id指定)で毎晩の定期実行を設定: あとで見るメモ構想ルーム(session_011sXeDnR2ytHMGBDRtht8xw)=trig_01Wx8aAQBRpsUNBNmPz5mJXZ・JST23:40、AI Lab構想ルーム(session_011sXeDjvTxjWcKQoJBPHuFu)=trig_01WygZvt26TRNGcCGqgymnyH・JST23:42。内容: その日の会話・計画(TaskList)・コミットを振り返り、更新があればtasks.jsonへ一括反映(checkHistory追加、note/detail/nextAction最新化、新規作業は新タスク、返事待ちはnextActionに明記)、statusを完了にする判断はしない(ルール30)、承認が要る操作は使わない。(2) new-app-kickoffスキルに手順3aを追加し、今後新しく作るルームにも同じ定期実行を必ず設定し、ルームを片付ける時はトリガーも削除するようにした。マネージャールーム0:05の日次ログより前に終わるよう23時台に設定。\n・(2026-11-21追記、構想ルーム側) ユーザー指示「深夜の記録の指示文を、計画のmetadataを主にする形に更新して」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZの手順1・3を、計画タブのmetadata(taskId/detail/note/commits/checked)を主材料にし不足分だけ会話・当日コミットで補う形へupdate_triggerで変更(実行時刻・紐付け先・有効状態は不変、応答で反映確認)。AI Lab構想ルーム用(trig_01WygZvt26TRNGcCGqgymnyH)は未変更。\n・同日、マネージャールームから定期実行経由で「手順3末尾にpush失敗時の扱い(pull --rebaseで最大3回再試行、失敗時は計画を残して報告)を追加して」と依頼が届いた。ルール21に沿いユーザー本人の確認待ちで未反映。\n・(2026-12-03、あとで見るメモ構想ルーム) ユーザー指示「これルーティンストップして。jsonに書き込みは、処理した時にその都度記録するようにして。このルームの処理は普段やらないから」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZ(23:40の深夜記録)をupdate_triggerでenabled=falseに変更(削除はしていない、応答で無効化を確認)。以後このルームはルール14の4の深夜一括記録の例外とし、作業した都度その場でtasks.jsonへ記録する。これに伴い、11/21にマネージャールームから届いた『深夜記録にpush失敗時の決まりを追加』の依頼は対象のRoutineが止まったため不要とした。 【12/25】23:40(あとで見るメモ)・23:42(AI Lab)の深夜記録は12/02からenabled:false(都度記録へ切り替え)で、動作確認の必要が無くなった。メモルームの記録方式はルーム再開時に決める。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": ".claude/skills/new-app-kickoff/SKILL.md、定期実行2件",
-      "updated": "2026-12-03",
+      "updated": "2026-12-25",
       "checkHistory": [
         {
           "date": "2026-11-21",
@@ -7658,6 +7658,10 @@
         {
           "date": "2026-12-03",
           "summary": "AI Lab構想ルーム自身の対応として、trig_01WygZvt26TRNGcCGqgymnyH(毎晩23:42の深夜記録)をenabled:falseで無効化(2026-12-02実施済みを本ルームで確認・記録)。ai-config.jsonのroutineLoopReview該当行も停止反映。以後このルームは作業の都度その場でtasks.jsonへ記録する。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。23:40(あとで見るメモ)・23:42(AI Lab)の深夜記録は12/02からenabled:false(都度記録へ切り替え)で、動作確認の必要が無くなった。メモルームの記録方式はルーム再開時に決める。"
         }
       ]
     },
@@ -7812,16 +7816,16 @@
       "repo": "progress-tracker-dashboard",
       "category": "security",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "ユーザー確認待ち: gurii-gabreh.github.io/robots.txtの表示確認と、完了にしてよいか。",
+      "nextAction": null,
       "note": "ユーザー指示「作成したアプリで相手側の学習に使われるタイミングがあったら、禁止してほしい」、範囲「AI Lab+GitHub Pages(推奨)」、内容「共通合図+名前指定(推奨)」、コメントは「すぐ治るなら直しておいて」(2026-11-21)。",
-      "detail": "共通トークン__usage_ai-training(IETF draft-kelley-aipref-training-preference-signal-01、11/16)と各社の学習用クローラー/制御トークン(GPTBot・ClaudeBot・Google-Extended・Applebot-Extended・CCBot・meta-externalagent)をDisallow、検索クロールは許可。名前はCodex(公式ページ)・Claude(Anthropic公式)で確認。AI Lab(85d9690、文字化け対策でコメント英語化976dec6)。GitHub Pagesはドメイン直下にしか効かないため、ユーザーがgurii-gabreh.github.ioを作成→robots.txt・README(eb6ecf8)・READMEをトップに出さない空index.html(0cb1ee5)。GitHub上のソースコード自体は守れない(非公開化#13が必要)。OpenAI数か月以内・Google 2027年・Microsoft 2027-02-01から対応と各社公式発表(2026-10-30)。",
+      "detail": "共通トークン__usage_ai-training(IETF draft-kelley-aipref-training-preference-signal-01、11/16)と各社の学習用クローラー/制御トークン(GPTBot・ClaudeBot・Google-Extended・Applebot-Extended・CCBot・meta-externalagent)をDisallow、検索クロールは許可。名前はCodex(公式ページ)・Claude(Anthropic公式)で確認。AI Lab(85d9690、文字化け対策でコメント英語化976dec6)。GitHub Pagesはドメイン直下にしか効かないため、ユーザーがgurii-gabreh.github.ioを作成→robots.txt・README(eb6ecf8)・READMEをトップに出さない空index.html(0cb1ee5)。GitHub上のソースコード自体は守れない(非公開化#13が必要)。OpenAI数か月以内・Google 2027年・Microsoft 2027-02-01から対応と各社公式発表(2026-10-30)。 【12/25】AI Lab・gurii-gabreh.github.ioにAI学習拒否のrobots.txtを導入済み(11/21)。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": "ai-lab robots.txt(85d9690・976dec6)、gurii-gabreh.github.io(eb6ecf8・0cb1ee5)",
-      "updated": "2026-11-22",
+      "updated": "2026-12-25",
       "checkHistory": [
         {
           "date": "2026-11-21",
@@ -7830,6 +7834,10 @@
         {
           "date": "2026-11-22",
           "summary": "AI Labのrobots.txtの文字化けコメントを英語に変更(ai-lab 976dec6)。gurii-gabreh.github.ioに空のindex.html(noindex)を追加し(0cb1ee5)、トップが白紙になることをユーザーが確認。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。AI Lab・gurii-gabreh.github.ioにAI学習拒否のrobots.txtを導入済み(11/21)。"
         }
       ]
     },
@@ -8136,20 +8144,24 @@
       "repo": "servicenow-sub-agent",
       "category": "process",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "次回の定期実行後、research-items.jsonにAnthropic Newsの記事が入るか・エラーが無いかを確認し、完了でよいかユーザーに確認。",
+      "nextAction": null,
       "note": "ユーザー指示「情報取得方法を更新して取得できるようにして」(11/29、計画#11)。",
-      "detail": "ページの作り直しで、依存していたクラス(PublicationList-module-scss-module__<hash>__listItem)が消えて0件になっていた。parseAnthropicNewsHtml()を新設し、<li>/<article>内の見出し(<h2>/<h3>)を囲むリンク・最初の<time>・カテゴリのリンクだけで読む方式に変更(クラス名はビルドごとに変わるため使わない)。verify_source_urls.mjsの判定とREADMEの既知の制約も更新(fe882b0)。setupワークフローでServiceNowへ反映(run 46272245230、全ジョブ成功、Anthropic News page [OK])。公式RSSは引き続き無い(/rss.xml・/news/rss.xmlとも404)。",
+      "detail": "ページの作り直しで、依存していたクラス(PublicationList-module-scss-module__<hash>__listItem)が消えて0件になっていた。parseAnthropicNewsHtml()を新設し、<li>/<article>内の見出し(<h2>/<h3>)を囲むリンク・最初の<time>・カテゴリのリンクだけで読む方式に変更(クラス名はビルドごとに変わるため使わない)。verify_source_urls.mjsの判定とREADMEの既知の制約も更新(fe882b0)。setupワークフローでServiceNowへ反映(run 46272245230、全ジョブ成功、Anthropic News page [OK])。公式RSSは引き続き無い(/rss.xml・/news/rss.xmlとも404)。 【12/25】11/29の読み取り方式変更(fe882b0)後、12/01に記事25件の取得を確認済み。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": "servicenow/scheduled_job_ai_research_fetch.js、servicenow/scripts/verify_source_urls.mjs、README.md",
-      "updated": "2026-11-29",
+      "updated": "2026-12-25",
       "checkHistory": [
         {
           "date": "2026-11-29",
           "summary": "実ページで25件(ニュース22件+注目記事)のタイトル・日付・カテゴリを取得、空HTMLで0件→エラー記録を維持、node --check OK、GitHub ActionsのURL検証でOK。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。11/29の読み取り方式変更(fe882b0)後、12/01に記事25件の取得を確認済み。"
         }
       ]
     },
@@ -8160,20 +8172,24 @@
       "repo": "servicenow-sub-agent",
       "category": "process",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "次回の定期実行後、Mozの新しい記事が入るか確認し、完了でよいかユーザーに確認。YouTube検索条件の食い違いは別途相談(未着手)。",
+      "nextAction": null,
       "note": "ユーザー「世の中に仕事の流れがどうなっているかを知りたい、そこからAIに同課題を落とし込めばいいかが見えてくる」「進めて」、選択「Mozだけ上書きする仕組み(推奨)」「今は触らない(推奨)」(11/29、計画#17)。",
-      "detail": "Moz: feedpress.me/mozblogは2021-09-17で更新停止→Moz公式 https://moz.com/feeds/blog.rss (最新11/28を実地確認)へ。EPI: epi.org/feedの最新が2020-08で停止、内容も米国の賃金・組合・労働法の政策中心で、目的「世の中の仕事の流れを知りAIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Space・Guardianで足りるため除外し、REMOVED_METHODSでServiceNowから削除(13b35dc)。設定スクリプトは既存設定を上書きしない作りだったため、指定項目だけ旧URL→新URLへ書き換えるENDPOINT_OVERRIDESを追加(ca373ac)。ServiceNowでMozのendpoint書き換えとEPI削除をログで確認。YouTube aitech/aitrendにもGitHubとServiceNowの検索条件の食い違いがあるが、ユーザー選択「今は触らない」。",
+      "detail": "Moz: feedpress.me/mozblogは2021-09-17で更新停止→Moz公式 https://moz.com/feeds/blog.rss (最新11/28を実地確認)へ。EPI: epi.org/feedの最新が2020-08で停止、内容も米国の賃金・組合・労働法の政策中心で、目的「世の中の仕事の流れを知りAIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Space・Guardianで足りるため除外し、REMOVED_METHODSでServiceNowから削除(13b35dc)。設定スクリプトは既存設定を上書きしない作りだったため、指定項目だけ旧URL→新URLへ書き換えるENDPOINT_OVERRIDESを追加(ca373ac)。ServiceNowでMozのendpoint書き換えとEPI削除をログで確認。YouTube aitech/aitrendにもGitHubとServiceNowの検索条件の食い違いがあるが、ユーザー選択「今は触らない」。 【12/25】Moz→moz.com/feeds/blog.rss・EPI除外(13b35dc・ca373ac)、12/01にMozの11月分8件を確認済み。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": "servicenow/scripts/setup_rest_messages.mjs、servicenow/scheduled_job_ai_research_fetch.js、servicenow/scripts/verify_source_urls.mjs、README.md",
-      "updated": "2026-11-29",
+      "updated": "2026-12-25",
       "checkHistory": [
         {
           "date": "2026-11-29",
           "summary": "模擬データでmozblogのみPATCHを確認。run 46272682293でEPI削除、run 46272830456でMozのendpoint書き換えを確認、全ジョブ成功。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。Moz→moz.com/feeds/blog.rss・EPI除外(13b35dc・ca373ac)、12/01にMozの11月分8件を確認済み。"
         }
       ]
     },
@@ -8312,20 +8328,24 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-09",
+      "updated": "2026-12-25",
       "id": "PTD-158",
       "repo": "progress-tracker-dashboard",
-      "status": "対応中",
+      "status": "完了",
       "title": "Superpowersから確認先行・原因調査の考え方をスキルとして取り込み",
       "task": "Superpowers(MIT)のtest-driven-development・systematic-debuggingを読み、自社向けに要約・改変したverify-first・debug-root-causeスキルを作る",
       "note": "ユーザー「Superpowers入れているんだっけ?」→設定はあるがクラウドで未読込(CL-060)と回答、取り込む価値はTDDと体系的デバッグと提案→「これで進めて」(12/06、公式GitHubの2スキルを読み取り込み案を提示)→「2すすめて」(12/09)。",
-      "detail": "verify-first(ルール12): 実装前に完成条件を決め、確認スクリプト/Playwrightで先に失敗を見てから最小限で実装し、同じ確認で成功を確かめる。元スキルの『先に書いたコードは削除してやり直す』は時間・クレジットのため不採用。debug-root-cause(ルール7): 原因調査→比較→仮説1つずつ→再現確認を作ってから修正、3回失敗で設計をユーザーと相談。両SKILL.mdに出典とMIT著作権表示。CLAUDE.mdのルール7・12に案内1行を追加(9da7895)。MJ-004の実装で早速verify-firstを適用した。",
+      "detail": "verify-first(ルール12): 実装前に完成条件を決め、確認スクリプト/Playwrightで先に失敗を見てから最小限で実装し、同じ確認で成功を確かめる。元スキルの『先に書いたコードは削除してやり直す』は時間・クレジットのため不採用。debug-root-cause(ルール7): 原因調査→比較→仮説1つずつ→再現確認を作ってから修正、3回失敗で設計をユーザーと相談。両SKILL.mdに出典とMIT著作権表示。CLAUDE.mdのルール7・12に案内1行を追加(9da7895)。MJ-004の実装で早速verify-firstを適用した。 【12/25】verify-first・debug-root-causeスキルを作成・運用中。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": ".claude/skills/verify-first, .claude/skills/debug-root-cause",
-      "nextAction": "ユーザー確認待ち: スキルの内容を確認し、完了でよいか。",
+      "nextAction": null,
       "checkHistory": [
         {
           "date": "2026-12-09",
           "summary": "スキル一覧への読み込みを確認。MJ-004で実際に使用(実装前7項目失敗→実装後全成功)。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。verify-first・debug-root-causeスキルを作成・運用中。"
         }
       ]
     },
@@ -8511,17 +8531,21 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-11",
+      "updated": "2026-12-25",
       "title": "「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
-      "task": "【確認待ち】【Claude運用全般】【ID未採番】「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
+      "task": "【確認待ち】【Claude運用全般】【PTD-163】「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
       "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
-      "detail": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。",
+      "detail": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。 【12/25】Claude Code公式CHANGELOG.md(anthropics/claude-code)を取得して確認: 2.1.233でOpus 4.8・Sonnet 5・Fable 5・Mythos 5以降はTaskCreate/Get/Update/List・TodoWriteを既定で提供しない(CLAUDE_CODE_ENABLE_TODO_TOOLS=1で戻せる)、2.1.268で既定提供はClaude 3.x・Opus 4.0〜4.7・Sonnet 4.0〜4.6・Haiku 4.5に限定。記述は事実と確認。このルームでは計画の道具は使えているが環境変数は未設定。",
       "output": "なし",
-      "nextAction": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。",
+      "nextAction": "ユーザー確認待ち: 完了にしてよいか/CLAUDE_CODE_ENABLE_TODO_TOOLS=1を環境に設定するか。",
       "checkHistory": [
         {
           "date": "2026-12-11",
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "公式CHANGELOGで裏付けを確認。計画タブ運用への影響対策として環境変数の設定を提案(未決)。"
         }
       ]
     },
@@ -8602,22 +8626,26 @@
       "repo": "progress-tracker-dashboard",
       "category": "improvement",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-11",
+      "updated": "2026-12-25",
       "title": "push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
-      "task": "【確認待ち】【各アプリ作成ルーム】【ID未採番】push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
+      "task": "【確認待ち】【各アプリ作成ルーム】【PTD-167】push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
       "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
-      "detail": "連絡トリガーtrig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUmを、各ルームのRoutineに反映済みか確認してから削除。",
+      "detail": "連絡トリガーtrig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUmを、各ルームのRoutineに反映済みか確認してから削除。 【12/25】連絡用の一回限りの定期処理2件(trig_01QMFRUiZLm3YafYB6fwKwUm=AI Labルーム宛て、trig_016gr9HqmzMVSe69wFjpzdjp=メモルーム宛て)をdelete_triggerで削除。どちらも11/21に配信成功済みで、依頼先の深夜記録自体が12/02から停止しているため反映確認は不要になった。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": "なし",
-      "nextAction": "連絡トリガーtrig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUmを、各ルームのRoutineに反映済みか確認してから削除。",
+      "nextAction": null,
       "checkHistory": [
         {
           "date": "2026-12-11",
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。連絡用の一回限りの定期処理2件(trig_01QMFRUiZLm3YafYB6fwKwUm=AI Labルーム宛て、trig_016gr9HqmzMVSe69wFjpzdjp=メモルーム宛て)をdelete_triggerで削除。どちらも11/21に配信成功済みで、依頼先の深夜記録自体が12/02から停止しているため反映確認は不要になった。"
         }
       ]
     },
@@ -8626,22 +8654,26 @@
       "repo": "servicenow-sub-agent",
       "category": "improvement",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-11",
+      "updated": "2026-12-25",
       "title": "深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
-      "task": "【確認待ち】【Felo・Grokルーム】【ID未採番】深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
+      "task": "【確認待ち】【Felo・Grokルーム】【PTD-168】深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
       "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
-      "detail": "Felo=trig_019VuSMApNDmeoH5E47KtjUJ、Grok=trig_01UVQHCw5gENymP9RQS62MPe。",
+      "detail": "Felo=trig_019VuSMApNDmeoH5E47KtjUJ、Grok=trig_01UVQHCw5gENymP9RQS62MPe。 【12/25】23:44(Felo)・23:46(Grok)の深夜記録は12/02からenabled:false(都度記録へ切り替え)で、動作確認の必要が無くなった。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": "なし",
-      "nextAction": "Felo=trig_019VuSMApNDmeoH5E47KtjUJ、Grok=trig_01UVQHCw5gENymP9RQS62MPe。",
+      "nextAction": null,
       "checkHistory": [
         {
           "date": "2026-12-11",
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。23:44(Felo)・23:46(Grok)の深夜記録は12/02からenabled:false(都度記録へ切り替え)で、動作確認の必要が無くなった。"
         }
       ]
     },
@@ -8655,17 +8687,21 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-11",
+      "updated": "2026-12-25",
       "title": "ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
-      "task": "【あなたの作業】【マネージャールーム】【ID未採番】ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
+      "task": "【あなたの作業】【マネージャールーム】【PTD-169】ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
       "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
-      "detail": "12/03に定期処理2つを旧ルームで一時停止→新ルームへ付け替え。trigger_idと紐付け先(新ルーム)を🔄ルーティンに反映する。",
+      "detail": "12/03に定期処理2つを旧ルームで一時停止→新ルームへ付け替え。trigger_idと紐付け先(新ルーム)を🔄ルーティンに反映する。 【12/25】ユーザー了承「⑧やる」でai-config.jsonのroutineLoopReview(日次ログの時刻、CLAUDE.md定期確認の2本化、メモ/Felo/Grokの深夜記録停止、計6行)とclaudeMdCheck(作業B休止、ID固定しない)をlist_triggersの実状態に合わせた(bca907d)。",
       "output": "なし",
-      "nextAction": "12/03に定期処理2つを旧ルームで一時停止→新ルームへ付け替え。trigger_idと紐付け先(新ルーム)を🔄ルーティンに反映する。",
+      "nextAction": "ユーザー確認待ち: 完了にしてよいか。",
       "checkHistory": [
         {
           "date": "2026-12-11",
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ai-config.jsonのJSON妥当性OK、dashboardでroutineLoopReview 6行の読込・JSエラー0件をPlaywrightで確認。"
         }
       ]
     },
@@ -8674,22 +8710,26 @@
       "repo": "progress-tracker-dashboard",
       "category": "improvement",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-11",
+      "updated": "2026-12-25",
       "title": "CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
       "task": "【あなたの確認】【マネージャールーム】【PTD-170】CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
       "note": "2026-12-11、ルーム作り直しで計画タブの【ID未採番】項目を登録。",
-      "detail": "12/03作り直し時、CLAUDE.md定期確認の付け替えが見当たらず相談→12/03 12:08に新トリガーの発火を確認、12/06に毎日0時+土日12時へ分割。閉じてよいかユーザー確認待ち。",
+      "detail": "12/03作り直し時、CLAUDE.md定期確認の付け替えが見当たらず相談→12/03 12:08に新トリガーの発火を確認、12/06に毎日0時+土日12時へ分割。閉じてよいかユーザー確認待ち。 【12/25】CLAUDE.md定期確認2本(毎日0時・土日12時)がこのルームで有効、最終実行SUCCEEDED(12/24・12/20)をlist_triggersで確認。 ユーザーが「OK」で完了を了承(ルール30)。",
       "output": "なし",
-      "nextAction": "ユーザー確認待ち: CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
+      "nextAction": null,
       "checkHistory": [
         {
           "date": "2026-12-11",
           "summary": "ルーム作り直しに伴いtasks.jsonへ登録(IDを新規採番)。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "ユーザー了承により完了。CLAUDE.md定期確認2本(毎日0時・土日12時)がこのルームで有効、最終実行SUCCEEDED(12/24・12/20)をlist_triggersで確認。"
         }
       ]
     },
@@ -8846,16 +8886,20 @@
       "title": "ビジネスアナリシス(BABOK)と「本当の問題の見極め」を要件定義・ルール・SNチェックシートに追加",
       "task": "要件定義の観点としてBABOK v3の6知識エリア+本当の問題の見極めを追加し、機能追加時もルール15で適用。SN Check & Knowledgeのチェックシートにも項目を追加する",
       "note": "12/19ユーザー「ビジネスアナリシスについて概要をまとめて」「要件定義の内容に観点として追加できる?チェックシート側にも」「考えた結果を事例としてナレッジに」「要件定義時は表面的な内容でなく本当の問題を見極めるところを追加して。機能追加時なども」(選択: 両方/構想ルームへ依頼/concept-log/スキルにも組み込む/全部)。",
-      "detail": "①requirements.jsonのinterviewChecklistにbabokPerspectives(18項目は変えず聞き取り後の見直し観点、先頭にrootProblem=本当の問題の見極めで計7観点、3946927・0502b5a) ②concept-log CL-073(BABOK→確認項目の落とし込み事例、0332734) ③new-app-kickoff SKILL.mdに手順2a(0332734・0502b5a) ④claude-core-rules.mdルール15に「要件定義・機能追加・改修では表面的な要望でなく本当の問題を見極める」を追記+ai-config.json consultationFormat(web points/ai findRealProblem)(0502b5a、governance-config-sync手順) ⑤SN構想ルームへ項目案8つ(PRJ1・REQ6・リリース1)をcreate→fire→delete_triggerで依頼(最終文言は構想ルームでユーザー確認後に反映)。",
-      "nextAction": "ユーザー確認待ち: dashboardの🆕新規相談文面とChatGPT『アプリ開発』指示文にも反映するか。CROSS_REPO_PAT(PTD-063)解消後に他リポジトリへCLAUDE.md再同期。構想ルームでの雛形反映状況を確認。",
+      "detail": "①requirements.jsonのinterviewChecklistにbabokPerspectives(18項目は変えず聞き取り後の見直し観点、先頭にrootProblem=本当の問題の見極めで計7観点、3946927・0502b5a) ②concept-log CL-073(BABOK→確認項目の落とし込み事例、0332734) ③new-app-kickoff SKILL.mdに手順2a(0332734・0502b5a) ④claude-core-rules.mdルール15に「要件定義・機能追加・改修では表面的な要望でなく本当の問題を見極める」を追記+ai-config.json consultationFormat(web points/ai findRealProblem)(0502b5a、governance-config-sync手順) ⑤SN構想ルームへ項目案8つ(PRJ1・REQ6・リリース1)をcreate→fire→delete_triggerで依頼(最終文言は構想ルームでユーザー確認後に反映)。 【12/25】ユーザー了承「⑨やる」で、dashboardの🆕新規相談文面(buildNewConsultationPromptText、手順2.2にbabokPerspectivesを動的列挙)とdocs/chatgpt-project-instructions.md(なぜを重ねる・BABOKで見直す・引き継ぎに本当の問題欄)に反映(bca907d)。",
+      "nextAction": "ユーザー作業待ち: ChatGPT Project『アプリ開発』の指示欄へ新しい文面を貼り直す。CROSS_REPO_PAT(PTD-063)解消後に他リポジトリへCLAUDE.md再同期。構想ルームでのSNチェックシート反映状況を確認。",
       "checkHistory": [
         {
           "date": "2026-12-19",
           "summary": "requirements/concept-log/ai-configのJSON妥当性OK、dashboard読込・JSエラー0件(Playwright)。Sync CLAUDE.md core rules(0502b5a)はfailure(CROSS_REPO_PAT期限切れ想定)、このリポジトリのCLAUDE.mdには反映済み。"
+        },
+        {
+          "date": "2026-12-25",
+          "summary": "Playwrightで新規相談文面に「本当の問題の見極め」と7観点が出力されること、JSエラー0件を確認。"
         }
       ],
       "output": "data/requirements.json, data/concept-log.json(CL-073), data/claude-core-rules.md, data/ai-config.json, .claude/skills/new-app-kickoff/SKILL.md",
-      "updated": "2026-12-19"
+      "updated": "2026-12-25"
     },
     {
       "category": "user-task",

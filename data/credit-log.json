@@ -1318,6 +1318,54 @@
       "repo": "progress-tracker-dashboard",
       "task": "PTD-112: ブログ記事原稿の保存先(blog-articles.json)+作成済みフラグ・プレビュー・画像プロンプト/SNS投稿文コピーのダッシュボード表示",
       "note": "ユーザーが12/19に完了を了承。公開作業はPTD-176へ分離。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-170: CLAUDE.md定期確認はこのルームで発火済み、閉じてよいか",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-138: アプリ作成ルームごとの深夜のtasks.json一括記録(ルーム日次Routine)",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "servicenow-sub-agent",
+      "task": "PTD-168: 深夜記録Routine(23:44/23:46)が動いているか確認(マネージャールーム側の確認漏れ)",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-167: push失敗時の決まり追加の反映確認と連絡トリガー2件の削除(マネージャールーム側の確認漏れ)",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "servicenow-sub-agent",
+      "task": "PTD-153: Anthropic Newsの収集を修復(クラス名に頼らない読み取り方へ)",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "servicenow-sub-agent",
+      "task": "PTD-154: 情報源の整理: Moz BlogのRSSを新URLへ差し替え、EPIを除外",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-145: AI Lab・GitHub Pages全アプリにAI学習拒否のrobots.txtを導入",
+      "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-158: Superpowersから確認先行・原因調査の考え方をスキルとして取り込み",
+      "note": "ユーザーが12/25に完了を了承。"
     }
   ]
 }

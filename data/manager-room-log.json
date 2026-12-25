@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-25T00:06:16+09:00",
+  "lastProcessedAt": "2026-12-26T00:06:30+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1553,6 +1553,17 @@
         "MJ-005: ジャーナル専用ルームへの依頼を再送するか、ユーザーが貼るか",
         "PTD-175: dashboardの新規相談文面とChatGPT指示文への反映可否",
         "画面(ジャーナル・チェックシート・ナレッジ)を見せる(合図待ち)"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "generatedAt": "2026-12-26T00:06:30+09:00",
+      "summary": "1. 夜間処理(00:0x): 12/24分の日次ログ(対象の会話なし、0dbc8b9)、CLAUDE.md定期確認(変更なし)。\n2. 残タスクの棚卸し(10:00台): ユーザー「解決できそうな残タスクを教えて。詳細説明もつけて」→A(OKだけで閉じられる7件)・B(私がすぐできる3件)・C(ユーザーの短い作業)に分けて経緯・今・判断を説明(list_triggersで定期処理の実状態を確認)。\n3. 完了の了承(①〜⑦): PTD-170・PTD-138・PTD-168・PTD-167・PTD-153・PTD-154・PTD-145・PTD-158を完了(credit-log追記)。PTD-167として連絡用の定期処理2件(trig_01QMFRUiZLm3YafYB6fwKwUm・trig_016gr9HqmzMVSe69wFjpzdjp)を削除。\n4. ⑧〜⑩(ユーザー「ok」): ⑧PTD-169 ai-configのルーティン一覧を実状態に更新、⑨PTD-175 dashboardの新規相談文面とChatGPT『アプリ開発』指示文にBABOK観点と本当の問題の見極めを追加(bca907d、Playwrightで確認)、⑩PTD-163 公式CHANGELOGで「新モデルで計画の道具(TaskCreate等)が既定で外された」(2.1.233・2.1.268)を事実と確認。計画タブ運用への影響対策としてCLAUDE_CODE_ENABLE_TODO_TOOLS=1の環境設定を提案(未決)。ChatGPTへの指示文の貼り直しはユーザー作業。",
+      "unresolvedCarriedOver": [
+        "PTD-169・PTD-163を完了にしてよいか",
+        "CLAUDE_CODE_ENABLE_TODO_TOOLS=1を環境に設定するか",
+        "MJ-005: ジャーナル専用ルームへの依頼の届け方",
+        "PTD-175: ChatGPT『アプリ開発』への指示文の貼り直し(ユーザー作業)"
       ]
     }
   ]
