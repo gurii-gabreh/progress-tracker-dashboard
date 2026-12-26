@@ -1366,6 +1366,18 @@
       "repo": "progress-tracker-dashboard",
       "task": "PTD-158: Superpowersから確認先行・原因調査の考え方をスキルとして取り込み",
       "note": "ユーザーが12/25に完了を了承。"
+    },
+    {
+      "date": "2026-12-26",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-169: ai-config.jsonの🔄ルーティンを今の状態に更新",
+      "note": "ユーザーが12/26に完了を了承。"
+    },
+    {
+      "date": "2026-12-26",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-163: 「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
+      "note": "ユーザーが12/26に完了を了承。"
     }
   ]
 }

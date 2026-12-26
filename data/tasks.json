@@ -8526,18 +8526,18 @@
       "repo": "progress-tracker-dashboard",
       "category": "improvement",
       "priority": "中",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "title": "「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
       "task": "【確認待ち】【Claude運用全般】【PTD-163】「新モデルで計画の欄が既定で外された」の公式裏付けを確認",
-      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
+      "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。 【12/26】完了。環境変数CLAUDE_CODE_ENABLE_TODO_TOOLS=1を環境に設定するかの相談は未回答のまま(マネージャールームの未解決事項で継続)。",
       "detail": "everything-claude-codeの資料の記述。公式の変更履歴で確認(急ぎではない)。 【12/25】Claude Code公式CHANGELOG.md(anthropics/claude-code)を取得して確認: 2.1.233でOpus 4.8・Sonnet 5・Fable 5・Mythos 5以降はTaskCreate/Get/Update/List・TodoWriteを既定で提供しない(CLAUDE_CODE_ENABLE_TODO_TOOLS=1で戻せる)、2.1.268で既定提供はClaude 3.x・Opus 4.0〜4.7・Sonnet 4.0〜4.6・Haiku 4.5に限定。記述は事実と確認。このルームでは計画の道具は使えているが環境変数は未設定。",
       "output": "なし",
-      "nextAction": "ユーザー確認待ち: 完了にしてよいか/CLAUDE_CODE_ENABLE_TODO_TOOLS=1を環境に設定するか。",
+      "nextAction": "",
       "checkHistory": [
         {
           "date": "2026-12-11",
@@ -8546,6 +8546,10 @@
         {
           "date": "2026-12-25",
           "summary": "公式CHANGELOGで裏付けを確認。計画タブ運用への影響対策として環境変数の設定を提案(未決)。"
+        },
+        {
+          "date": "2026-12-26",
+          "summary": "ユーザーが「2件とも完了にする」と了承し完了。環境変数設定の相談は別途継続。"
         }
       ]
     },
@@ -8682,18 +8686,18 @@
       "repo": "progress-tracker-dashboard",
       "category": "improvement",
       "priority": "中",
-      "status": "未着手",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "title": "ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
       "task": "【あなたの作業】【マネージャールーム】【PTD-169】ai-config.jsonの🔄ルーティンを今の状態に更新(ルール34)",
       "note": "2026-12-11、マネージャールーム作り直し(room-recordsスキル手順6.2)で、計画タブの【ID未採番】項目をtasks.jsonへ登録。元は旧ルームのhandoffPlanItems(12/03)。",
       "detail": "12/03に定期処理2つを旧ルームで一時停止→新ルームへ付け替え。trigger_idと紐付け先(新ルーム)を🔄ルーティンに反映する。 【12/25】ユーザー了承「⑧やる」でai-config.jsonのroutineLoopReview(日次ログの時刻、CLAUDE.md定期確認の2本化、メモ/Felo/Grokの深夜記録停止、計6行)とclaudeMdCheck(作業B休止、ID固定しない)をlist_triggersの実状態に合わせた(bca907d)。",
       "output": "なし",
-      "nextAction": "ユーザー確認待ち: 完了にしてよいか。",
+      "nextAction": "",
       "checkHistory": [
         {
           "date": "2026-12-11",
@@ -8702,6 +8706,10 @@
         {
           "date": "2026-12-25",
           "summary": "ai-config.jsonのJSON妥当性OK、dashboardでroutineLoopReview 6行の読込・JSエラー0件をPlaywrightで確認。"
+        },
+        {
+          "date": "2026-12-26",
+          "summary": "ユーザーが「2件とも完了にする」と了承し完了。"
         }
       ]
     },
@@ -8859,7 +8867,7 @@
       "task": "ジャーナルに「明日やること」を自分で追加でき(画面・専用ルームの両方)、GAS経由でGoogleカレンダーに予定を登録し、完了を表で付けられるようにする",
       "note": "12/19ユーザー「自分でタスク追加できるようにしたい」「明日やることを追加してGoogleカレンダーにタスクを追加できないか」「タスク完了したら明日やること欄側に完了としたい」「明日やることは表形式で一覧にしたい」。",
       "detail": "決定(12/19 AskUserQuestion): 完了は画面クリックと専用ルーム送信の両方/カレンダー登録はGAS/PC・スマホ両対応。現状確認: journals.jsonに構造化された明日やることは無く(【明日の目標】は文章、habitsは{name,done})、gas/も無い(画面は閲覧専用)。設計案: journals.jsonの各日にtomorrowTasks(やること・時間・状態・カレンダー予定ID)、表(日付/やること/時間/状態/カレンダー)+入力欄・保存ボタン、GASでJSON書き込み+CalendarApp.getDefaultCalendar().createEvent(公式リファレンスで確認、時刻はAsia/Tokyo)、合言葉はリポジトリに置かない。Googleカレンダーの予定には完了状態が無いため完了はジャーナル側で管理。Google Calendarコネクタ(公式、未接続)はGoogle Tasksへの登録機能が一覧に無かった。",
-      "nextAction": "ユーザー確認待ち: ジャーナル専用ルームへの依頼を、マネージャールームから再送(承認画面で許可)するか、ユーザーが依頼文を貼るか。届いたら専用ルームでverify-firstに沿って実装。",
+      "nextAction": "ユーザー作業: マネージャールームが提示した依頼文(12/20作成分と同一)をジャーナル専用ルーム(session_011sXeDp9xvpmKV2Xc1BsjDM)へ自分で貼る。届いたら専用ルームでverify-firstに沿って実装。",
       "checkHistory": [
         {
           "date": "2026-12-19",
@@ -8868,10 +8876,14 @@
         {
           "date": "2026-12-20",
           "summary": "ユーザー「専用ルームで実装」(設計案で了承)。ジャーナル専用ルームへの依頼(create_trigger)は承認画面への応答前に次のメッセージが届いたため未実行。"
+        },
+        {
+          "date": "2026-12-26",
+          "summary": "届け方をユーザーが「自分で依頼文を貼る」に決定。依頼文をマネージャールームで提示。"
         }
       ],
       "output": null,
-      "updated": "2026-12-20"
+      "updated": "2026-12-26"
     },
     {
       "category": "governance",
