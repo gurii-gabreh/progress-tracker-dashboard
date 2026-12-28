@@ -1469,7 +1469,7 @@
         <a class="hub-card" id="devdocs-open-checksheet" href="https://gurii-gabreh.github.io/sn-check-knowledge/" target="_blank" rel="noopener">
           <span class="hub-card-icon">✅</span>
           <span class="hub-card-title">実装チェックシート</span>
-          <span class="hub-card-desc">SN Check &amp; Knowledgeのチェックシート画面を新しいタブで開きます(ServiceNowの実装チェックシート・ナレッジ・注意点)。</span>
+          <span class="hub-card-desc">Check Sheet &amp; Knowledgeのチェックシート画面を新しいタブで開きます(ServiceNowの実装チェックシート・ナレッジ・注意点)。</span>
           <span class="hub-card-cta">新しいタブで開く ↗</span>
         </a>
       </div>
@@ -3953,6 +3953,10 @@
     let savedTopTab = null;
     try { savedTopTab = localStorage.getItem(TOP_TAB_STORAGE_KEY); } catch (e) {}
     if (savedTopTab && tabs[savedTopTab] && savedTopTab !== "manager") activate(savedTopTab);
+    // 2026-12-28追加(PTD-177): URL末尾の#タブ名(例: dashboard.html#knowledge)で上部タブを指定して開けるようにする。
+    // Check Sheet & Knowledgeの上部「ナレッジ」から🧠ナレッジタブへ直接移動するため。保存済みタブより優先する。
+    const hashTab = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (hashTab && tabs[hashTab]) activate(hashTab);
   })();
 
   // 🧭タスクWBSタブ内のサブ切り替え(タスクスケジュール/マネージャーアプリ、2026-08-16追加)。
