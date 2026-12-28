@@ -1384,6 +1384,12 @@
       "repo": "sn-check-knowledge",
       "task": "PTD-174: SN Check & Knowledge 仮版を作って動かす(見るだけ版→保存版、12/28追加要望・開発資料トップ画面)",
       "note": "ユーザーが12/28に完了を了承。"
+    },
+    {
+      "date": "2026-12-28",
+      "repo": "sn-check-knowledge",
+      "task": "PTD-177: Check Sheet & Knowledgeへ表示名変更・ナレッジをマネージャーのナレッジデータ一覧(Knowledge-Dashboard)へ掲載",
+      "note": "ユーザーが12/28に完了を了承。"
     }
   ]
 }
