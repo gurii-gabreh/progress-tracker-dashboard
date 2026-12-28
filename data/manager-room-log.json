@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-28T00:06:33+09:00",
+  "lastProcessedAt": "2026-12-29T00:06:14+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1586,6 +1586,18 @@
         "環境変数CLAUDE_CODE_ENABLE_TODO_TOOLS=1をこの環境に設定するか(相談中)",
         "MJ-005: ジャーナル専用ルームで完成条件の確認→実装(ユーザーの回答待ちになる見込み)",
         "格言通知サイト(仮): 構想ルームで進行中。リポジトリdaily-maxim未作成、tmp/daily-maxim/は作成後に移して削除予定。タスクID・要件エントリ未登録",
+        "ユーザー作業: PTD-175、PTD-161、PTD-063、PTD-176",
+        "ユーザー確認待ち: PTD-165/133/134/AIL-016/ESA-003/MJ-004/CVB-006/PTD-156/PTD-157"
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "generatedAt": "2026-12-29T00:06:14+09:00",
+      "summary": "■ 定期処理\n- 00:02 CLAUDE.md定期確認(毎日0時): data/claude-core-rules.mdに変更なし、確認済み・問題なし。\n- 00:05 12/27分の日次ログ処理: MJ-005に依頼送付の経緯を記録(29c5c26)。完了タスク0件、C番号0件・inbox 0件・detail空欄0件・Task-WBS差分0件。\n\n■ 英会話レッスンの記録\n- ユーザーが12/28 00:15〜00:23(講師Alex、日常英会話・フリートーク初級「Talking About Daily Life and Future Plans」)のレッスンレポートを貼付し「いつもの記録」を依頼。\n- English-Speaking-Appのdata/lessons.jsonへlesson-2026-12-28-01として、表現5件(重要フレーズ5選)・訂正5件(形式上限5件のため9件から went shopping / to use on my desk / or study IT / I'm very interested in AI / haven't decided を選定)・宿題(5フレーズの音読と「主語と動詞を先に決める」組み立て)・原文全文(冒頭の基本情報の重複も原文のまま)を記録。JSON妥当性とlessons.htmlでの表示(12/28の記録・フレーズ表示、JSエラー0件)をPlaywrightで確認し、mainへpush(5e1300c)。リポジトリ名がEnglish-Speaking-Appへ変更された旨の案内が出たがpushは成功。\n\n■ 他ルームの動き(参考)\n- SN Check & Knowledge構想ルームが、開発資料タブのトップ画面追加(cd68f6d)とPTD-174の完了(ユーザー了承、ac4e027)、名前変更「Check Sheet & Knowledge」と上部「ナレッジ」をマネージャーのナレッジへつなぐPTD-177(608bf7b等、ユーザー了承で完了b79f398)を都度記録。夜間処理でTask-WBSへPTD-174の完了・PTD-177の追加を同期。",
+      "unresolvedCarriedOver": [
+        "環境変数CLAUDE_CODE_ENABLE_TODO_TOOLS=1をこの環境に設定するか(相談中)",
+        "MJ-005: ジャーナル専用ルームで完成条件の確認→実装",
+        "格言通知サイト(仮): 構想ルームで進行中。リポジトリdaily-maxim未作成、タスクID・要件エントリ未登録",
         "ユーザー作業: PTD-175、PTD-161、PTD-063、PTD-176",
         "ユーザー確認待ち: PTD-165/133/134/AIL-016/ESA-003/MJ-004/CVB-006/PTD-156/PTD-157"
       ]
