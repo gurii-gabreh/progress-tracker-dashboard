@@ -8952,6 +8952,33 @@
       ],
       "output": null,
       "updated": "2026-12-19"
+    },
+    {
+      "id": "PTD-177",
+      "repo": "sn-check-knowledge",
+      "category": "feature",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        "Knowledge-DashboardのGAS(gas/update-spreadsheets.gs)による data/spreadsheets.json の自動更新コミットが2026-09-02を最後に止まっている(12/28確認、原因は未調査)。",
+        "Knowledge-DashboardのGitHub既定ブランチが古い claude/spreadsheet-list-dashboard-te7yvs のままで、最新はmain(12/28確認)。"
+      ],
+      "updated": "2026-12-28",
+      "title": "Check Sheet & Knowledgeへ名前変更・ナレッジをマネージャーのナレッジ一覧へつなぐ",
+      "task": "SN Check & KnowledgeをCheck Sheet & Knowledgeに名前変更し、上部「ナレッジ」を押したらマネージャーアプリのナレッジへ移動させる。ナレッジを1か所で見るため、マネージャーのナレッジデータ一覧にSNナレッジ画面のURLと説明を追加する。",
+      "note": "2026-12-28、ユーザー指示「SN Check & KnowledgeをCheck Sheet & Knowledgeに名前を変えて」「ナレッジを押したら、マネージャアプリにあるナレッジに推移してほしい」。ユーザー選択: 表示名だけ変更/ナレッジデータ一覧にURL+説明を追加/新しいタブで開く/SNのナレッジ画面は今のまま/分類名「アプリ内ナレッジ」/置き場所は手動用の小ファイル。",
+      "detail": "①sn-check-knowledge(d3a1f09): 表示名をCheck Sheet & Knowledgeに(画面・README・データ説明。リポジトリ名・URL・GASはそのまま、gas/Code.gsはデプロイ済み内容と合わせるため未変更)。上部「ナレッジ ↗」は progress-tracker-dashboard/dashboard.html#knowledge を新しいタブで開く。②progress-tracker-dashboard: URL末尾の#タブ名で上部タブを開けるようにした(保存済みタブより優先)。③Knowledge-Dashboard main(013b70c): data/spreadsheets.jsonはGASが全件上書きするため、手動管理の data/app-knowledge-links.json を新設し📊ナレッジデータ一覧へ「アプリ内ナレッジ」として合流(spreadsheet-labels.jsonと同じ考え方)。説明をタイトル下に表示し検索対象にも含める。📱アプリ一覧タブには出さない。途中、clone直後のブランチが古い既定ブランチだったため一度そちらに変更を作ったが、pushせず破棄しmainで作り直した。確認: 横断テスト(PC幅・iPhone)20/20、SN smoke 36/36・save 28/28・gas-logic 14/14、開発資料トップ18/18(横断テストは実装前に16件失敗を確認)。",
+      "output": "https://gurii-gabreh.github.io/sn-check-knowledge/ / https://gurii-gabreh.github.io/progress-tracker-dashboard/dashboard.html#knowledge",
+      "nextAction": "ユーザーが公開画面で確認(SNの名前・ナレッジ↗の移動先・ナレッジデータ一覧のアプリ内ナレッジ)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-28",
+          "summary": "3リポジトリへ反映、確認テストすべて成功。公開画面での確認はユーザー待ち。"
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-11"
