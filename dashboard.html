@@ -181,6 +181,16 @@
   .hub-card-desc { font-size: 12.5px; line-height: 1.6; color: var(--text-muted); flex: 1 1 auto; }
   .hub-card-cta { font-size: 12px; font-weight: 700; color: var(--accent); }
 
+  /* 📄 開発資料タブのトップ画面(2026-12-28追加、ユーザー指示「開発資料にトップ画面を追加して、既存のものは
+     開発仕様書にまとめて、その他に実装チェックシートボタンを作り、押したらSN Check & Knowledgeにつながるように」)。
+     #devdocs-viewにdevdocs-home-modeクラスが付いている間はトップ画面だけを出し、既存9サブタブを隠す。 */
+  #devdocs-home { display: none; }
+  #devdocs-view.devdocs-home-mode #devdocs-home { display: block; }
+  #devdocs-view.devdocs-home-mode > .manager-subview-toggle,
+  #devdocs-view.devdocs-home-mode > .manager-subview { display: none !important; }
+  a.hub-card { text-decoration: none; box-sizing: border-box; }
+  .devdocs-back-btn { flex: 0 0 auto; font-weight: 700; }
+
   /* 🤖 AI基本設定タブ(2026-08-11追加)。data/ai-config.jsonを読み込んで表示する。
      iframe埋め込みの他タブと違い同一リポジトリ内のデータなので直接fetchして描画する
      (.policy-*という命名は元々⚙運用ポリシータブ用に作ったものを流用している名残)。 */
@@ -1264,7 +1274,7 @@
           <button type="button" class="hub-card" data-hub-nav="devdocs">
             <span class="hub-card-icon">📄</span>
             <span class="hub-card-title">開発資料</span>
-            <span class="hub-card-desc">各アプリの要件定義・段階別フロー図に加え、アーキテクチャ・セキュリティ・AI/LLM等8分野の学習管理(2026-10-18、🎓学習タブを統合)もここにまとまっています。「📋 要件定義」「🔀 段階別フロー図」「📖 学習資料」「📝 学習記録」「🧭 学習方針」「📐 図の種類」「🔤 UI要素名称集」「🗂 使用システム一覧」の8つのサブタブがあります。</span>
+            <span class="hub-card-desc">各アプリの要件定義・段階別フロー図に加え、アーキテクチャ・セキュリティ・AI/LLM等8分野の学習管理(2026-10-18、🎓学習タブを統合)もここにまとまっています。「📋 要件定義」「🔀 段階別フロー図」「📖 学習資料」「📝 学習記録」「🧭 学習方針」「📐 図の種類」「🔤 UI要素名称集」「🗂 使用システム一覧」などのサブタブがあります。2026-12-28からトップ画面を追加し、これらは「📘 開発仕様書」にまとめ、「✅ 実装チェックシート」(SN Check &amp; Knowledge)へのボタンも置いています。</span>
             <span class="hub-card-cta">開く →</span>
           </button>
           <button type="button" class="hub-card" data-hub-nav="applist">
@@ -1436,14 +1446,37 @@
        専用データファイルは持たない)をセットで表示する。①はclaude-voice-bridgeの「📐 基本設計」タブ
        (widget-design.js)の表示ロジックをそのまま移植(rule23: 既存の仕組みを優先)。②は段階別フロー図
        サンプル(https://claude.ai/artifact/Sqq4RnQUGazd27Kut2AZca)のレイアウトを踏襲。 -->
-  <div id="devdocs-view" class="view-panel">
+  <div id="devdocs-view" class="view-panel devdocs-home-mode">
   <!-- 2026-10-17変更: 要件定義と段階別フロー図を1画面に縦積みしていたが、ユーザー指示「構成としては、
        要件定義の内容と、開発時のフローは別のページにしてほしい。いつもの上部にタブを作り、切り替える
        仕様にして」により、既存の学習タブ(📖学習資料/📝学習記録/🧭学習方針)・タスクWBSタブと同じ
        manager-subview-toggle方式のサブタブへ分割した(rule23: 既存の仕組みを優先)。
        2026-10-18追加: ユーザー指示「学習資料、学習記録、学習方針をアプリ開発タブにまとめ、その中で
        表示しろ」により、独立していた🎓学習タブ(3サブタブ)をこの開発資料タブへ統合した(学習タブ自体は廃止)。 -->
+  <!-- 2026-12-28追加: 開発資料のトップ画面。既存の9サブタブは「📘 開発仕様書」ボタンの先にまとめた。
+       「✅ 実装チェックシート」はSN Check & Knowledge(gurii-gabreh/sn-check-knowledge)のトップを新しいタブで開く
+       (ユーザー選択: チェックシートのトップへ/新しいタブで開く)。 -->
+  <div id="devdocs-home" class="hub-scroll">
+    <div class="hub-wrap">
+      <h2 style="margin:0;font-size:18px;">📄 開発資料</h2>
+      <div class="hub-grid">
+        <button type="button" class="hub-card" id="devdocs-open-spec">
+          <span class="hub-card-icon">📘</span>
+          <span class="hub-card-title">開発仕様書</span>
+          <span class="hub-card-desc">これまでの開発資料(アプリ開発・段階別フロー図・学習資料・学習記録・学習方針・図の種類・UI要素名称集・使用システム一覧・テスト一覧の9つ)をまとめています。</span>
+          <span class="hub-card-cta">開く →</span>
+        </button>
+        <a class="hub-card" id="devdocs-open-checksheet" href="https://gurii-gabreh.github.io/sn-check-knowledge/" target="_blank" rel="noopener">
+          <span class="hub-card-icon">✅</span>
+          <span class="hub-card-title">実装チェックシート</span>
+          <span class="hub-card-desc">SN Check &amp; Knowledgeのチェックシート画面を新しいタブで開きます(ServiceNowの実装チェックシート・ナレッジ・注意点)。</span>
+          <span class="hub-card-cta">新しいタブで開く ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
   <div class="manager-subview-toggle">
+    <button type="button" class="manager-subview-btn devdocs-back-btn" id="devdocs-back-home">← 開発資料トップ</button>
     <button type="button" class="manager-subview-btn active" id="devdocs-subtab-requirements" data-subview="requirements">📱 アプリ開発</button>
     <button type="button" class="manager-subview-btn" id="devdocs-subtab-flow" data-subview="flow">🔀 段階別フロー図</button>
     <button type="button" class="manager-subview-btn" id="devdocs-subtab-materials" data-subview="materials">📖 学習資料</button>
@@ -7123,6 +7156,10 @@
         }
       });
     });
+    // 2026-12-28追加: 開発資料トップ画面⇔開発仕様書(既存9サブタブ)の切り替え
+    const devdocsView = document.getElementById("devdocs-view");
+    document.getElementById("devdocs-open-spec").addEventListener("click", () => devdocsView.classList.remove("devdocs-home-mode"));
+    document.getElementById("devdocs-back-home").addEventListener("click", () => devdocsView.classList.add("devdocs-home-mode"));
   })();
   loadRequirementsData();
   loadReviewQueueData();
