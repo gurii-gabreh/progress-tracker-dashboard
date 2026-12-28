@@ -1,7 +1,7 @@
 {
   "description": "既存の正本JSON(tasks.json・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:trueのみ])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-  "generatedAt": "2026-12-28T03:44:44Z",
+  "generatedAt": "2026-12-28T03:52:09Z",
   "chunkCount": 804,
   "chunks": [
     {
@@ -127733,8 +127733,8 @@
       "id": "tasks:PTD-177",
       "source": "tasks.json",
       "ref": "sn-check-knowledge/PTD-177",
-      "text": "SN Check & KnowledgeをCheck Sheet & Knowledgeに名前変更し、上部「ナレッジ」を押したらマネージャーアプリのナレッジへ移動させる。ナレッジを1か所で見るため、マネージャーのナレッジデータ一覧にSNナレッジ画面のURLと説明を追加する。\n①sn-check-knowledge(d3a1f09): 表示名をCheck Sheet & Knowledgeに(画面・README・データ説明。リポジトリ名・URL・GASはそのまま、gas/Code.gsはデプロイ済み内容と合わせるため未変更)。上部「ナレッジ ↗」は https://gurii-gabreh.github.io/progress-tracker-dashboard/#knowledge を新しいタブで開く。②progress-tracker-dashboard: URL末尾の#タブ名で上部タブを開けるようにした(保存済みタブより優先)。③Knowledge-Dashboard main(013b70c): data/spreadsheets.jsonはGASが全件上書きするため、手動管理の data/app-knowledge-links.json を新設し📊ナレッジデータ一覧へ「アプリ内ナレッジ」として合流(spreadsheet-labels.jsonと同じ考え方)。説明をタイトル下に表示し検索対象にも含める。📱アプリ一覧タブには出さない。途中、clone直後のブランチが古い既定ブランチだったため一度そちらに変更を作ったが、pushせず破棄しmainで作り直した。確認: 横断テスト(PC幅・iPhone)20/20、SN smoke 36/36・save 28/28・gas-logic 14/14、開発資料トップ18/18(横断テストは実装前に16件失敗を確認)。 【12/28 不具合修正】ユーザーが公開画面で確認したところ「ナレッジ ↗」が404。原因: マネージャーアプリは公開時にdashboard.htmlをindex.htmlとして置く(deploy-pages.yml)ため、dashboard.html指定のURLは公開サイトに存在しなかった。手元のテストはリポジトリをそのまま配信していたため気づけなかった。リンク先をフォルダURL+#knowledgeに直し、テストも公開時と同じ形(index.html)で確認するよう変更(修正前2件失敗→修正後20/20)。\n2026-12-28、ユーザー指示「SN Check & KnowledgeをCheck Sheet & Knowledgeに名前を変えて」「ナレッジを押したら、マネージャアプリにあるナレッジに推移してほしい」。ユーザー選択: 表示名だけ変更/ナレッジデータ一覧にURL+説明を追加/新しいタブで開く/SNのナレッジ画面は今のまま/分類名「アプリ内ナレッジ」/置き場所は手動用の小ファイル。",
-      "hash": "3015fcbd35656f20",
+      "text": "SN Check & KnowledgeをCheck Sheet & Knowledgeに名前変更し、上部「ナレッジ」を押したらマネージャーアプリのナレッジへ移動させる。ナレッジを1か所で見るため、マネージャーのナレッジデータ一覧にSNナレッジ画面のURLと説明を追加する。\n①sn-check-knowledge(d3a1f09): 表示名をCheck Sheet & Knowledgeに(画面・README・データ説明。リポジトリ名・URL・GASはそのまま、gas/Code.gsはデプロイ済み内容と合わせるため未変更)。上部「ナレッジ ↗」は https://gurii-gabreh.github.io/progress-tracker-dashboard/#knowledge を新しいタブで開く。②progress-tracker-dashboard: URL末尾の#タブ名で上部タブを開けるようにした(保存済みタブより優先)。③Knowledge-Dashboard main(013b70c): data/spreadsheets.jsonはGASが全件上書きするため、手動管理の data/app-knowledge-links.json を新設し📊ナレッジデータ一覧へ「アプリ内ナレッジ」として合流(spreadsheet-labels.jsonと同じ考え方)。説明をタイトル下に表示し検索対象にも含める。📱アプリ一覧タブには出さない。途中、clone直後のブランチが古い既定ブランチだったため一度そちらに変更を作ったが、pushせず破棄しmainで作り直した。確認: 横断テスト(PC幅・iPhone)20/20、SN smoke 36/36・save 28/28・gas-logic 14/14、開発資料トップ18/18(横断テストは実装前に16件失敗を確認)。 【12/28 不具合修正】ユーザーが公開画面で確認したところ「ナレッジ ↗」が404。原因: マネージャーアプリは公開時にdashboard.htmlをindex.htmlとして置く(deploy-pages.yml)ため、dashboard.html指定のURLは公開サイトに存在しなかった。手元のテストはリポジトリをそのまま配信していたため気づけなかった。リンク先をフォルダURL+#knowledgeに直し、テストも公開時と同じ形(index.html)で確認するよう変更(修正前2件失敗→修正後20/20)。\n2026-12-28、ユーザー指示「SN Check & KnowledgeをCheck Sheet & Knowledgeに名前を変えて」「ナレッジを押したら、マネージャアプリにあるナレッジに推移してほしい」。ユーザー選択: 表示名だけ変更/ナレッジデータ一覧にURL+説明を追加/新しいタブで開く/SNのナレッジ画面は今のまま/分類名「アプリ内ナレッジ」/置き場所は手動用の小ファイル。 12/28 12:46、追加要望「マネージャから開いたらSN用のナレッジページを新規に」→同日撤回(新規ページ作成は廃止)。代わりに「マネージャーから開いたらチェックシートのタブを非表示、チェックシート側から開いたらヘッダーからナレッジを非表示」の案が出て、範囲・残す項目・見分け方の3点をユーザー検討中(「ちょっと一回考えさせて」)。",
+      "hash": "ee6d5283ca61de2d",
       "embedding": [
         -0.2590017318725586,
         -0.011655094102025032,
