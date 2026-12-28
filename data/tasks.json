@@ -8830,7 +8830,7 @@
       "repo": "sn-check-knowledge",
       "category": "feature",
       "priority": "高",
-      "status": "対応中",
+      "status": "完了",
       "goal": null,
       "steps": null,
       "subtasks": null,
@@ -8841,7 +8841,7 @@
       "note": "2026-12-19、ユーザー要望「とりあえず、この土日で仮でもいいから作って動かしたい」。範囲はユーザー選択「①見るだけ版→②保存版」、詳細設計5〜9問はユーザー選択「Claude案で仮決め」。",
       "detail": "仮版①(cd97b50): index/case/knowledge/cautions の4画面、css/style.css、js/api.js(読み込み窓口、保存は未対応)、js/common.js(ヘッダー・⚙合言葉・お知らせ・未保存の離脱確認)、各画面のjs。template.json・knowledge.jsonに機能⑦のキーワード7つを付与。data/cases/index.json(空)。README。tests/smoke.js(Playwright、PC幅・iPhone幅で26項目)。verify-first: 実装前にテストが失敗することを確認→実装後26/26成功。GitHub PagesのAPIはこの環境のプロキシで許可されておらず、Pagesの有効化はユーザー作業(基本設計3番どおり)。 【12/20 仮版②】(c3e7fce) gas/Code.gs(合言葉確認・GitHub読み書き・UTF-8を3か所明示(CL-053)・版(sha)で競合検出・LockService・案件ID形式チェック)、案件作成・チェック保存・保存履歴・画面からのナレッジ追加、チェックシートはGAS経由で最新を読む(基本設計1・7番変更、ユーザー了承)、template.jsonの各項目に関連ナレッジ番号(knowledge)を追加し📘ボタンで呼び出し(ユーザー了承の対応表、新しい文章は作らない)、ナレッジ画面に関係するチェック項目を逆向き表示。確認テスト gas-logic 14/14・save 28/28・smoke 26/26(各テストは実装前に失敗を確認)。12/20、テストのチェック項目TST-002・003を追加(432d475)。 【12/28 追加要望】(sn-check-knowledge 04f892b)保存ボタンをヘッダーへ移動・ヘッダー色を紺(#1b2a4a)に変更・名前を「実装チェックシート」に変更・チェックシートのトップ画面(製品→種類の2段、data/checksheets.json)を追加。確認テスト smoke 36/36・save 28/28・gas-logic 14/14(実装前に失敗を確認)。同日、progress-tracker-dashboardの開発資料タブにトップ画面を追加し、既存9サブタブを「📘 開発仕様書」にまとめ、「✅ 実装チェックシート」ボタン(SNアプリのトップを新しいタブで開く、ユーザー選択)を追加。Playwright PC幅・iPhone 18/18成功(実装前に失敗を確認)。",
       "output": "https://github.com/gurii-gabreh/sn-check-knowledge(Pages有効化後 https://gurii-gabreh.github.io/sn-check-knowledge/)",
-      "nextAction": "ユーザーが公開画面で追加要望(ヘッダー保存ボタン・色・名前・チェックシートトップ・開発資料トップ画面)を確認。その後、保留中の④詳細設計5〜9問の見直し・デザイン設計・⑤テストへ。",
+      "nextAction": "なし(保留中の④詳細設計5〜9問の見直し・デザイン設計・⑤テスト・ナレッジの公式照合はPTD-160で継続)。",
       "checkHistory": [
         {
           "date": "2026-12-19",
@@ -8858,6 +8858,10 @@
         {
           "date": "2026-12-28",
           "summary": "追加要望4点をsn-check-knowledgeへ反映(04f892b)、開発資料タブのトップ画面をprogress-tracker-dashboardへ反映。確認テストすべて成功。公開画面での確認はユーザー待ち。"
+        },
+        {
+          "date": "2026-12-28",
+          "summary": "ユーザーが公開画面で追加要望と開発資料トップ画面を確認(「確認した」)。ユーザーの了承を得て完了にした(ルール30)。"
         }
       ]
     },
