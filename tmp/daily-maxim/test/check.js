@@ -32,12 +32,18 @@ const server = http.createServer((req, res) => {
     check(n === 1, `${name}: 今日の格言が1件だけ表示される(${n}件)`);
     check(await t.pg.locator('.quote .text').count() === 1 && await t.pg.locator('.quote .author').count() === 1 && await t.pg.locator('.quote .note').count() === 1, `${name}: 文言・発言者・解説が表示される`);
     check(await t.pg.locator('.quote .text b').count() === 0, `${name}: 文言の記号がHTMLとして動かない`);
+    check(!(await t.pg.locator('.quote .note').isVisible()), `${name}: 最初は閉じていて、補足説明は見えない`);
+    await t.pg.locator('.quote .text').click();
+    check(await t.pg.locator('.quote .note').isVisible() && await t.pg.locator('.quote .author').isVisible(), `${name}: タイトルをタップすると発言者と補足説明が開く`);
+    await t.pg.locator('.quote .text').click();
+    check(!(await t.pg.locator('.quote .note').isVisible()), `${name}: もう一度タップすると閉じる`);
     const ov = await t.pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     check(!ov && !t.errs.length, `${name}: 横はみ出し無し・エラー無し(エラー${t.errs.length}件)`);
     await t.pg.screenshot({ path: `${OUT}/${name}-today.png` });
     await t.pg.locator('a.to-list').click(); await t.pg.waitForTimeout(300);
     const ln = await t.pg.locator('.quote').count();
     check(ln === 30, `${name}: 一覧ページに全件表示(${ln}/30)`);
+    check(await t.pg.locator('details.quote[open]').count() === 0, `${name}: 一覧も最初は全部閉じている`);
     const ov2 = await t.pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     check(!ov2, `${name}: 一覧で横はみ出し無し`);
     await t.pg.screenshot({ path: `${OUT}/${name}-list.png`, fullPage: false });

@@ -9,7 +9,8 @@
   main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
   h1 { font-size: 1.2rem; color: #555; margin: 0 0 16px; }
   .quote { background: #fff; border-radius: 12px; padding: 20px; margin: 0 0 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .text { font-size: 1.25rem; font-weight: bold; margin: 0 0 8px; overflow-wrap: anywhere; }
+  .text { font-size: 1.25rem; font-weight: bold; overflow-wrap: anywhere; cursor: pointer; }
+  .quote .body { margin-top: 12px; }
   .author { color: #666; margin: 0 0 12px; }
   .author::before { content: "— "; }
   .note { margin: 0; font-size: .95rem; overflow-wrap: anywhere; }
@@ -20,7 +21,7 @@
 <body>
 <main id="app"><p>読み込み中…</p></main>
 <script>
-// 格言データは data/quotes.json(1件 = id / text(文言) / author(発言者) / note(解説))
+// 格言データは data/quotes.json(1件 = 動画1本分: id / text(言いたいことのメイン=タイトル) / author(発言者) / note(補足説明))
 const app = document.getElementById('app');
 
 // 日本時間の日付(例: 2026-12-27)から今日の格言の番号を決める。同じ日は同じ番号になる
@@ -38,9 +39,12 @@ function el(tag, cls, text) {
   return e;
 }
 
+// 1件 = 動画1本分。タイトル(文言)だけを表示し、タップで開くと発言者と補足説明が出る(閉じた状態が初期値)
 function quoteCard(q) {
-  const a = el('article', 'quote');
-  a.append(el('p', 'text', q.text), el('p', 'author', q.author || '発言者不明'), el('p', 'note', q.note || ''));
+  const a = el('details', 'quote');
+  const body = el('div', 'body');
+  body.append(el('p', 'author', q.author || '発言者不明'), el('p', 'note', q.note || ''));
+  a.append(el('summary', 'text', q.text), body);
   return a;
 }
 
