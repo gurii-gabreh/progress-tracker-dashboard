@@ -759,13 +759,45 @@
       "id": "PTD-023",
       "task": "格言系ショート動画からの文字起こし",
       "priority": "中",
-      "status": "未着手",
-      "updated": "2026-08-10",
+      "status": "対応中",
+      "updated": "2026-12-29",
       "category": "manual",
-      "note": "",
-      "detail": "",
-      "output": "",
-      "issues": []
+      "note": "2026-12-27〜29、作業ルームから派生したルームで実施。ユーザー指示の経緯:「送ったら要約して」→「動画単位でまとめて(報告を動画ごとに)」→「言いたいことのメインをタイトルに、補足説明をつける」→「今の格言も動画ごとにまとめて」→「勝手に格言を分けないで(動画1本=格言1件)」→「動画自体は削除してね、文言だけ見せる」→「コミットする」。発言者は動画内で名前が出ない場合は推測せず『発言者不明』(ユーザー了承済み)。",
+      "detail": "格言サイトdaily-maxim用のデータを動画から作成。faster-whisperは音声認識モデルの配布サーバー(cas-server.xethub.hf.co / us.aws.cdn.hf.co)がネットワーク設定で拒否され使えなかったため、ユーザー選択により動画の字幕を画像として切り出して読む方式に変更(格言の場面は1秒3枚で文言を確認)。データ形式は id/text/author/note のまま、text=動画で言いたいことのメイン(字幕の文言)、note=自分の言葉で書き直した補足説明(著作権配慮、文字起こし全文は保存しない)。サイト(tmp/daily-maxim/index.html)は1件を<details>で開閉式にし初期は閉じた状態に改修、test/check.jsに開閉確認を追加。",
+      "output": "tmp/daily-maxim/data/quotes.json(7件)、tmp/daily-maxim/index.html、tmp/daily-maxim/test/check.js(コミット d36e19e)",
+      "issues": [
+        {
+          "id": "ISS-077",
+          "title": "faster-whisperの音声認識モデルを取得できない",
+          "content": "音声認識モデルの配布サーバー cas-server.xethub.hf.co と us.aws.cdn.hf.co へのアクセスが、クラウド環境のネットワーク設定で拒否される(プロキシ応答403)。",
+          "createdAt": "2026-12-29",
+          "status": "未対応",
+          "resolution": "ユーザー選択で字幕を画像で読む方式に切替えて回避。字幕の無い動画(例: 7本目はテロップのみ)では話の中身を取れない。恒久対応にはネットワーク許可の追加が必要(要相談)。"
+        },
+        {
+          "id": "ISS-078",
+          "title": "受け取った動画ファイルを削除できない",
+          "content": "ユーザー指示で動画7本を削除しようとしたが、アップロード用フォルダが Operation not permitted で削除不可。",
+          "createdAt": "2026-12-29",
+          "status": "未対応",
+          "resolution": "別手段での削除は試していない。環境が片付けられるとファイルも消える。アプリ側に残るかは未確認。"
+        },
+        {
+          "id": "ISS-079",
+          "title": "7本目(Xの画面録画)は理由部分が読み取れない",
+          "content": "7本目はテロップ(「なるほど」は言わない方がいい/とても失礼/社会で通用しない/3回連続「はい」も失礼)しかなく、なぜ失礼かの説明部分は字幕が無い。",
+          "createdAt": "2026-12-29",
+          "status": "未対応",
+          "resolution": "補足説明はテロップの範囲だけで記載。理由まで載せるには音声の文字起こしが必要。"
+        }
+      ],
+      "nextAction": "ユーザーから動画が届くたびに、動画1本=格言1件で tmp/daily-maxim/data/quotes.json に追加する(現在7件、目安30件)。daily-maximの公開リポジトリができたら tmp/daily-maxim の中身を移す。",
+      "checkHistory": [
+        {
+          "date": "2026-12-29",
+          "result": "node test/check.js 全項目成功(PC幅・iPhone幅、開閉・一覧・0件・JSON形式)。quotes.jsonは7件・ID連番・重複なし・空欄なし。"
+        }
+      ]
     },
     {
       "repo": "相談事項",
