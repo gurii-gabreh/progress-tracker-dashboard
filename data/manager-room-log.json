@@ -1,7 +1,7 @@
 {
   "schema": "progress-tracker-dashboard manager-room daily log v1",
   "description": "このマネージャールーム(CCRセッション)自身の会話内容を、毎日1回Routineが自己判断で要約して追記する記録。claude-voice-bridgeのroom-log.json方式(ブラウザ拡張専用、CCRルーム対象外)とは別の仕組み。2026-10-03新設。",
-  "lastProcessedAt": "2026-12-29T00:06:14+09:00",
+  "lastProcessedAt": "2026-12-30T00:06:15+09:00",
   "entries": [
     {
       "date": "2026-10-02",
@@ -1595,6 +1595,19 @@
       "generatedAt": "2026-12-29T00:06:14+09:00",
       "summary": "■ 定期処理\n- 00:02 CLAUDE.md定期確認(毎日0時): data/claude-core-rules.mdに変更なし、確認済み・問題なし。\n- 00:05 12/27分の日次ログ処理: MJ-005に依頼送付の経緯を記録(29c5c26)。完了タスク0件、C番号0件・inbox 0件・detail空欄0件・Task-WBS差分0件。\n\n■ 英会話レッスンの記録\n- ユーザーが12/28 00:15〜00:23(講師Alex、日常英会話・フリートーク初級「Talking About Daily Life and Future Plans」)のレッスンレポートを貼付し「いつもの記録」を依頼。\n- English-Speaking-Appのdata/lessons.jsonへlesson-2026-12-28-01として、表現5件(重要フレーズ5選)・訂正5件(形式上限5件のため9件から went shopping / to use on my desk / or study IT / I'm very interested in AI / haven't decided を選定)・宿題(5フレーズの音読と「主語と動詞を先に決める」組み立て)・原文全文(冒頭の基本情報の重複も原文のまま)を記録。JSON妥当性とlessons.htmlでの表示(12/28の記録・フレーズ表示、JSエラー0件)をPlaywrightで確認し、mainへpush(5e1300c)。リポジトリ名がEnglish-Speaking-Appへ変更された旨の案内が出たがpushは成功。\n\n■ 他ルームの動き(参考)\n- SN Check & Knowledge構想ルームが、開発資料タブのトップ画面追加(cd68f6d)とPTD-174の完了(ユーザー了承、ac4e027)、名前変更「Check Sheet & Knowledge」と上部「ナレッジ」をマネージャーのナレッジへつなぐPTD-177(608bf7b等、ユーザー了承で完了b79f398)を都度記録。夜間処理でTask-WBSへPTD-174の完了・PTD-177の追加を同期。",
       "unresolvedCarriedOver": [
+        "環境変数CLAUDE_CODE_ENABLE_TODO_TOOLS=1をこの環境に設定するか(相談中)",
+        "MJ-005: ジャーナル専用ルームで完成条件の確認→実装",
+        "格言通知サイト(仮): 構想ルームで進行中。リポジトリdaily-maxim未作成、タスクID・要件エントリ未登録",
+        "ユーザー作業: PTD-175、PTD-161、PTD-063、PTD-176",
+        "ユーザー確認待ち: PTD-165/133/134/AIL-016/ESA-003/MJ-004/CVB-006/PTD-156/PTD-157"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "generatedAt": "2026-12-30T00:06:15+09:00",
+      "summary": "■ 定期処理\n- 00:02 CLAUDE.md定期確認(毎日0時): 変更なし・問題なし。\n- 00:05 12/28分の日次ログ処理(683fe22)。他ルーム(SN Check & Knowledge構想ルーム)のPTD-174完了・PTD-177追加をTask-WBSへ同期(9dfbdb6)。C番号0件・inbox 0件。\n\n■ ServiceNowの調査処理(記事の自動収集)の状況確認\n- ユーザー「今SNの調査処理って順調に動いている?」→ servicenow-sub-agentのresearch-items.json(12/29 07:33Z書き出し)を確認。毎日のエクスポートコミットあり(12/22〜12/29)、作成件数は1日89〜144件、累計14,206件、直近1週間で29の収集元から取得。AIBLは11/29の18件の後、12/10から毎日1〜16件(12/22以降32件)で再開。カテゴリ3・7は12/22以降各2件と少なめ。止まっている収集元はX(Felo・Grok、12/02の夜間記録停止の影響)・Economic Policy Institute(11月に意図的に除外)・Qiita(アンチパターン、12/01が最後)。GitHub Actionsの実行画面は権限外(403)で、コミットの有無で判断。\n- ユーザー「PTD-159OK」→ PTD-159(AIBL新着0件の様子見)を完了。\n\n■ キュレーションの説明\n- ユーザー「キュレーションって、claudeのサイト内容を翻訳してまとめる処理のこと?」→ Claudeのサイトに限らず、集めた全記事(多くは英語)をClaudeが読み、summaryJa(概要)・pointsJa(ポイント)・applicableTechJa(活かせる技術)を日本語で書き足し、⭐おすすめを付ける作業(research-item-curationスキル、PTD-136)と、最後に要約したarXiv論文の例付きで説明。日本語要約付きは405件で11/21から増えていないこと、再開すると1日約90〜140件分でクレジットを多く使うこと、件数を絞る方法も相談できること、1回分の利用量はこの環境から測れないことを伝えた。再開するか止めておくかは回答待ち。\n\n■ 他ルームの動き(参考)\n- SN Check & Knowledge構想ルーム: PTD-178(設計書レビューチェックシート60項目とナレッジ3件の追加、対応中)を記録(f0a12d8)。\n- 格言通知サイト構想ルーム: daily-maximを「動画1本=1件、タップで補足説明」に改修(d36e19e)、関連してPTD-023(格言動画の文字起こし)の進捗と課題を記録し対応中に(b63e3a2)。\n- 夜間処理でTask-WBSへPTD-159完了・PTD-023対応中・PTD-178追加を同期。",
+      "unresolvedCarriedOver": [
+        "キュレーションを再開するか止めておくか(回答待ち)",
         "環境変数CLAUDE_CODE_ENABLE_TODO_TOOLS=1をこの環境に設定するか(相談中)",
         "MJ-005: ジャーナル専用ルームで完成条件の確認→実装",
         "格言通知サイト(仮): 構想ルームで進行中。リポジトリdaily-maxim未作成、タスクID・要件エントリ未登録",

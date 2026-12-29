@@ -1390,6 +1390,12 @@
       "repo": "sn-check-knowledge",
       "task": "PTD-177: Check Sheet & Knowledgeへ表示名変更・ナレッジをマネージャーのナレッジデータ一覧(Knowledge-Dashboard)へ掲載",
       "note": "ユーザーが12/28に完了を了承。"
+    },
+    {
+      "date": "2026-12-29",
+      "repo": "servicenow-sub-agent",
+      "task": "PTD-159: AIBL新着0件の様子見・再確認",
+      "note": "ユーザーが12/29に完了を了承。"
     }
   ]
 }

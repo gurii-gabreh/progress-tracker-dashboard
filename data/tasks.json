@@ -8388,20 +8388,24 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-09",
+      "updated": "2026-12-29",
       "id": "PTD-159",
       "repo": "servicenow-sub-agent",
-      "status": "未着手",
+      "status": "完了",
       "title": "AIBLの新着が11/28以降0件の様子見と、AI最新情報のキュレーション停止",
       "task": "AIBL公式MCPで12/03以降の記事が0件・servicenow-sub-agentのAIBL取得も11/29で止まっているため数日様子見する。あわせてClaude側のキュレーションが11/21から止まっている(12月分約1,100件未選別)",
       "note": "ユーザー「最近のAIニュースで気になるものは?」「Service nowの取得は止まっているわけでわはない?」→「②で様子見で」。",
-      "detail": "確認結果: ServiceNowの収集は12/01〜12/09で毎日94〜143件と正常。AIBLは最終取得2026-11-29・最終公開2026-11-28、MCPのlist_news(since 12/03)はcount 0。AIBL側で新記事が出ていない可能性が高いが未確定。キュレーション(curated)の最終は2026-11-21。",
+      "detail": "確認結果: ServiceNowの収集は12/01〜12/09で毎日94〜143件と正常。AIBLは最終取得2026-11-29・最終公開2026-11-28、MCPのlist_news(since 12/03)はcount 0。AIBL側で新記事が出ていない可能性が高いが未確定。キュレーション(curated)の最終は2026-11-21。 【12/29】research-items.json(generatedAt 2026-12-29T07:33Z)で確認: AIBLは11/29に18件の後、12/10から毎日1〜16件取得(12/22以降32件)、収集全体も毎日89〜144件・毎日のエクスポートコミットありで正常。キュレーション(curated)は11/21以降停止のまま(405件)、再開可否は別途相談中。",
       "output": "なし",
-      "nextAction": "12/12ごろにAIBL MCPで新着を再確認。まだ0件ならAIBL側の状況を調べる。キュレーション再開はユーザー確認待ち。",
+      "nextAction": "",
       "checkHistory": [
         {
           "date": "2026-12-09",
           "summary": "research-items.jsonの日別件数とAIBLの最終取得日、AIBL MCPの結果を確認。"
+        },
+        {
+          "date": "2026-12-29",
+          "summary": "AIBL新着の再開(12/10〜)を確認し、ユーザー「PTD-159OK」で完了。キュレーション再開は相談継続。"
         }
       ]
     },
