@@ -984,8 +984,8 @@
               "title": "現象の種類・区域区分コード(A33_001/A33_002)のラベル対応はKSJの一般的な並び順からの推測で、公式製…",
               "content": "現象の種類・区域区分コード(A33_001/A33_002)のラベル対応はKSJの一般的な並び順からの推測で、公式製品仕様書に当たれておらず未確認(ネットワーク制約のため)。表示上は問題ないが、正式な値の裏取りは今後の課題として残る。",
               "createdAt": "2026-07-18",
-              "status": "保留",
-              "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
+              "status": "解決済み",
+              "resolution": "(タスク完了時点で残っていた課題。要否は未確認) Kizashiコミット20ca9a3で地図データを国土数値情報A33から東京都建設局河川部データへ差し替え、A33コードの推測自体が不要になった。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
               "migratedFrom": "tasks.json issues(2026-11-22移行)"
             }
           ],
@@ -1029,7 +1029,17 @@
             }
           ],
           "detail": "フォーマット仕様・パーサーのロジックは公式PDFと手作りサンプルXMLで検証済み。ただし実際の配信XML(xml.kishou.go.jp)をCloudflare Workersから定期取得できるかは、検証セッション・本マネージャールームとも当該ドメインへのネットワークアクセスがブロックされており未検証のまま(2026-08-08、本ルームでも再確認しブロックを確認)。 追記(2026-08-15): マネージャールームで実態を再調査した結果、これは「パーサーは検証済みで実地取得だけ未検証」ではなく、気象警報カード自体が本体アプリに一切組み込まれていない(index.htmlに固定サンプル表示のみ、Cloudflare Workerのscheduled()は30日自動削除のみでXML取得処理なし)ことが判明。xml.kishou.go.jpへの接続はこのセッションからも403 host_not_allowedでブロックされ続けており、実装しても本番デプロイ後にユーザー自身の確認が必須という制約は変わらず。締切(8/23)優先のため、ユーザー判断でKIZ-017/KIZ-016等の提出直結タスクを先に進めることに決定、本タスクは保留。",
-          "issues": [],
+          "issues": [
+            {
+              "id": "ISS-212",
+              "title": "気象警報カードは本体に組み込まれていなかった(検証済みと誤認)",
+              "content": "「パーサーは検証済みで実地取得だけ未検証」と認識されていたが、2026-08-15の再調査で、気象警報カード自体が本体アプリに無い(index.htmlは固定サンプル表示のみ、scheduled()は自動削除のみ)と判明。xml.kishou.go.jpはこの環境から接続できず、実装しても本番での確認が必要",
+              "createdAt": "2026-08-15",
+              "status": "保留",
+              "resolution": "締切優先のためユーザー判断で保留(KIZ-014も保留)。今後の改修では、PoC(tools/jma-xml-poc)と本体実装を区別して状況を記録すること(出典: tasks.json KIZ-007 detail追記(2026-08-15)・KIZ-014 note、tools/jma-xml-poc/README.md)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ],
           "output": "kizashi-app/tools/jma-xml-poc/",
           "checkHistory": [
             {
@@ -1226,8 +1236,8 @@
               "title": "正式な「複製」「使用」区分の判定は「地図の利用手続ナビ」ツールでの確認が未実施のまま。",
               "content": "正式な「複製」「使用」区分の判定は「地図の利用手続ナビ」ツールでの確認が未実施のまま。ハッカソン提出物としては出典明示で問題ない想定だが、正式リリース時は改めて確認が望ましい。",
               "createdAt": "2026-07-23",
-              "status": "保留",
-              "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
+              "status": "解決済み",
+              "resolution": "(タスク完了時点で残っていた課題。要否は未確認) Kizashiコミットf84c76aで国土地理院タイルを自作の背景画像に置き換え、利用区分の判定自体が不要になった。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
               "migratedFrom": "tasks.json issues(2026-11-22移行)"
             }
           ],
@@ -1275,7 +1285,17 @@
         }
       ],
       "goal": "未検証事項8件の実データ検証を実施",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-214",
+          "title": "実装成果が未マージのブランチに約3週間留まり、記録にも反映されていなかった",
+          "content": "ユーザー専属ルームで2026-07-18〜08-01に技術検証6件・MVP実装・セキュリティ修正・改名・提出物ドラフトまで完了していたが、ブランチclaude/kizashi-app-setup-my9tdaに留まり、mainにもdata/tasks.jsonにも反映されていなかった",
+          "createdAt": "2026-08-08",
+          "status": "解決済み",
+          "resolution": "マネージャールームがmainへfast-forwardマージ(a8d1095→1b0385c)し、各タスクの状態を実態に更新。やってはいけないこと: 実装をブランチに置いたままにする(mainへの反映まで行う、claude-core-rules.mdルール25)(出典: tasks.json KIZ-005 note・checkHistory 2026-08-08、KIZ-015 note)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "kizashi",
@@ -1300,6 +1320,51 @@
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-201",
+          "title": "間取り画像の表示でstored XSS(保存型の不正スクリプト)が成立していた",
+          "content": "間取りAPIが画像データを「data:image/で始まるか」だけで確認し、画面側がその値をinnerHTMLの文字列に直接埋め込んでいた。ルームコードを知る(または総当たりした)人が細工した値を送ると、そのルームを開いた人のブラウザでスクリプトが動き、復号済みの問診(要配慮個人情報)を盗める状態だった",
+          "createdAt": "2026-07-26",
+          "status": "解決済み",
+          "resolution": "サーバー側でPNG/JPEG/WebPのbase64だけを厳密な正規表現で許可し、画面側はcreateElementと.srcへの代入で画像を作るよう変更。やってはいけないこと: 利用者が入れた値をinnerHTMLの文字列に直接入れる、startsWith等のゆるい形式チェックで済ませる(PUTの修正APIも同じ検証を使っている)(出典: コミット33b1fc6、src/worker/routes/floorplans.js IMAGE_DATA_URL_PATTERN、tasks.json KIZ-015 checkHistory 2026-07-26)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-202",
+          "title": "ルームコードを暗号論的に安全でない乱数(Math.random)で作っていた",
+          "content": "6桁のルームコードはこのアプリ唯一のアクセス制御なのに、推測されやすいMath.random()で生成していた(セキュリティレビューの副次指摘)",
+          "createdAt": "2026-07-26",
+          "status": "解決済み",
+          "resolution": "crypto.getRandomValues()に変更。やってはいけないこと: 鍵・トークンに相当する値をMath.random()で作る(出典: コミット33b1fc6、src/worker/lib/db.js generateRoomCode())",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-203",
+          "title": "位置情報の取得が返ってこず、前兆報告の共有全体が止まった",
+          "content": "navigator.geolocation.getCurrentPositionのtimeout指定が環境によって守られず、コールバックが一切呼ばれないため、前兆現象の共有処理が止まった(Playwright確認中に再現)",
+          "createdAt": "2026-07-25",
+          "status": "解決済み",
+          "resolution": "getGeolocation()にブラウザ側timeoutとは別の自前のsetTimeout(3秒)を必ず入れ、取れなければ位置なしで共有を続ける。やってはいけないこと: ブラウザAPIのtimeoutオプションだけに頼る(出典: コミットa76cef2、src/public/app.js getGeolocation()、src/README.md「検証状況(2026-07-25)」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-204",
+          "title": "Workers AIの設定があるとローカル開発サーバーが起動しない",
+          "content": "wrangler.tomlに[ai]設定があると、wrangler dev(--localでも)が起動時にCloudflareの実サービスへ接続しようとし、ネットワーク制限のある環境では起動に失敗する(D1と違いWorkers AIにはローカルの代用品が無い)。そのためローカル検証は[ai]を一時的にコメントアウトしたスタブ応答の状態でしか行えず、実際のAI応答の質・口調は未検証のまま",
+          "createdAt": "2026-08-01",
+          "status": "保留",
+          "resolution": "ローカルでは[ai]を一時的に外して他機能を検証する手順をwrangler.tomlのコメントに明記。実際の応答はwrangler dev --remoteか本番で確認する必要がある(確認した記録は無い)(出典: コミット2246e66、src/wrangler.toml [ai]コメント、src/README.md「検証状況(2026-08-01)」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-224",
+          "title": "30日自動削除の期限が設定されない(画面にクローズ操作が無い)・wrangler.tomlのdatabase_idが仮の値",
+          "content": "30日自動削除は「ルームを/api/rooms/:id/closeでクローズしたら30日後」に期限(expires_at)を設定する仕組み(worker/routes/incidents.js)だが、画面(app.js)に/closeを呼ぶ操作が無く、APIを直接呼ばない限り削除期限が設定されない。提出資料⑦の「クローズで30日後に自動削除」と食い違う。またkizashi-app/src/wrangler.tomlのdatabase_idは仮の値(0000…)のままで、KIZ-027に記録された本番のIDは入っていない。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: Kizashi kizashi-app/src/worker/index.js ROOM_ROUTE・routes/incidents.js、src/wrangler.toml 16行目、KIZ-027)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "kizashi-app/src/",
@@ -1370,7 +1435,17 @@
           "note": "2026-08-08、相談ルームで方針決定: 地図タイルは実際のレンダリングにこだわらず、イメージ(モックアップ)のままで良い。AIチャット応答をモックのままにするか実際の応答に差し替えるかは未確定。\n2026-08-30追記(manager-roomによる棚卸し調査): ダッシュボード上は「未着手」のまま長期間放置されていたが、リポジトリのコミット履歴では8/15〜8/23にdemo_video.mp4・screenshot_01〜05の撮り直しが繰り返し行われていた(KIZ-045参照)。ただしAIチャット単体のスクリーンショットは提出物になく、chat.jsは環境未接続時スタブ応答を返す設計のため、収録内容が実際のAI応答かスタブかは切り分けられなかった。地図はKIZ-019の決定通りサンプル画像のままで方針通り。ダッシュボードの「未着手」表示は実態とズレていたため「対応中」に修正したが、完了と断定できる根拠はないため未完了のまま残す。",
           "detail": "現在のドラフトは地図の背景タイルが表示されない状態・AIチャット応答がモックという既知のギャップがある。地図についてはこのまま(イメージ)で提出する方針に確定。ユーザー自身の環境(実際のネットワーク・Cloudflareアカウント)での撮り直しが必要な部分が残るかは、AIチャット応答の扱いが決まり次第確定する。",
           "output": "",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-215",
+              "title": "ダッシュボード上の状態が実態とずれていた(撮り直しが「未着手」のまま)",
+              "content": "KIZ-017は「未着手」のまま長期間放置されていたが、コミット履歴では8/15〜8/23にデモ動画・スクショの撮り直しが繰り返されていた。動画内のAI応答が実応答かスタブかも切り分けられなかった",
+              "createdAt": "2026-08-30",
+              "status": "対応中",
+              "resolution": "manager-roomの棚卸しで「対応中」に修正。完了と言える根拠が無いため未完了のまま残している(出典: tasks.json KIZ-017 note(2026-08-30追記))",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "KIZ-018",
@@ -1575,7 +1650,17 @@
           "summary": "Cloudflare Paidプラン相当の利用申請を送信し、事務局から付与を受けた。次は本番デプロイ(wrangler deploy)。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-220",
+          "title": "事務局付与のアカウントでは請求状況を自分で確認できないことがある",
+          "content": "ハッカソン運営から招待された組織アカウント(tokyo_odh_260)では、自分がBilling(請求)権限を持たない可能性があり、請求状況の自己確認ができないことがある",
+          "createdAt": "2026-11-01",
+          "status": "保留",
+          "resolution": "記録はtech-stack-catalog.jsonの懸念欄のみ。対応の記録は無い(出典: data/tech-stack-catalog.json cloudflare-workers-d1-pages concerns)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "kizashi",
@@ -2289,9 +2374,36 @@
               "title": "一覧の自動更新の仕組みが無く、Drive上のスプレッドシートが増減しても都度Claudeに依頼して作り直す必要がある…",
               "content": "一覧の自動更新の仕組みが無く、Drive上のスプレッドシートが増減しても都度Claudeに依頼して作り直す必要がある(README記載の既知の制約)。",
               "createdAt": "2026-08-01",
-              "status": "保留",
-              "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
+              "status": "解決済み",
+              "resolution": "(タスク完了時点で残っていた課題。要否は未確認) KND-007でGAS(gas/update-spreadsheets.gs)による一覧の自動更新を実装済み(PR #2マージ済み)。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
               "migratedFrom": "tasks.json issues(2026-11-22移行)"
+            },
+            {
+              "id": "ISS-188",
+              "title": "携帯画面でタブ・絞り込みチップが崩れる",
+              "content": "375px幅でタブのラベルがボタン内で2行に折り返され、実装ナレッジタブのリポジトリ別・種類別チップが約170px分の縦幅を常に占めていた。",
+              "createdAt": "2026-09-12",
+              "status": "解決済み",
+              "resolution": "640px以下ではトグルボタンを押したときだけ出るドロップダウンに変更(Playwrightで確認)。このときの専用タスクはtasks.jsonに無いため、一覧ダッシュボードのタスクに紐付けた。(出典: commit 033804b)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-189",
+              "title": "携帯画面で表(6列)が窮屈なまま",
+              "content": "2026-09-12の調査で、一覧の表がスマホ幅で著しく窮屈になることが見つかったが、指示(メニューをタップ時のみ表示)の対象外として手を付けず「別途相談・対応が必要」とされた。",
+              "createdAt": "2026-09-12",
+              "status": "未対応",
+              "resolution": "その後の対応の記録なし(所有者列の非表示と横スクロールは2026-08-13からのもの)。(出典: commit 033804b 本文「スプレッドシート一覧タブのテーブル(6列)が…あえて手を付けていない」、dashboard.html @media(max-width:640px))",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-190",
+              "title": "フォルダ単位のグループ表示・カテゴリチップが見づらい",
+              "content": "ほとんどが「マイドライブ」配下でフォルダの情報量が薄く、グループ表示やカテゴリチップ(「マイドライブ」等が並ぶ)がかえって見づらいとユーザーから指摘された。",
+              "createdAt": "2026-08-13",
+              "status": "解決済み",
+              "resolution": "グループ表示を廃止してフラットな表に、カテゴリチップも削除(検索・並び替えは残す)。(出典: commit d629f5b・7e78cc0)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
             }
           ],
           "output": "https://github.com/gurii-gabreh/Knowledge-Dashboard (dashboard.html, data/spreadsheets.json)",
@@ -2377,6 +2489,24 @@
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
               "migratedFrom": "tasks.json issues(2026-11-22移行)"
+            },
+            {
+              "id": "ISS-183",
+              "title": "生成スクリプトが今のtasks.json形式(issuesが配列)で必ずエラーになる",
+              "content": "generate-knowledge-index.jsのhasKnowledgeは issues を文字列として (task.issues || \"\").trim() を呼ぶ。tasks.jsonのissuesは2026-11-22の移行で配列になっており(現在331件すべて配列)、空の配列でも同じ処理を通るため、今のtasks.jsonで同じ判定処理を実行すると「trim is not a function」で停止することを手元で確認した。定期実行が動き出しても、手動で node scripts/generate-knowledge-index.js を実行しても失敗する。",
+              "createdAt": "記録なし(形式が変わったのはtasks.jsonのissues移行日の2026-11-22)",
+              "status": "未対応",
+              "resolution": "対応の記録なし。上流(progress-tracker-dashboard)のJSON形式を変えるときは、それを読む側(このスクリプト)も合わせて直す必要がある。(出典: scripts/generate-knowledge-index.js hasKnowledge、progress-tracker-dashboard data/tasks.json(issuesは配列、migratedFrom『2026-11-22移行』)、ローカルでのnode再現)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-221",
+              "title": "実装ナレッジの索引(knowledge-index.json)が作成以来一度も更新されていない",
+              "content": "data/knowledge-index.jsonは2026-08-09の作成コミット(91907c8)以降、mainで一度も更新されていない。生成スクリプトscripts/generate-knowledge-index.jsは`(task.issues || \"\").trim()`で課題を文字列扱いしており、tasks.jsonのissuesが配列になった現在は`trim is not a function`で止まる。また定期実行のワークフローは既定ブランチでしか動かないが、既定ブランチ(古いclaude/…)にはそのワークフローが無い。progress-tracker-dashboardのai-config.jsonには「毎日自動更新」と書かれ、実態と食い違う。Actionsの実行履歴は未確認のため、止まった原因は確定していない。",
+              "createdAt": "2026-12-30",
+              "status": "未対応",
+              "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。直す際はdebug-root-causeスキルで原因を確定してから。(出典: Knowledge-Dashboard origin/main scripts/generate-knowledge-index.js 25行目、git log -- data/knowledge-index.json、ISS-014)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
             }
           ],
           "output": "https://raw.githubusercontent.com/gurii-gabreh/Knowledge-Dashboard/main/data/knowledge-index.json (他のClaude Codeセッションが直接fetch可能)",
@@ -2414,9 +2544,18 @@
               "title": "data/spreadsheets.json(Google Drive検索・認証が絡む方)はGitHub Actio…",
               "content": "data/spreadsheets.json(Google Drive検索・認証が絡む方)はGitHub Actionsでの自動化対象外。README記載の通り引き続き手動更新(Claudeへの依頼)のまま。",
               "createdAt": "2026-08-09",
-              "status": "保留",
-              "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
+              "status": "解決済み",
+              "resolution": "(タスク完了時点で残っていた課題。要否は未確認) KND-007でGASによるdata/spreadsheets.jsonの自動更新を実装済み(PR #2マージ済み)。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
               "migratedFrom": "tasks.json issues(2026-11-22移行)"
+            },
+            {
+              "id": "ISS-182",
+              "title": "実装ナレッジ(knowledge-index.json)が2026-08-09以降一度も自動更新されていない",
+              "content": "update-knowledge-index.ymlは毎日実行の設定だが、data/knowledge-index.jsonのコミットは作成時の1回(2026-08-09)だけで、中身も55タスク・generatedAt 2026-08-09のまま。tasks.jsonはその後大きく増えているので、🧠実装ナレッジタブと他セッション向けの索引が古いまま。関連する事実: GitHub公式ドキュメントでは定期実行(schedule)は既定ブランチでのみ動くとされ、このリポジトリの既定ブランチ(claude/spreadsheet-list-dashboard-te7yvs)にはこのワークフローが入っていない。Actionsの実行履歴はこの調査では確認できていない。",
+              "createdAt": "記録なし(最後の更新は2026-08-09)",
+              "status": "未対応",
+              "resolution": "対応の記録なし。ai-config.jsonのjsonDataIndexには「GitHub Actionsで毎日自動更新」と書かれたままで実態と食い違う。(出典: git log origin/main -- data/knowledge-index.json(91907c8のみ)、git ls-tree origin/claude/spreadsheet-list-dashboard-te7yvs、data/knowledge-index.json generatedAt・counts、ai-config.json web.jsonDataIndex.repos[2]、https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
             }
           ],
           "output": "https://github.com/gurii-gabreh/Knowledge-Dashboard/blob/main/.github/workflows/update-knowledge-index.yml",
@@ -2461,7 +2600,35 @@
               "summary": "ユーザーがデプロイ・実行完了。GAS自体は正常動作(data/spreadsheets.jsonは44件→1件に正しく絞り込み済み、直近実行も全て成功)を確認。ただしdashboard.htmlのスプレッドシート一覧タブは、2026-08-01時点で作った44件のデータをHTML内に埋め込み(`const DATA`)で持っており、data/spreadsheets.jsonを実行時に読みに行っていなかったため、Web上は44件のまま変化していなかった。実装ナレッジタブと同じfetch方式に統一する修正(PR #3)をマネージャールームが実施・マージし解消。\n[調査時の余談] 確認中、このリポジトリのGitHub上の「デフォルトブランチ」設定がmainではなく古いブランチ(claude/spreadsheet-list-dashboard-te7yvs、8/1時点)になっていることが判明。マネージャールームがブランチ指定なしでファイル取得した際にこれを誤ってmainだと勘違いし、一時「mainがリセットされた」と誤報告してしまった(実際はmainは正常、ユーザーへ訂正済み)。紛らわしいため、デフォルトブランチをmainに直すことを提案し、ユーザーの返答待ち。"
             }
           ],
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-179",
+              "title": "HTML埋め込みデータのせいでGAS自動更新が画面に反映されない",
+              "content": "GASがdata/spreadsheets.jsonを正しく10件程度に絞り込んで更新していたのに、dashboard.htmlは2026-08-01時点の44件をHTML内の定数(const DATA)で持っていたため、画面は44件のままだった。",
+              "createdAt": "2026-08-10",
+              "status": "解決済み",
+              "resolution": "一覧データを実行時にfetchする方式に統一(PR #3)。やってはいけないこと: 自動更新されるJSONのコピーをHTMLへ埋め込まない。(出典: tasks.json KND-007 checkHistory(2026-08-10)、commit 573bc61)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-185",
+              "title": "ブランチを指定せずに取得し「mainがリセットされた」と誤報告",
+              "content": "マネージャールームがブランチ指定なしでファイルを取得し、古い既定ブランチをmainと勘違いして一時「mainがリセットされた」と誤報告した。",
+              "createdAt": "2026-08-10",
+              "status": "解決済み",
+              "resolution": "ユーザーへ訂正済み。ブランチを明示して確認する。根本原因(既定ブランチのズレ)はISS-014として保留のまま。(出典: tasks.json KND-007 checkHistory(2026-08-10、3件目))",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-191",
+              "title": "READMEの説明が古い(埋め込みデータのまま)",
+              "content": "README.mdには「スプレッドシート一覧: データは埋め込み済み」「dashboard.htmlに埋め込んでいるDATA定数は自動更新の対象外、Claudeに依頼して同期」と書かれたままだが、2026-08-10の修正で埋め込みは廃止されfetch方式になっている。タブ名・タブ数(現在4つ)の説明も古い。",
+              "createdAt": "記録なし(食い違いが生じたのは2026-08-10のcommit 573bc61以降)",
+              "status": "未対応",
+              "resolution": "対応の記録なし。(出典: README.md「構成」「デプロイ手順」末尾、commit 573bc61、dashboard.html loadSpreadsheetsData)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "KND-008",
@@ -2482,6 +2649,51 @@
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
               "migratedFrom": "tasks.json issues(2026-11-22移行)"
+            },
+            {
+              "id": "ISS-180",
+              "title": "Pagesが古いブランチから配信され、mainの変更が公開画面に一切出ない",
+              "content": "Pagesの配信元が既定ブランチ(2026-08-01の古いclaude/spreadsheet-list-dashboard-te7yvs)に依存しており、その後のmainの変更(GASのショートカット方式、fetch方式)が公開サイトに反映されなかった。progress-tracker-dashboardの🧠ナレッジタブにDrive全件(個人の履歴書や試験問題集まで含む)が出ているとユーザーから指摘された。KND-007で発見後「ユーザーの返答待ち」のまま放置されていたのが原因の一つ。",
+              "createdAt": "2026-08-13",
+              "status": "解決済み",
+              "resolution": "GitHub Actions経由のPagesデプロイ(deploy-pages.yml)を追加し、ユーザーがPages SourceをGitHub Actionsへ切替。やってはいけないこと: 発見した設定のズレを返答待ちのまま放置しない。(出典: tasks.json KND-008 detail・note・checkHistory、commit ce288b8)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-181",
+              "title": "配信方式の変更で /dashboard.html が404になった(回帰)",
+              "content": "Actions配信でdashboard.htmlをindex.htmlに名前を変えて公開したため、progress-tracker-dashboardのiframeが直接指定している /Knowledge-Dashboard/dashboard.html が404になった。デプロイ自体は成功表示だったので気づきにくかった。",
+              "createdAt": "2026-08-13",
+              "status": "解決済み",
+              "resolution": "index.htmlとdashboard.htmlの両方を同じ内容で公開するよう修正。やってはいけないこと: 他アプリが参照しているファイル名(dashboard.html)を変えない・消さない。(出典: tasks.json KND-008 checkHistory(3件目)、commit 93c3cc0、deploy-pages.yml「Prepare site」、progress-tracker-dashboard dashboard.html 3914行付近のコメント)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-184",
+              "title": "設定ファイルの変更が古い既定ブランチにだけコミットされ、mainに無い",
+              "content": "2026-09-05・09-06の.claude/settings.json(プラグイン有効化、PTD-045の許可リスト)は古い既定ブランチclaude/spreadsheet-list-dashboard-te7yvsにだけコミットされ、mainには.claude/settings.jsonが存在しない。ブランチを指定せずに作業すると既定ブランチに入ってしまう実例(ISS-014が心配していたことが実際に起きたもの)。",
+              "createdAt": "2026-09-05",
+              "status": "未対応",
+              "resolution": "対応の記録なし。作業前に git branch -a でmainかどうかを確かめる必要がある。(出典: git log origin/claude/spreadsheet-list-dashboard-te7yvs(c827712・51be29a)、git ls-tree origin/main(.claude無し))",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-187",
+              "title": "マネージャールームがこのリポジトリへ直接実装した(役割分担の違反)",
+              "content": "2026-08-12〜13に、マネージャールームが本来の担当(作業ルーム)に依頼せず、Knowledge-DashboardへGitHub Actionsワークフローを直接追加した。ユーザーから繰り返し指摘された。",
+              "createdAt": "2026-08-13",
+              "status": "解決済み",
+              "resolution": "CCR上の作業ルームセッションを新設し、以後は実装を依頼する運用に。やってはいけないこと: マネージャールームが自分でコードを書く。(出典: progress-tracker-dashboard CLAUDE.md「このリポジトリ固有の補足」・README.md 65行目、commit ce288b8)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-222",
+              "title": ".claude/settings.jsonの変更がmainに入っていない",
+              "content": "2026-09-05〜06の.claude/settings.jsonの変更は古い既定ブランチ(claude/spreadsheet-list-dashboard-te7yvs)にだけコミットされ、mainにはこのファイル自体が無い。mainを使うセッションには設定が届いていない可能性がある。",
+              "createdAt": "2026-12-30",
+              "status": "未対応",
+              "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: Knowledge-Dashboardのブランチ比較、ISS-014)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
             }
           ],
           "output": "https://github.com/gurii-gabreh/Knowledge-Dashboard/blob/main/.github/workflows/deploy-pages.yml",
@@ -2503,7 +2715,17 @@
       ],
       "goal": "実装ナレッジの横断集約・可視化を実施",
       "detail": "当初は『tasks.json由来の実装知見の集約』を想定していたが、担当の専属ルームが独自判断で『Google Drive上の全ナレッジ系スプレッドシート(44件)を一覧化する』方向へ意図的に広げ、2026-08-01時点でdashboard.html+data/spreadsheets.jsonとして完成させていたことが2026-08-08に判明。マネージャールームでこれを確認・追認した上で、当初目的の実装知見集約(KND-005)・自動更新(KND-006)を仕切り直しの子タスクとして追加実施し、2026-08-10に子タスク全件完了を確認して本タスクも完了とした。",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-186",
+          "title": "担当ルームが独断で対象範囲を広げ、本来の目的が手つかず・トラッカー未反映",
+          "content": "専属ルームが当初の『tasks.json由来の実装知見の集約』ではなく『Drive上の全スプレッドシート44件の一覧化』を独自判断で進め、2026-08-01に完成させていたが、トラッカーに未反映のまま。本来の目的は未着手だったことが2026-08-08に判明した。",
+          "createdAt": "2026-08-08",
+          "status": "解決済み",
+          "resolution": "マネージャールームが追認し、本来の目的をKND-005・KND-006として仕切り直して2026-08-10に完了。(出典: tasks.json KND-001 detail・note・checkHistory)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "study-app",
@@ -3416,7 +3638,26 @@
       "note": "2026-08-14、本人が本番URL(https://kizashi-app.yui-gurii.workers.dev)を実機(Mac、おそらくSafari)で確認した際に発見。",
       "detail": "1) header.top(position:sticky)がスクロール時に本文の裏に埋もれる不具合。原因は親要素.appがdisplay:flexの直下にsticky要素を置いていたこと(WebKitの既知の不具合)。.appのflexを外して通常のブロック要素に戻して解消。\n2) タブ(地図/事前問診/前兆報告/AI相談)切り替え時に前の画面のスクロール位置が残ってしまう不具合。切り替え時にwindow.scrollTo(0,0)を追加。\n3) 「そっと話す」タブのラベルを「AI相談」に変更(index.html・README.md)。",
       "output": "https://github.com/gurii-gabreh/Kizashi/commit/3fb7251",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-207",
+          "title": "Safariでスクロール時にヘッダーが本文の裏に埋もれた",
+          "content": "本番を実機(Mac)で確認した際、position:stickyのヘッダーがスクロールで本文の裏に隠れた。原因は親の.appがdisplay:flexで、その直下にsticky要素を置いていたこと(WebKitの既知の不具合)",
+          "createdAt": "2026-08-14",
+          "status": "解決済み",
+          "resolution": ".appのflexを外して通常のブロック要素に戻した。やってはいけないこと: display:flexの親の直下にposition:stickyの要素を置く(index.htmlにも理由のコメントあり)(出典: コミット3fb7251、src/public/index.html .appのコメント、tasks.json KIZ-029)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-208",
+          "title": "タブを切り替えても前の画面のスクロール位置が残った",
+          "content": "地図/事前問診/前兆報告/AI相談のタブを切り替えると、前の画面のスクロール位置のまま表示された",
+          "createdAt": "2026-08-14",
+          "status": "解決済み",
+          "resolution": "タブ切替時にwindow.scrollTo(0,0)を追加(出典: コミット3fb7251、src/public/app.js initTabs()、tasks.json KIZ-029)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-030",
@@ -3428,7 +3669,17 @@
       "note": "2026-08-14、ユーザーからの要望。従来は「はい/いいえ、もう一度話す」の2択のみで、誤認識のたびに音声入力をやり直す必要があった。",
       "detail": "自由記述の質問(名前・最終確認場所・服装等)の確認ステップに「文字で修正する」の選択肢を追加した(voiceIntake.js)。選択するとテキスト入力欄が表示され、書き起こし結果を直接編集して確定できる。性別の質問は元々ボタン選択式(男性/女性)のため対象外とした。Playwrightで、誤認識→修正→確定の流れが正しくonFieldConfirmedに反映されることを確認済み。",
       "output": "https://github.com/gurii-gabreh/Kizashi/commit/11a4738",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-210",
+          "title": "音声入力の誤認識を直すには話し直すしかなかった",
+          "content": "音声問診の確認ステップが「はい/いいえ、もう一度話す」の2択だけで、聞き間違いのたびに音声入力をやり直す必要があった(ユーザー要望)",
+          "createdAt": "2026-08-14",
+          "status": "解決済み",
+          "resolution": "自由記述の質問に「文字で修正する」を追加し、書き起こしを直接編集して確定できるようにした(性別はボタン選択式のため対象外)(出典: コミット11a4738、src/public/voiceIntake.js、tasks.json KIZ-030)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-031",
@@ -3440,7 +3691,17 @@
       "note": "2026-08-14発覚: 事前問診フォームの保存が本番で失敗する不具合の原因。KIZ-027のデプロイ手順にこのステップの案内が抜けていたため未設定のままだった。crypto.jsはenv.INTAKE_ENC_KEY未設定時に明示的にエラーを投げる設計(README「本番投入前に必ずユーザー自身で確認」の一つ)。 / 2026-08-15: ユーザーがwrangler secret put実行・再デプロイ・本番での保存成功を確認済み。",
       "detail": "対応手順: 1) `openssl rand -base64 32`でキーを生成 2) `npx wrangler secret put INTAKE_ENC_KEY`で本番に設定 3) `npx wrangler deploy`で再デプロイ 4) 事前問診の保存を再テスト。ユーザーへ手順を案内済みだが、実施完了の報告はまだ受けていない(要確認)。",
       "output": "",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-205",
+          "title": "本番で暗号鍵が未設定のため事前問診の保存が失敗した",
+          "content": "本番デプロイ手順(KIZ-027)に「wrangler secret put INTAKE_ENC_KEY」が抜けていたため、本番で事前問診フォームの保存が失敗した。crypto.jsは鍵が無いと明示的にエラーを出す作り",
+          "createdAt": "2026-08-14",
+          "status": "解決済み",
+          "resolution": "2026-08-15、ユーザーが鍵を生成して設定・再デプロイし、本番で保存成功を確認。やってはいけないこと: デプロイ手順からsecret(秘密の設定値)の設定を省く。新しいsecretを足したら手順書にも必ず入れる(出典: tasks.json KIZ-031・KIZ-027、src/worker/lib/crypto.js getKey()、src/.dev.vars.example)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-032",
@@ -3451,7 +3712,17 @@
       "repo": "kizashi",
       "detail": "#mapにposition指定が無かったため、Leafletのズームボタン(position:absolute)が#mapのoverflow:hiddenで基準にできず、祖先要素(実質ページ最上部)を基準に描画されヘッダーの上に飛び出していた。#mapにposition:relativeを1行追加して解消(コミット901ea5d)。ユーザーの本番スクリーンショットで再現・確認後に修正、再デプロイ後に本人確認済み。",
       "note": "2026-08-15: 本番反映・ユーザー確認済み。",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-209",
+          "title": "地図のズームボタン(+-)がヘッダーの上にはみ出した",
+          "content": "#mapにposition指定が無く、Leafletのズームボタン(position:absolute)が地図ではなくページ上部を基準に描かれ、ヘッダーの上に飛び出した",
+          "createdAt": "2026-08-15",
+          "status": "解決済み",
+          "resolution": "#mapにposition:relativeを1行追加。ユーザーの本番スクショで再現・確認後に修正し、再デプロイ後に本人確認済み(出典: コミット901ea5d、tasks.json KIZ-032)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-033",
@@ -3462,7 +3733,17 @@
       "repo": "kizashi",
       "detail": "従来はfloor_plansへのPOST(新規追加)のみで更新手段が無く、描き間違いを直す方法が無かった。PUT /api/rooms/:code/floorplans/:id を追加(incident_idも条件に含め他ルームからの更新は404で拒否)。フロント側はfloorplan.jsにloadBackground()を追加し、既存画像をcanvasの背景として読み込んでから上書き描画できるようにした。一覧の各間取りに「この間取りを修正する」ボタンを追加し、編集中は共有ボタンがPUTでの上書き保存に切り替わる(件数は増えない)。ローカルでwrangler dev + Playwright(Leaflet CDNがサンドボックスからブロックされるためスタブ注入)で、背景読み込み・上書き保存・件数不変・キャンセル動作を確認後、本番デプロイしユーザー確認済み(コミット1feadc3)。",
       "note": "2026-08-15: 本番反映・ユーザー確認済み。",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-211",
+          "title": "共有済みの間取りを描き直す手段が無かった",
+          "content": "間取りは追加(POST)しかできず、描き間違いを直す方法が無かった",
+          "createdAt": "2026-08-15",
+          "status": "解決済み",
+          "resolution": "PUT /api/rooms/:code/floorplans/:id を追加(incident_idも条件に入れ、他ルームのidは404)。既存画像をキャンバスの背景に読み込んで上書きできるようにした(出典: コミット1feadc3、src/worker/routes/floorplans.js handleUpdateFloorplan()、tasks.json KIZ-033)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-034",
@@ -3473,7 +3754,17 @@
       "repo": "kizashi",
       "detail": "README記載の「本番投入前に必ず確認」の未確認2点をネット検索で確認。①AI_MODEL_ID(@cf/meta/llama-3.1-8b-instruct)はCloudflareの現行モデルカタログに引き続き存在することを確認(変更不要)。②相談窓口電話番号は「いのちの電話」が誤りだった(0570-064-556と記載されていたが、正しいナビダイヤルは0570-783-556)。よりそいホットライン(0120-279-338、24時間無料)は正しいことを確認。誤った番号を修正し、両窓口の受付時間も表示するようにchat.js/crisisResponse.jsを更新(コミットaf07677)。",
       "note": "2026-08-15: 本番デプロイ待ち。ユーザーに git pull + wrangler deploy を依頼予定。",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-206",
+          "title": "危機時に表示する「いのちの電話」の番号が誤っていた",
+          "content": "AI相談の危機時応答で表示する番号が0570-064-556になっていたが、正しくは0570-783-556だった。本番公開後に発覚。危機的状況の相手に誤った番号を見せると実害につながる",
+          "createdAt": "2026-08-15",
+          "status": "解決済み",
+          "resolution": "ネット検索で確認し正しい番号に修正、受付時間も表示(af07677)。番号は今後変わり得るため、長く使う場合は各窓口の公式サイトで定期的に再確認が必要(定期確認の仕組みは記録なし)。やってはいけないこと: 電話番号等の安全に関わる情報を確認せず記憶で書く(出典: コミットaf07677、src/worker/lib/crisisResponse.js冒頭コメント、src/README.md「傾聴AIチャット」、tasks.json KIZ-034)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-035",
@@ -3537,7 +3828,17 @@
       "repo": "kizashi",
       "detail": "ユーザーから実機(iPhone)のスクリーンショット3枚(地図/事前問診フォーム/前兆報告)の候補が共有されたが、リモートのサンドボックス環境とユーザーのMac/iPhoneはファイルシステムが別のため、その画像ファイル自体は取得できなかった。代わりにPlaywrightでローカルのwrangler devを操作し、同じ3画面(地図タブ・音声入力ボタン付き事前問診フォーム・共有結果が反映された前兆報告タブ)を同内容で再現して撮影。結のUIは.app{max-width:520px}の固定幅設計でブラウザ幅を広げても横長にならないため、募集要項の1600×900px(16:9横)には収まらない。ユーザー了承のもと「A案」(ブランドカラー背景+スマホ画面を中央配置+余白にタイトル/キャッチコピー)で1600×900に合成。PillowでスマホスクショをPHONE_H=840pxにリサイズ・角丸化・影付けし、var(--action)の背景色(#1f4e4a)に配置。旧ドラフトの4枚(map/floorplan/precursor/chat_optional)から、内容を差し替えて3枚(01_map/02_intake/03_precursor)に整理、floorplan・chat_optionalは削除。entry-form-draft.md⑥も新ファイル名に更新(コミット0737dda)。",
       "note": "2026-08-15: ユーザーに3枚のファイルを送付し確認依頼済み。",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-218",
+          "title": "画面が幅520px固定のため、横長の提出用スクショに収まらない",
+          "content": ".appがmax-width:520pxの固定幅で、ブラウザを広げても横長にならず、募集要項の1600×900px(16:9)の画面キャプチャをそのまま撮れなかった。また実機スクショはサンドボックスから取得できなかった",
+          "createdAt": "2026-08-15",
+          "status": "解決済み",
+          "resolution": "ユーザー了承のもと、ブランドカラー背景にスマホ画面を中央配置して1600×900へ合成(A案)。アプリ自体のPC幅対応は行っていない(出典: tasks.json KIZ-038 detail、コミット0737dda、src/public/index.html .app)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-039",
@@ -3548,7 +3849,17 @@
       "repo": "kizashi",
       "detail": "一連のユーザーフィードバックを反映: ①スクリーンショット3枚を、当初のパンフレット風(見出しコピー+均等2カラム)から、募集要項の項目名「画面キャプチャ」に忠実な装飾なしバージョンへ変更し、その後ユーザー指示で最終的にスマホ画面サイズ(840px)を維持したままタイトル+画面名の簡潔なキャプションのみ左上余白に追加する形に確定(コミットf561963)。②entry-form-draft.md⑤の「利用オープンデータ」に、実際は未使用の気象庁防災情報XML・気象庁「土砂キキクル」が残っていた矛盾を修正、UI上で実際に引用されている3件のみに整理(コミットf7574c5)。③「動作デモは提出フォームから1つのみ」という募集要項の記載を根拠を示しつつユーザーと確認し、デモURL(本番)を提出フォーム側に、動画は「プロダクト(プロトタイプがある場合はデモ)」という資料内容要件に対応する形でPPTX内に埋め込み直す方針に確定、python-pptxでポスター画像付きの動画をスライド6に再埋め込み(コミット684c1e3)。",
       "note": "2026-08-15: 提出資料一式(pptx・動画・スクショ3枚・entry-form-draft.md)が最終形になった。残るのはユーザーによる提出フォームへの実入力(KIZ-028)のみ。",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-213",
+          "title": "提出資料に未使用・未実装のオープンデータが載っていた",
+          "content": "entry-form-draft.mdやスライドの利用データ一覧に、実際は使っていない気象庁防災情報XML・土砂キキクル・国土地理院タイル・国土数値情報などが残っていた(計画段階の記述のまま)",
+          "createdAt": "2026-08-15",
+          "status": "解決済み",
+          "resolution": "実際にindex.htmlのUIで引用している3件だけに整理(f7574c5、KIZ-036)。審査員が見る資料は、docsの計画上の記述ではなく実際のコード(index.htmlのgrep結果)を正として判断した(出典: コミットf7574c5・2e6b5ce、tasks.json KIZ-036・KIZ-039)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-040",
@@ -3602,6 +3913,15 @@
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-216",
+          "title": "python-pptxでの編集でスライドファイルが重複し、pptxが壊れた",
+          "content": "スライドの追加→削除→並び替えの順で編集したところ、zip内でslide6.xmlが重複し、2つのrIdが同じファイルを指す致命的な破損になった",
+          "createdAt": "2026-08-15",
+          "status": "解決済み",
+          "resolution": "追加を全部済ませてから削除する順に変更し、保存後にzip・Content_Types・relsの重複を検証するスクリプトで確認。やってはいけないこと: 追加と削除を混ぜた順でpython-pptxを操作して検証せずに渡す(出典: tasks.json KIZ-042 detail、コミット38b4df5)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "note": "2026-08-15: ユーザーへ最終ファイルを送付し確認依頼中。"
@@ -3614,7 +3934,17 @@
       "updated": "2026-08-16",
       "repo": "kizashi",
       "detail": "既存3点(地図/事前問診/前兆報告)には「6 家の間取り 手書き共有」画面が含まれていなかったため追加。Playwrightで四角い部屋の輪郭+ドアの手書き線を描画してキャプチャする方式を最初に試みたが、実機のcanvas表示サイズ(boundingBox上で約324×243px、内部解像度600×450属性とは別)を超えるy座標(300〜380)で線を描いたため、ドラッグが下にある「消す」ボタンにはみ出し、confirmダイアログの自動acceptによって描いた内容ごと消去される、というバグに遭遇(2回とも空白のcanvasがキャプチャされた)。原因をfloorplan.jsのtoCanvasCoords/pointerイベント処理を確認しつつ、page.evaluateでfloorplanWidget.isEmpty()を都度検証する形で切り分けて特定。修正着手中にユーザーから「上部の最初に入力する画面の部分のみで良い」と方針変更の指示があったため、手書き線の描画自体は行わず、見出し+説明文+未入力canvasのみをclip範囲指定でキャプチャする方式に変更して最終化。他3点と同じく背景あり(1600×900、ブランドカラー背景+キャプション)・背景透過(_nobg)の2種類を作成。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-217",
+          "title": "スクショ撮影の自動描画が「消す」ボタンに当たり、描いた内容が消えた",
+          "content": "Playwrightで間取りを描く際、キャンバスの表示サイズ(約324×243px)ではなく内部解像度(600×450)を基準に座標を決めたため、線が下の「消す」ボタンにはみ出し、確認ダイアログの自動承認で内容が消去された(2回とも空白を撮影)",
+          "createdAt": "2026-08-16",
+          "status": "解決済み",
+          "resolution": "floorplanWidget.isEmpty()を都度確認して原因を特定。最終的に表示サイズ内の安全な座標で記入例を描いて撮影(3c92074)。やってはいけないこと: canvasの属性サイズと画面上の表示サイズを混同して座標を決める(出典: tasks.json KIZ-043 detail・note、コミットd407e61・3c92074)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "note": "2026-08-16: screenshot_04_floorplan.png / _nobg.pngをkizashi mainへコミット・push(d407e61)、entry-form-draft.mdの画面キャプチャ一覧も4点に更新。ユーザーへ送付済み。 追記(2026-08-16): ユーザーから「間取り入力欄に例として記載した仕様の画像も生成できるか」と依頼あり、空欄canvasのみだった版に「部屋の輪郭+ドア」の記入例(canvas表示サイズに収まる安全な座標で描画、実在間取りの模写ではないオリジナル単純図形)を描き足して差し替え(kizashi commit 3c92074, entry-form-draft.md更新231e453)。あわせて「頭を使って設計した点」「著作権侵害の有無」をユーザーに確認され、模写ではなくゼロから設計したオリジナルの単純図形である旨を回答し問題ない旨を伝えた。"
     },
     {
@@ -3646,7 +3976,17 @@
       "updated": "2026-08-16",
       "repo": "kizashi",
       "detail": "ユーザーから「間取り入力は保存後の更新部分を削除して初回入力のみに」「他の部分も画面切り替えが速すぎてわかりづらいので、もう少しゆとりを持たせて」との指摘。record-demo.jsの録画スクリプトを修正: (1) 保存後の「この間取りを修正する」クリック→再描画→再共有のブロックを完全に削除、(2) 地図・事前問診・前兆報告・AI相談など各画面のwaitForTimeoutを全体的に延長(合計尺: 約17.3秒→約22.4秒)。撮影にはWorkers AIのローカルエミュレーションが無いため、以前と同様にdemo/chat-mock-responsesブランチのchat.jsモック応答パッチをmainに一時適用して録画し、録画後に完全に元へ戻す(git checkout --)手順を踏んだ(mainへは一切コミットしていない)。ffmpegでmp4変換後、フレーム抽出で地図/事前問診/間取り(描画→保存のみ、編集フローが本当に無いこと)/前兆報告/AI相談の各シーンが正しく映っていることを目視確認済み。presentation.pptxスライド6に埋め込み済みの動画・ポスター画像も新動画に差し替え(旧ポスター画像image1.jpgは中身が完全に空白の不良ファイルだったため、新動画のt=4sフレームから正しいポスターを再生成)。zip重複なし・スライド数6枚維持を確認。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-219",
+          "title": "デモ動画で間取り保存後に空白が映った(保存後に自動スクロールが無い)",
+          "content": "間取りの保存ボタンを押した後、アプリ側に自動スクロールが無く、キャンバス下の空白が中途半端に映った(13秒付近、ユーザー指摘)。app.jsのscrollIntoViewは編集開始時の1箇所だけ",
+          "createdAt": "2026-08-16",
+          "status": "保留",
+          "resolution": "録画スクリプト側で#floorplanListへのスクロールを足して撮り直し(ce780b5)、その後この区間自体を削除(4bbffcf)。アプリ本体の保存後の動き(自動スクロール)は変えていない。改修するかどうかの判断は記録なし(出典: tasks.json KIZ-045 note、コミットce780b5・4bbffcf、src/public/app.js initFloorplanTab())",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "note": "2026-08-16: demo_video.mp4・presentation.pptxをkizashi mainへコミット・push(161c980, 421706b)、entry-form-draft.mdの動画説明も更新。ユーザーへ送付済み。 追記(2026-08-16): ユーザーから「13秒付近が何も映っていない、もう少し下にスクロールできないか」と指摘。原因は保存ボタンクリック後にアプリ側の自動スクロールが存在せず、キャンバス下部の空白領域が中途半端に映っていたこと(app.jsのscrollIntoViewはcanvas用の1箇所のみで、保存後の遷移には未対応と確認)。record-demo2.jsに保存後の#floorplanListへの明示的スクロールを追加し、保存済みスケッチ・メモ・タイムスタンプがきちんと表示されることをフレーム抽出で確認の上、再撮影(約22.4秒→約23.5秒、demo_video.mp4・presentation.pptx埋め込み動画ともに差し替え、commit ce780b5)。 追記(2026-08-16): ユーザーから「20秒以降は削除して」と指示があり、23.5秒版を20秒にトリミング(demo_video.mp4・presentation.pptx埋め込み動画ともに同期、commit 577ac99, aafaec1)。フレーム確認の結果、AI相談の返信表示が19秒台のため20秒カットだと返信表示から約0.5〜1秒で終わる形になる旨をユーザーへ報告済み。"
     },
     {
@@ -5309,6 +5649,24 @@
           "status": "解決済み",
           "resolution": "claude-core-rules.mdルール18(2026-09-06方針転換・2026-10-03のCodex委任基準追記)により、CCR worker-room方式は段階的廃止中で、移行先として『このセッション内での直接実装』も許容される運用に変わっている。本件は規模が大きかったが、設計方針の決定に至るまでユーザーと10回以上の確認・相談を重ねており(CLAUDE.mdルール10・21に沿った進め方)、実装着手前の合意形成は徹底した。CN-005が指す『無断での直接実装』には当たらないと判断する。",
           "migratedFrom": "requirements.json issueLog(mirai-journal、2026-11-22移行)"
+        },
+        {
+          "id": "ISS-165",
+          "title": "旧構成でAPIキーをブラウザに保存・課金リスク・端末間で見られない",
+          "content": "2026-10-04の改修前は、localStorage(そのブラウザだけの保存場所)にデータを保存し、Gemini/OpenRouter APIをブラウザから直接呼んでいた。APIキーを毎回管理する手間、端末をまたいで見られない・バックアップできない、API課金が起きうる、という問題があった。",
+          "createdAt": "2026-10-04",
+          "status": "解決済み",
+          "resolution": "JSON正本(GitHub)+閲覧専用の画面に全面改修し、APIキー方式を廃止。分析はCodex→Claude確認に。やってはいけないこと: ブラウザ側にAPIキーを持たせて有料APIを直接呼ぶ構成に戻さない。(出典: README.md「2026-10-04 全面改修」、コミット410ac92、tasks.json MJ-001 detail/note)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-178",
+          "title": "検証環境のプロキシで外部の読み込みが止まる",
+          "content": "全面改修の確認で、Playwright実行時にcdn.jsdelivr.net・raw.githubusercontent.com等への接続が検証環境のプロキシに拒否され、console.errorが出た(コードの不具合ではない)。",
+          "createdAt": "2026-10-04",
+          "status": "保留",
+          "resolution": "本番(GitHub Pages)では起きない想定として記録。以降の確認はモックと本物のGASへの接続テストで実施。(出典: tasks.json MJ-001 detail【検証】)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "gurii-gabreh/mirai-journal (commit 410ac92)、gurii-gabreh/claude-voice-bridge (commit dd8b5a8→455a638)",
@@ -5335,7 +5693,17 @@
       "category": "feature",
       "note": "2026-10-05、ユーザーから新規依頼。既存の自作英会話練習アプリ(index.html単体、Groq APIで発音/ニュアンス判定)に加え、ChatGPTへプロンプトを貼って英会話レッスンを受ける使い方を案内するだけのページを追加したいという依頼。実装着手前にAskUserQuestionでPC/iPhone対応方向(ルール8)・ページ内容の範囲・レッスンブックファイルの扱い・URL構成の4点を確認し、いずれも推奨案(両対応/手順説明も含める/ファイルの扱いも説明に含める/新トップページをindex.htmlにし旧アプリをapp.htmlへ移動)で合意した上で実装した。",
       "detail": "【背景】English-Speaking-Appはこれまでprogress-tracker-dashboardの管理対象(knownRepos)に入っておらず、index.html単体(Groq APIキーをユーザー自身が入力・localStorage保存、発音/ニュアンス判定付きの音声英会話練習アプリ、タブは「英会話」「復習」の2つ)のみだった。\n\n【実装内容】\n- 旧`index.html`を`app.html`へ改名(自作アプリ本体としてそのまま維持、内部にindex.html自己参照リンクは無かったため移動による影響なし)。\n- 新しい`index.html`: トップ選択ページ。「自作アプリで練習」(app.htmlへ)と「ChatGPTで英会話レッスン」(chatgpt.htmlへ)の2枚のカードに振り分ける、PC/iPhone両対応のレスポンシブレイアウト(既存アプリの配色・フォント(Nunito/Lora、ティール/オレンジ系)を踏襲)。\n- 新規`chatgpt.html`: ユーザーが添付したChatGPT用「オンライン英会話講師」システムプロンプト(オンライン英会話スクールの講師プロンプト、レッスンブックA〜F(日常会話初級/中級・ビジネス・旅行・スキマ英会話・デイリーニュース)の構成、進行コマンド(次へ/スキップ/終わり/台本どおりに/ブロックN から/続きから/フリートーク/ネイティブモード/レポート等)を定義)を元に作成。実際のレッスンはChatGPT画面上で行うため、このページ自体はAPIを呼ばず、(1)ChatGPTでの始め方の手順(プロジェクト作成→レッスンブックファイルをナレッジにアップロード→プロンプトを指示欄に貼付→【 】設定値の書き換え→レッスン呼び出し方)、(2)レッスンブックA〜Fの構成表、(3)進行コマンドの早見表、(4)プロンプト全文(コピー機能付きtextarea、HTMLエスケープ済み)を掲載。レッスンブックファイル本体(各冊の実際の本文)はユーザーから提供されていないため配布せず、「ご自身で用意してChatGPT側にアップロードする」旨を明記。\n- `README.md`新設(このリポジトリに初めてドキュメントを追加。ページ構成と経緯を記録、ルール24対応)。\n\n【検証】ローカルで静的サーバーを立て、Playwrightでindex.html/app.html/chatgpt.htmlの3ページをPC(1280x800)・iPhone相当(390x844)の両ビューポートで実機確認。JSのuncaught例外(pageerror)はゼロ。トップページのカードクリックでapp.html・chatgpt.htmlへ正しく遷移し、chatgpt.htmlの「トップへ戻る」リンクでindex.htmlへ戻ることも確認。プロンプト全文がtextarea内に欠落・文字化けなく埋め込まれていること(文字数照合、HTML特殊文字「&」のエスケープ)も確認済み。表示されたconsole.errorはサンドボックスのプロキシがGoogle Fonts等の外部CDNへの接続を拒否したことによるもので、コード側の不具合ではない。\n\n【2026-10-05追記・レッスンの始め方の明記漏れ対応】ユーザーから「レッスンブックの使い方って、明記内容にある?」と指摘を受け確認したところ、レッスンブックファイルの準備・アップロード手順は書いていたが、実際の『レッスンの始め方』(テキストで本文をルーム内に書き出させる→音声で開始する、という2段階の流れ)の説明が抜けていた。添付プロンプトの■3にはこの2段階の合図自体は定義されているものの、人間向けガイドとしては要約していなかったため気づきにくい状態だった。ユーザーから「①まずLessonしたいコースを指定して内容をルーム内に書き出す→②その後Lessonを開始する。背景として、毎回テキストデータから文言を呼び出すのではなく、ルーム内の文言から内容を取得する方が通信が安定するため」という具体的な追加指示を受け、chatgpt.htmlの手順5を「レッスンの始め方(必ず2段階)」として拡張し、2段階の手順とその背景(通信安定化)を明記した補足ボックスを追加。Playwrightで再検証後、main直push(commit 4b25190)。\n\n【2026-10-05追記・デイリーニュース(F)の始め方の追加】ユーザーから、デイリーニュース(レッスンブックF、台本が無くその場で教材を生成する冊)だけは始め方が異なるため追記するよう指示を受けた。内容: (1)新しいプロジェクト(ルーム)を作る、(2)会話のお題にしたいニュース記事を指定する(記事そのもの(URL・文言)を直接指定する方法と、キーワードだけ伝えてAI側に記事を作らせる方法の2通りがある)、(3)その後レッスンを開始する。chatgpt.htmlの①手順の下に、通常のA〜Eとは別枠(紫色)の専用ブロックとして追加。Playwrightで再検証後、main直push(commit 08523dc)。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-192",
+          "title": "ガイドに「レッスンの始め方(2段階)」が書かれていなかった",
+          "content": "初版のchatgpt.htmlは、レッスンブックの準備・アップロード手順はあったが、実際の始め方(テキストで本文をルーム内に書き出させる→音声で開始する)が抜けていた。プロンプトの■3には合図が定義されていたが、人向けの説明に要約していなかったため気づきにくかった。ユーザーの「レッスンブックの使い方って明記されてる?」という指摘で発覚",
+          "createdAt": "2026-10-05",
+          "status": "解決済み",
+          "resolution": "手順5を「レッスンの始め方(必ず2段階)」に拡張し、理由(毎回ファイルから読むよりルーム内の本文を使う方が通信が安定する)を補足ボックスで明記(commit 4b25190)。今後プロンプトに手順を追加・変更したら、人向けの手順(①使い方の手順)にも反映すること(出典: tasks.json ESA-001 detail【2026-10-05追記・レッスンの始め方の明記漏れ対応】・checkHistory、commit 4b25190)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "gurii-gabreh/English-Speaking-App (commit 4bc4085, 追記commit 4b25190, 08523dc)",
       "steps": null,
       "checkHistory": [
@@ -5367,7 +5735,53 @@
       "category": "feature",
       "note": "2026-10-05、ユーザーから「ChatGPTでのレッスン終了後にレポートを出させ、それをClaudeに登録させたい(いつもの通りの記録フロー)」「その結果をアプリ画面上で見えるようにしたい」という依頼。実装前にAskUserQuestionで(1)記録先(English-Speaking-App自体に新設/English-LevelUp-Readerへ合流/その他)(2)プロンプト内の「レポート帳」「単語帳」の扱い(既存スプレッドシートを残すか、JSONへ一本化するか)の2点を確認し、ユーザーはそれぞれ「English-Speaking-App自体に新設」「スプレッドは廃止しJSONに一本化」を選択した。",
       "detail": "【背景】ESA-001で追加したchatgpt.html(ChatGPT英会話レッスンの使い方ガイド)には、添付プロンプトの■6節に「レッスンレポート」出力の仕様が既にあり、レポート本文(表現5つ・訂正された文・宿題)に続けて、縦線「|」区切り9項目(日付/コース・教材/表現1〜5/訂正/宿題)の1行を出力する指示も含まれていた。この1行は元々「レポート帳」という個人用スプレッドシートへの貼り付け用だったが、ユーザーはこのスプレッドシート運用自体を廃止し、JSONへ一本化することを選んだ。\n\n【実装内容】\n- `data/lessons.json`(新規): schemaVersion/description/entrySchema/entriesを持つJSON。各entryは id/date/courseMaterial/expressions([{en,ja}])/corrections([{said,fixed}])/homework/rawReport/recordedAtのフィールドを持つ。書き込みは常にClaude Codeが直接commitする(mirai-journal・claude-voice-bridgeと同じ「JSON正本+ビューアー」方式を踏襲、ルール23)。\n- `lessons.html`(新規): data/lessons.jsonを読み込んで一覧表示するだけの閲覧専用ページ。日付の新しい順に並べ、各カードに表現・訂正・宿題を表示、元のレポート全文は折りたたみで表示。既存ページ(index.html/app.html/chatgpt.html)と同じ配色・フォントを踏襲。\n- `chatgpt.html`: ①手順に新しいステップ6(レッスン終了後「レポートを出して」と伝える→レポート+縦線1行をコピーしてClaude Codeに貼り付けて記録を依頼する→lessons.htmlで確認できる)を追加。ページ上部に「📖 レッスン記録を見る」リンクを追加。\n- 埋め込みプロンプト文内の該当行を、「レポート帳の「貼り付け」シートに貼る1行」→「記録用の1行(Claude Codeに貼り付けてdata/lessons.jsonへ記録してもらうために使う)」という説明に書き換え。縦線区切り9項目の構造自体は変更していない(これにより、スプレッドシート運用の廃止後もコース・教材等の構造化情報を失わずに済む)。\n- `README.md`に今回の変更内容・経緯を追記(ルール24)。\n\n【未対応・既知の残課題】プロンプト■4節末尾の「連携モジュール」(行頭+の指示でレポート帳/単語帳へ転記する01_02/01_03という別モジュール)は、今回のユーザー指示の対象外だったため変更していない。レポート帳が廃止された今、この「+」コマンドの説明がプロンプト内に残っている状態だが、ユーザーからの具体的な指示が無い限りプロンプト本体のこの部分には手を入れない(ルール11、勝手な解釈での実装変更をしない)。\n\n【検証】ローカル静的サーバー+Playwrightで、(1)lessons.htmlの空状態表示、(2)chatgpt.htmlにステップ6・リンクが追加されていること、(3)リンククリックでlessons.htmlへ遷移すること、(4)サンプルデータを一時投入してのカード表示・元レポート折りたたみ表示、を確認。検証後はdata/lessons.jsonを初期状態(entries: [])に戻した。pageerrorはゼロ。main直push完了(commit 7c3ef52)。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-193",
+          "title": "廃止した「レポート帳/単語帳」への転記コマンドがプロンプトに残っている",
+          "content": "スプレッドシート「レポート帳」をやめてJSONへ一本化したが、プロンプト■4末尾の「連携モジュール」(行頭+で01_02=レポート帳へ転記、01_03=単語帳へ登録)と、③早見表の「+レポートを登録して」は残ったまま。ChatGPTが存在しない転記先を案内する可能性がある",
+          "createdAt": "2026-10-05",
+          "status": "未対応",
+          "resolution": "ユーザー指示の対象外だったため変更していない。ユーザーの具体的な指示が無い限りプロンプト本体のこの部分は書き換えない(ルール11)。直す場合は先にユーザーへ相談する(2026-12-30時点でchatgpt.htmlの162行目・227行目に残存を確認)(出典: tasks.json ESA-002 detail【未対応・既知の残課題】、chatgpt.html「+レポートを登録して」・「連携モジュール」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-195",
+          "title": "ChatGPTのレポートの日付・時刻が実施日とずれる/不明になる",
+          "content": "ChatGPTが出すレポートの日付が実施日と違うことがあった(11/10実施分がレポート上は11/11)。他にも「開始・終了時刻は未確認」「実施日は記録からは確定できません」「時刻は推定」と書かれた回が複数あり、日付はレポートだけでは確定できない",
+          "createdAt": "2026-11-10",
+          "status": "解決済み",
+          "resolution": "ユーザーに実施日を確認してからdate/idを2026-11-10へ修正し、rawReport(原文)はそのまま残した(commit 38d5a25)。今後も日付が怪しいときはユーザーに確認してから記録し、原文は書き換えないこと(出典: commit 38d5a25、data/lessons.json lesson-2026-10-19-01・lesson-2026-11-07-01・lesson-2026-11-10-01のrawReport)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-196",
+          "title": "訂正が上限5件を超えるレポートの扱い",
+          "content": "entrySchemaでexpressions/correctionsは最大5件だが、ChatGPTのレポートの訂正が7〜9件になる回がある(11/10:7件、11/22:7件、12/19:9件、12/28:9件)。毎回Claudeが選んで5件に絞っている",
+          "createdAt": "2026-11-10",
+          "status": "保留",
+          "resolution": "実際の文法の誤りを優先して5件を選び、選ばなかった分はrawReport(原文)に残す運用で対応。選び方はコミットメッセージに記録している。上限を変える等の仕組みの見直しは記録なし(出典: commit 98be8c9・e72778e・f3da200、manager-room-log.json 2026-12-28、tasks.json ESA-002 checkHistory 2026-12-19、data/lessons.json entrySchema)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-197",
+          "title": "リポジトリ名の大文字小文字変更でpush時に「移動しました」と表示される",
+          "content": "リポジトリ名がEnglish-Speaking-Appへ(大文字小文字が)変更されていたため、push時に「このリポジトリは移動しました」という通知が出た。ユーザーから「やり直すべき?」と質問があった。2026-12-28の記録時にも同じ案内が出た",
+          "createdAt": "2026-10-19",
+          "status": "解決済み",
+          "resolution": "push自体はGitHubの自動転送で成功していると説明し、ローカルのリモートURLを正式な表記へ更新した。案内が出てもpushは成功しているのでやり直さない(二重commitしない)こと(出典: manager-room-log.json 2026-10-19(Lesson 4記録)・2026-12-28(英会話レッスンの記録)、commit ccbf386・5e1300c)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-198",
+          "title": "記録を貯めるだけで振り返り・次回への反映の仕組みが無い",
+          "content": "SECIモデル(知識を記録→組み合わせ→身につける流れ)で見ると、lessons.jsonは体験の記録(①②)まではできているが、過去記録の横断分析(③結合、例: 何度も間違える表現の集計)と次回への反映(④内面化)の仕組みが無い",
+          "createdAt": "2026-10-05",
+          "status": "未対応",
+          "resolution": "English-Speaking-App側での対応は記録なし(この気づきから、progress-tracker-dashboard側のconcept-log確認ルール・フックが作られた)。④はユーザー自身の行動に依存するため、アプリでできるのは集計結果を出すところまで(出典: concept-log.json CL-033、ai-config.json web.seciModel、manager-room-log.json 2026-10-05)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "gurii-gabreh/English-Speaking-App (commit 7c3ef52)",
       "steps": null,
       "checkHistory": [
@@ -8735,7 +9149,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-194",
+          "title": "ChatGPT講師が数文で終わる・何度も確認してくる",
+          "content": "2026-11-22のレッスンで、数文の練習で終わる、「続けますか?」と何度も聞かれる等の不満があり、レポートに要望5点(15分基本/数文で終わらせない/何度も確認しない/答えたら自然に次へ/終わりは自分から言う)が出た。それまでのプロンプトは教材の種類で長さが決まる(台本約25分・スキマ英会話約5分等)設定だった。なお、その後の記録上のレッスン時間は12/19が約7分40秒、12/28が00:15〜00:23で、15分指示との関係は記録なし",
+          "createdAt": "2026-11-22",
+          "status": "対応中",
+          "resolution": "プロンプトを全教材共通で1回15分(トピック約10分+フリートーク約5分)に変更し、要望4点を追記(commit cdbe98d)。ChatGPTのプロジェクトへの貼り直しと完了確認はユーザー作業として未完了。サイト側のプロンプトを直しても、ChatGPTに貼り直さない限り反映されない点に注意(出典: tasks.json ESA-003、data/lessons.json lesson-2026-11-22-01 rawReport「5. レッスンの進め方についての要望」・lesson-2026-12-19-01・lesson-2026-12-28-01、commit cdbe98d、manager-room-log.json 2026-11-22)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": "ユーザー作業: 新しい指示文をChatGPTのプロジェクトに貼り直して試し、完了でよいか確認。",
       "note": "ユーザー指示「すべてのレッスンを15分にする その中で、トピックとフリートークを分けてほしい」、選択「トピック10分+フリー5分(推奨)」。",
       "detail": "全レッスンを15分(トピック約10分+フリートーク約5分)にし、進め方の要望4点とフリートークのコマンドを更新(cdbe98d)。あわせて11/22のレッスン記録をdata/lessons.jsonに追加(e72778e)。",
@@ -8957,7 +9381,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-176",
+          "title": "ChatGPT面談・手入力・日報の経路で実際に記録した実績が無い",
+          "content": "MJ-004で専用ルームでの記録経路を作ったが「専用ルームでの実際の記録は未試験」。現在のjournals.jsonは2026-10-04のGemini面談1件のみで、source=chatgpt/manualや日報(dailyReport)の記録は無い。",
+          "createdAt": "2026-12-09",
+          "status": "未対応",
+          "resolution": "記録なし。(出典: tasks.json MJ-004 checkHistory 2026-12-09、data/journals.json)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "updated": "2026-12-09",
       "id": "MJ-004",
       "repo": "mirai-journal",
@@ -9559,6 +9993,105 @@
           "title": "別ファイルに登録した格言をランダム表示",
           "detail": "ユーザー要望「別ファイルに登録した格言をランダムで表示するようにしたい。そっちのサイトを作ってから連携するが、課題として明記しておいて」。格言サイト作成後に連携(未着手)。",
           "status": "未着手"
+        },
+        {
+          "id": "ISS-166",
+          "title": "カレンダーで削除した予定をGASが「ある」と判断し、見えない予定を更新していた",
+          "content": "ユーザーがGoogleカレンダー側で予定を削除した後、画面の編集・完了はエラーなく完了になるのに、カレンダーに何も出なかった(ユーザー報告「グーグルカレンダーにタスクが出てきてない」)。原因: CalendarApp.getEventByIdは削除済みの予定でも取れてしまう(実測)。",
+          "createdAt": "2026-12-30",
+          "status": "解決済み",
+          "resolution": "その日の前後の予定一覧(getEvents)に入っているかで本当にあるかを確かめる(getLiveEvent_)。いったん作り直す方式(9b97b0b)にしたが、同日ユーザー指定で「削除」状態にする方式へ変更(264d0b4)。やってはいけないこと: getEventByIdで取れただけで「予定がある」と判断しない。外部サービスの更新は「エラーが出ない=反映された」と思わず読み戻して確かめる。(出典: concept-log CL-074、コミット1809660・9b97b0b・264d0b4、tasks.json MJ-005 checkHistory 2026-12-30)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-167",
+          "title": "ルームから合言葉付きでGASを呼べない",
+          "content": "ルームで追加したタスクをその場でカレンダーへ反映したいが、GASのdoGet/doPostはリクエストのヘッダーを読めず、合言葉をチャットに書かずに渡す方法が無かった。",
+          "createdAt": "2026-12-29",
+          "status": "解決済み",
+          "resolution": "中身を変えない同期(syncCalendar=JSONどおりにカレンダーを合わせるだけ)だけを合言葉なしで受け付ける(ユーザー承認)。ルームはGitHubのJSONを直接更新してから同期を呼ぶ。定期実行は遅延があるため不採用。やってはいけないこと: 合言葉やトークンをチャット・リポジトリに書かない。合言葉なしの操作にJSONの中身を変える処理を足さない。(出典: concept-log CL-075、コミット107b03e、docs/tomorrow-tasks-setup.md)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-168",
+          "title": "curlに-X POSTを付けるとGASの応答が読めない",
+          "content": "ルームからGASの同期を呼ぶとき、curlに-X POSTを付けると、転送先(script.googleusercontent.com)でもPOSTのままになり、応答が読めなかった。",
+          "createdAt": "2026-12-30",
+          "status": "解決済み",
+          "resolution": "curl -sL --data で呼ぶ(-X POSTを付けない。-L --dataなら転送先でGETに切り替わる)。手順書を修正。(出典: コミット739bac7、docs/tomorrow-tasks-setup.md、concept-log CL-075)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-169",
+          "title": "反映0件の同期でも中身の同じコミットを作っていた",
+          "content": "「カレンダーに更新」で反映するものが0件のときも、GitHubに中身の同じコミットを作っていた(61af846・d15d2c4)。",
+          "createdAt": "2026-12-29",
+          "status": "解決済み",
+          "resolution": "0件のときは書き込まず「反映するものはありませんでした」と返す。(出典: コミット61af846・d15d2c4・cb8775d、docs/tomorrow-tasks-setup.md)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-170",
+          "title": "「この端末に記憶」を押しても何も表示されなかった",
+          "content": "タスク入力の接続設定で「この端末に記憶」を押してもメッセージが出なかった(本物のGASでのテストでNG)。",
+          "createdAt": "2026-12-30",
+          "status": "解決済み",
+          "resolution": "接続を確かめて「記憶しました(接続OK)」/「接続できませんでした」を表示。「記憶を消す」にも表示を追加。(出典: コミット9b97b0b)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-171",
+          "title": "ルームからの同期もコミット名が「(画面から)」になっていた",
+          "content": "ルームから呼んだ同期も、GASの保存コミット名が「明日やること: syncCalendar(画面から)」となり、記録元が区別できなかった(AI操作ログの設計で「今後直す」とされていた)。",
+          "createdAt": "2026-12-30",
+          "status": "解決済み",
+          "resolution": "ルームからの同期のコミット名を「(ルーム等から同期)」に変更。(出典: ctxの詳細設計#9、git log(2247fb7等)、コミット264d0b4)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-172",
+          "title": "iPhoneでのGAS接続テストが1回目に応答6秒超えでNG",
+          "content": "削除機能の本物のGASでの接続テストで、1回目はiPhoneでGASの応答が6秒を超えNG。再実行では応答1.1〜1.6秒で全OK。",
+          "createdAt": "2026-12-30",
+          "status": "保留",
+          "resolution": "再実行で合格。遅くなった原因の調査記録はなし。(出典: コミット264d0b4)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-173",
+          "title": "GASのコードは自動で反映されず、毎回の貼り直しが必要",
+          "content": "gas/Code.gsを変えるたびに、ユーザーがGASのエディタへ貼り直して「新バージョン」で更新する必要がある。多くのコミットに「GASの貼り直しが必要」とあり、貼り直すまでは本物での確認ができない(例: 削除の本物のカレンダーでの確認は貼り直し待ち)。",
+          "createdAt": "2026-12-27",
+          "status": "未対応",
+          "resolution": "現状は手順書に従い手動で貼り直す運用。自動反映の仕組みは記録なし。(出典: docs/tomorrow-tasks-setup.md「5.」の注記、コミット107b03e・aa4a41c・c3d4301・8768f6f・264d0b4、tasks.json MJ-005 checkHistory 2026-12-30)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-174",
+          "title": "本物でのルーティンのチェック・削除の確認が未完了",
+          "content": "2026-12-30時点で、ルーティンのチェックの本物での確認はユーザー操作待ち、削除の仕様変更は本物のカレンダーでの確認が必要(GASの貼り直し後)。",
+          "createdAt": "2026-12-30",
+          "status": "対応中",
+          "resolution": "記録なし(確認待ち)。(出典: tasks.json MJ-005 checkHistory 2026-12-30(2件))",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-175",
+          "title": "確認スクリプトがリポジトリに無く、自動の回帰テストが無い",
+          "content": "GASモックテスト・Playwrightの確認スクリプトはルームの作業用フォルダにあり、リポジトリには入れていない。tests/・GitHub Actionsのworkflowは0件。",
+          "createdAt": "記録なし",
+          "status": "未対応",
+          "resolution": "記録なし(方針の決定記録なし)。(出典: ctxの基本設計#10、リポジトリのファイル一覧)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-177",
+          "title": "専用ルームへの実装依頼が届かなかった",
+          "content": "2026-12-20、マネージャールームからジャーナル専用ルームへの依頼文をcreate_triggerで送ろうとしたが、承認画面への応答前に次のメッセージが届き未実行(拒否ではない)。着手が12/27まで遅れた。",
+          "createdAt": "2026-12-20",
+          "status": "解決済み",
+          "resolution": "12/26にユーザーが「自分で貼る」を選択→12/27にユーザー指示でcreate_trigger→fire_trigger→delete_triggerで送付し成功。(出典: tasks.json MJ-005 checkHistory 2026-12-20〜12-27、manager-room-log.json 2026-12-20・12-26分)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "id": "MJ-005",
@@ -9743,9 +10276,9 @@
       "title": "開発仕様書②〜⑦・課題管理表を実装記録から後埋め",
       "task": "requirements.jsonの各アプリの②basicDesign〜⑦releaseと、tasks.jsonの各タスクのissues(課題管理表)を、各リポジトリのREADME・tasks.json・concept-log.json・git log・error-log.json等を根拠に後埋めする。根拠のない項目は「記録なし」。approvedAtは空、backfilledAtを付ける(2026-09-27の①要件定義後埋めと同じ方式)。",
       "note": "2026-12-30、マネージャールーム経由のユーザー指示「開発仕様書があると思うんだけど、今までの実装記録から、各アプリの内容を埋めてほしいんだけどできる？課題管理表も含めてやってほしい。可能だったら別のルーム作ってそこで更新してほしい」。決定済み: 目的=今後の改修の参考/動いている主要アプリから順に/根拠なしは「記録なし」/作業場所=専用ルーム(都度記録)。12/30 21時台のユーザー選択: 1回目=主要4アプリ(progress-tracker-dashboard③〜⑦・servicenow-sub-agent・study-app・claude-voice-bridge)/mirai-journalは別ルームが記入済みの②〜④に触らず⑤〜⑦だけ埋める/2回目以降=Knowledge-Dashboard・English-Speaking-App・kizashi→supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction→廃止・未着手(ai-research-radar・usage-tracker・English-LevelUp-Reader)。対象外: ai-lab(記入済み)・sn-check-knowledge(構想ルーム作業中)。",
-      "detail": "【1回目(12/30)】主要4アプリ+ai-labの一部。調査はresearchサブエージェント4体を並列(アプリごとに独立のため)、書き込みは司令塔がPython。①開発仕様書: progress-tracker-dashboard(②n=12・③〜⑦)、servicenow-sub-agent・study-app・claude-voice-bridge(②〜⑦、各56項目)を記入(93d1690)。各回答末尾に出典、根拠なしは「記録なし」、status=対応中・backfilledAt=2026-12-30・approvedAtは空。PTDは②n=12が空欄で③以降が画面に出ない状態だったのを解消。ai-labの③#2・④#9(11/21追加項目)も記入し、非表示だったデザイン設計を表示させた(cb11b26、ユーザー了承)。②課題管理表(dcd8680): 過去の問題79件をISS-080〜158として該当タスクへ登録、紐付け先の無い課題用に記録用タスクSTU-005・CVB-008・PTD-180を新設(ユーザー選択)、調査中に見つかった現在の問題5件をISS-159〜163(未対応)で登録、ISS-033・036・046を記録に合わせ解決済みに更新(ユーザー了承)。 ③ai-labの調査で、決定済みのNGワード判定・スパム検知Routine・管理者削除が未実装と判明し、ユーザー指示でISS-164(AIL-001、未対応)として登録。",
+      "detail": "【1回目(12/30)】主要4アプリ+ai-labの一部。調査はresearchサブエージェント4体を並列(アプリごとに独立のため)、書き込みは司令塔がPython。①開発仕様書: progress-tracker-dashboard(②n=12・③〜⑦)、servicenow-sub-agent・study-app・claude-voice-bridge(②〜⑦、各56項目)を記入(93d1690)。各回答末尾に出典、根拠なしは「記録なし」、status=対応中・backfilledAt=2026-12-30・approvedAtは空。PTDは②n=12が空欄で③以降が画面に出ない状態だったのを解消。ai-labの③#2・④#9(11/21追加項目)も記入し、非表示だったデザイン設計を表示させた(cb11b26、ユーザー了承)。②課題管理表(dcd8680): 過去の問題79件をISS-080〜158として該当タスクへ登録、紐付け先の無い課題用に記録用タスクSTU-005・CVB-008・PTD-180を新設(ユーザー選択)、調査中に見つかった現在の問題5件をISS-159〜163(未対応)で登録、ISS-033・036・046を記録に合わせ解決済みに更新(ユーザー了承)。 ③ai-labの調査で、決定済みのNGワード判定・スパム検知Routine・管理者削除が未実装と判明し、ユーザー指示でISS-164(AIL-001、未対応)として登録。 【2回目(12/30)】開発仕様書: mirai-journal(デザイン設計・⑤〜⑦、②〜④は別ルーム記入済みのため触らず)、Knowledge-Dashboard・English-Speaking-App・kizashi(②〜⑦)を記入(8d9a7bf)。課題: 過去の問題56件と現在の問題4件をISS-165〜224として登録、記録用タスクESA-004を新設、ISS-004・006・011・013を解決済みに更新(いずれもユーザー選択)。",
       "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/dashboard.html",
-      "nextAction": "ユーザー確認待ち: 1回目の内容確認。その後2回目(mirai-journal⑤〜⑦→Knowledge-Dashboard・English-Speaking-App・kizashi)。",
+      "nextAction": "ユーザー確認待ち: 1回目・2回目の内容確認。その後3回目(supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction)。",
       "checkHistory": [
         {
           "date": "2026-12-30",
@@ -9960,6 +10493,52 @@
       "task": "PTD-179の課題管理表後埋めで見つかった、progress-tracker-dashboardの過去の不具合・教訓のうち、関係するタスクがtasks.jsonに無いものをまとめて保持する記録用タスク。",
       "note": "2026-12-30、PTD-179でユーザー選択「アプリごとに記録用タスク」(紐付け先の無い課題の置き場)。",
       "detail": "PTD-179の調査(researchサブエージェント)で、各課題の出典(コミット・README・concept-log等)を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
+    },
+    {
+      "id": "ESA-004",
+      "repo": "English-Speaking-App",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-199",
+          "title": "iPhone Safariで音声認識の精度が悪い",
+          "content": "自作アプリ(当時のindex.html、現app.html)はブラウザ標準の音声認識(SpeechRecognition/webkitSpeechRecognition)を使っており、コード中に「Chrome推奨」の警告がある。ユーザーからiPhone Safariでの認識精度が悪いと指摘があった(関連タスク: ELR-001)",
+          "createdAt": "2026-09-06",
+          "status": "未対応",
+          "resolution": "English-Speaking-App側での対応は記録なし。別アプリEnglish-LevelUp-Reader(ELR-001)では、この経験から標準の音声認識を採用せず、ブラウザ内Whisper方式を試す方針にした。iPhone両対応をうたう改修では標準の音声認識だけに頼らないこと(記録はELR-001にあり、ESAのタスクには無いためtaskIdはELR-001とした)(出典: tasks.json ELR-001 note(2026-09-06)、app.html「Chrome推奨」・SpeechRecognition判定)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-200",
+          "title": "作業環境からgithub.ioの公開ページを確認できない",
+          "content": "Claudeの作業環境のネットワーク制限でgithub.ioドメインへ直接アクセスできず、公開中のEnglish-Speaking-Appのページ内容を検証できなかった(ダッシュボードへの埋め込みはURL設定までしか確認できていない)。また、ローカル確認時のconsole.errorはGoogle Fonts等の外部CDNへの接続拒否によるもので、コードの不具合ではない(関連タスク: PTD-086)",
+          "createdAt": "2026-10-18",
+          "status": "保留",
+          "resolution": "ローカル静的サーバー+Playwrightで代わりに確認している。公開ページ自体の確認はユーザーの実機に頼る。フォントCDNのエラーを不具合と誤認して直そうとしないこと(出典: tasks.json PTD-086 detail、ESA-001 detail【検証】)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-223",
+          "title": "app.htmlのGroqモデル一覧に提供終了の可能性があるモデルが入っている",
+          "content": "app.htmlのGROQ_MODELS(685行目)に'llama-3.3-70b-versatile','llama3-70b-8192','llama3-8b-8192'が入っている。外部の検索結果ではllama3系2つは2025-08-30停止とされ、llama-3.3-70b-versatileも提供終了とする第三者記事があるが、Groq公式の非推奨ページは作業環境から読めず未確認。事実なら、Groqを使う判定機能がすべてAPIエラーになっている恐れがある。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。まずGroq公式の非推奨ページで現状を確認し、実際に動くかを確かめる。(出典: English-Speaking-App app.html GROQ_MODELS、https://console.groq.com/docs/deprecations は未読)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-30",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、English-Speaking-Appの過去の不具合・教訓のうち、関係するタスクがEnglish-Speaking-App側に無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-30、PTD-179でユーザー選択「記録用タスクを作る」(1回目のSTU-005等と同じ方式)。",
+      "detail": "PTD-179の調査で、各課題の出典を確認して登録。",
       "output": null,
       "nextAction": "ユーザー確認待ち(課題の内容確認)。"
     }
