@@ -984,7 +984,7 @@
         {
           "n": 4,
           "question": "使用する機器・提供形態(Web/ローカル/拡張機能)・他アプリとの併用有無",
-          "answer": "PC/スマホ両対応のWebアプリ(ブラウザのみで完結)。claude-voice-bridge(面談トランスクリプトの取得元)・Claude Code(分析・JSON書き込み担当)と連携する"
+          "answer": "PC/スマホ両対応のWebアプリ(ブラウザのみで完結)。claude-voice-bridge(面談トランスクリプトの取得元)・Claude Code(分析・JSON書き込み担当)と連携する 【2026-12-30更新】PC・iPhone両対応(GitHub Pagesで公開: https://gurii-gabreh.github.io/mirai-journal/)。2026-12からGoogle Apps Script(GAS)Webアプリを追加し、画面からの保存とGoogleカレンダー連携に使う。ジャーナル専用ルーム(Claude Code)は記録・分析・同期の呼び出しを担当。"
         },
         {
           "n": 5,
@@ -994,17 +994,17 @@
         {
           "n": 6,
           "question": "主要機能(MVP・最初に欲しい機能の一覧)",
-          "answer": "ジャーナル履歴閲覧・目標管理(進捗表示)・自己分析結果表示・週次レポート表示・トレンド/キャリア候補表示(いずれも閲覧専用、書き込みはClaude Code経由)"
+          "answer": "ジャーナル履歴閲覧・目標管理(進捗表示)・自己分析結果表示・週次レポート表示・トレンド/キャリア候補表示(いずれも閲覧専用、書き込みはClaude Code経由) 【2026-12-30更新】閲覧系に加えて、入力系を追加: ①ジャーナル入力(5つの欄・ルーティンのチェック・明日やること、MJ-005)②タスク入力(月カレンダー→日付ごとの入力画面、追加・編集・完了・終日、Googleカレンダーへ自動登録、タスク一覧=完了以外/完了/全部)③ルーティン(毎日のチェック、タスク入力とジャーナル入力で両方向に連動)④ルーティン集計(週・月の達成率と日ごとの達成数のグラフ)⑤ChatGPT面談・手入力の【ジャーナル記録】を専用ルームに貼って記録(MJ-004)。"
         },
         {
           "n": 7,
           "question": "使うデータ(何を、どこに保存するか)",
-          "answer": "data/journals.json(ジャーナル本文+AI分析結果)・data/profile.json(目標/強み/キャリア候補/トレンド集計)。GitHubリポジトリ内のJSONが正本"
+          "answer": "data/journals.json(ジャーナル本文+AI分析結果)・data/profile.json(目標/強み/キャリア候補/トレンド集計)。GitHubリポジトリ内のJSONが正本 【2026-12-30更新】data/tomorrow-tasks.json(タスク: 日付・時間(空=終日)・やること・状態・カレンダー予定ID・記録元)、data/routine-log.json(ルーティンの毎日の○×)、data/profile.jsonのroutineItems(ルーティン一覧)を追加。journals.jsonは画面からの手入力(source=manual)も追記される。"
         },
         {
           "n": 8,
           "question": "技術選定の希望・制約",
-          "answer": "既存の静的HTML/CSS/JS構成を踏襲(フレームワーク無し)。GASデプロイ不要・APIキー不要という制約が今回新たに加わった"
+          "answer": "既存の静的HTML/CSS/JS構成を踏襲(フレームワーク無し)。GASデプロイ不要・APIキー不要という制約が今回新たに加わった 【2026-12-30更新】「GASデプロイ不要」の制約は、MJ-005(画面から保存+Googleカレンダー登録、2026-12-19ユーザー決定「カレンダー登録=GAS」)で見直し、GASを1つ追加した。GitHubトークンと合言葉はGASのスクリプトプロパティにのみ置く(公開リポジトリには置かない)。APIキー・有料サービスは引き続き使わない。"
         },
         {
           "n": 9,
@@ -1018,10 +1018,143 @@
         }
       ],
       "approvedAt": "2026-10-04T04:31:58.780163+00:00",
-      "backfilledAt": null,
-      "note": "2026-10-04、ユーザーとの実際の相談(mirai-journal全面改修の設計議論)を踏まえてマネージャールームが標準10項目の回答を下書きし、ユーザーが内容を確認・承認(「問題なし」)した上で記録。他12件(REQ-PTD-001等)と異なり、README等からの一方的な遡及作成ではなく、ユーザー承認を経ているためapprovedAtを設定した。",
+      "backfilledAt": "2026-12-30T11:53:04+00:00",
+      "note": "2026-10-04、ユーザーとの実際の相談(mirai-journal全面改修の設計議論)を踏まえてマネージャールームが標準10項目の回答を下書きし、ユーザーが内容を確認・承認(「問題なし」)した上で記録。他12件(REQ-PTD-001等)と異なり、README等からの一方的な遡及作成ではなく、ユーザー承認を経ているためapprovedAtを設定した。 【2026-12-30】MJ-004・MJ-005の実装内容を、要件定義の更新(#4・#6・#7・#8に追記)と基本設計・機能要件・詳細設計(実装からの遡及記録)として反映。ユーザー指示「今までの内容をすべて開発仕様書に反映して」。",
       "issueLog": [],
-      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。"
+      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "ブラウザ(PC/iPhone)→GitHub Pagesの静的サイト(HTML/CSS/JS、フレームワーク無し)。閲覧はGitHub上のJSON(raw.githubusercontent.com)またはGAS経由で読む。保存はGAS Webアプリ(doPost、自分として実行・全員がアクセス可)へ送り、GASがGitHub Contents APIでJSONを書き換え、CalendarAppでGoogleカレンダー(GASを公開したアカウントの既定のカレンダー)を更新する。ジャーナル専用ルーム(Claude Code、クラウド)はGitから直接JSONを更新し、カレンダー反映が必要なときはGASの同期を呼ぶ。分析はCodex→Claude確認。"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "表示: index.html・pages/*.html(閲覧専用)。入力: pages/journal-input.html(ジャーナル入力)、pages/tasks.html(タスク入力)、pages/routine-stats.html(ルーティン集計)。保存・カレンダー: gas/Code.gs。記録・分析: ジャーナル専用ルーム(【ジャーナル記録】・日報・写真の読み取り・「【明日やること】〇〇 15時」の追加・同期の呼び出し・Codex分析)。"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング=GitHub Pages(無料、mainへのpushで自動公開)。バックエンド=GAS(無料枠: 無料アカウントでカレンダー予定作成5,000件/日・URL Fetch 20,000回/日、公式Quotasページで確認)。CI/CDはGitHub Pagesの標準デプロイのみ。監視・ログはGASの「実行数」画面とGitHubのコミット履歴(保存ごとに1コミット)。費用0円。"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "①本物のGASに対するPlaywright確認(接続設定・データ読み込み・ルーティン表示・集計)②GASの自動テスト(selfTest: 本物のカレンダーにテスト予定を作り、時間変更・終日・✅・削除の見分けを確かめて必ず消す。テスト用の鍵TEST_KEYが必要)③確認用の読み取り(calendarCheck)で予定が本当にあるかを確認。"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "js/data.js(閲覧用の読み込み)・js/app.js(ダッシュボード)・js/tasks.js(タスク入力)・js/journal-input.js(ジャーナル入力)・js/routine.js(ルーティンの共通部品: 読み込み・記録・設定モーダル)・js/routine-stats.js(集計)・gas/Code.gs(保存・カレンダー・確認・自動テスト)・gas/appsscript.json(タイムゾーンAsia/Tokyo、OAuthスコープ=calendar・script.external_request、urlFetchWhitelist=api.github.com)。"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "GitHub Contents API(GET/PUT、更新は版shaが必須・不一致は409、fine-grainedトークンのContents読み書き権限、mirai-journalのみ)。Google CalendarApp(createEvent/createAllDayEvent/getEventById/getEvents/setTitle/setTime/setAllDayDate/deleteEvent)。いずれも無料。"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "画面→GAS: fetchでPOST(Content-Typeを付けずtext/plain=事前確認なし)、本文JSON{passphrase, action, baseSha, …}。action: add/edit/setStatus/syncCalendar(合言葉不要)/addJournal/saveRoutine/setRoutine/selfTest(TEST_KEY)。GET: 一覧(既定)・action=routine・action=calendarCheck。応答はscript.googleusercontent.comへ転送される(公式Content Service)。ルームからの呼び出しは curl -sL --data(-X POSTは付けない)。GASの応答にはAccess-Control-Allow-Origin: *が付くことを実測で確認。"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "journals.json(entries: id・date・source(gemini/chatgpt/manual)・rawTranscript・dailyReport・habits[{name,done}]・goalIds・analysis)。profile.json(goals・strengths・careers・trends・routineItems)。tomorrow-tasks.json(tasks: id・date・time(空=終日)・title・status(未完了/完了)・calendarEventId(iCalUID)・calendarDoneMarked・source(screen/room/journal)・createdAt・completedAt)。routine-log.json(days[日付][ルーティン名]=true/false)。更新頻度・書き込み方式で分割(ルール29)。"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "左のメニュー: ダッシュボード→ジャーナル一覧→ジャーナル入力→タスク入力→ルーティン集計→目標一覧→自己分析→トレンド記録→キャリア候補→週次レポート→このアプリについて。タスク入力=月カレンダー(タスクがある日は色付き、全部の日をクリック可)→日付を押すと入力画面(ルーティン・やることを追加・その日のタスク表、時間順)、カレンダー画面の一番下にタスク一覧。ジャーナル入力・タスク入力のヘッダーに「設定」(ルーティンの追加・削除モーダル)。スマホでは表をカード表示にし横スクロールを出さない。"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "Playwright(PC 1280px/iPhone 13)で各ページの操作を確認(GASはモックと本物の両方)。GASのロジックはNode上のモック(CalendarApp・UrlFetchApp・Utilities等)で確認。確認スクリプトはルームの作業用フォルダにあり、リポジトリには入れていない。"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "要件を満たすか: 画面からの保存がGitHubとカレンダーに反映され、ルームからの記録も同じデータに入ること。運用・保守: 費用0円、鍵はGASのみ、保存ごとにコミットが残り戻せること、日本語が化けないこと(CL-053)、複数端末で上書きしないこと(CL-072)。"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "GitHub Pages・GAS・Googleカレンダーの標準機能だけで構成。カレンダーの「完了」はGoogleカレンダーに標準の完了状態が無いため、予定名を「✅〇〇→完了」にする方式(ユーザー指定)。カスタマイズ(GASの自作)は2026-12-19にユーザーがGAS方式を選択し承認済み。"
+          }
+        ],
+        "status": "対応中",
+        "note": "実装後の遡及記録(2026-12-30、ジャーナル専用ルームで実装内容から記録。ユーザー指示「今までの内容をすべて開発仕様書に反映して」。根拠: mirai-journalのコミット 738e78e〜8768f6f、README.md、docs/tomorrow-tasks-setup.md)"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "通知はGoogleカレンダーの予定として届く(カレンダー側の通知設定に従う)。アプリ独自の通知は無し。"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "AIの操作: ジャーナル専用ルームは貼られた内容をそのまま記録し、分析はCodex→Claude確認。写真の読み取りは内容をユーザーに見せて確認してから記録。タスクstatusの完了はユーザー確認後(ルール30)。"
+          }
+        ],
+        "status": "対応中",
+        "note": "実装後の遡及記録(2026-12-30、ジャーナル専用ルームで実装内容から記録。ユーザー指示「今までの内容をすべて開発仕様書に反映して」。根拠: mirai-journalのコミット 738e78e〜8768f6f、README.md、docs/tomorrow-tasks-setup.md)"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "js/tasks.js(カレンダー描画・入力画面・行の組み立てrowHtml・タスク一覧と切り替え・接続の設定と結果表示)、js/journal-input.js(5つの欄を【見出し】付きの1つの文章にまとめる・明日やること行・目標)、js/routine.js(Routine.load/setCheck/initModal)、js/routine-stats.js(期間計算・達成率・日ごとの棒・表・ツールチップ)、gas/Code.gs(doGet/doPost・addJournal_・saveRoutine_・setRoutine_・routineGet_・calendarCheck_・selfTest_・getLiveEvent_・createEvent_・setEventTime_・applyMark_)。"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "保存: GitHubから最新を読む→(タスクは画面の版shaと一致を確認)→カレンダー操作→GitHubへ書き込み。書き込みが409(衝突)なら作った予定を消し、変えた予定名・日時を元に戻す。予定が本当にあるかは、getEventByIdで取れても、その日の前後のgetEventsに入っているかで確かめ、無ければ作り直す(カレンダー側で削除した予定もgetEventByIdで取れてしまうことを実測で確認)。同期(syncCalendar)は予定IDが無い/削除済みのタスクを作り直し、完了と予定名のずれを直す。反映0件なら書き込まない。ジャーナル入力: 同じ日は日報欄に追記、習慣は同名を上書き、明日やることは翌日のタスクとして登録、今日やったことはroutine-log.jsonにも反映。集計: 週は月曜はじまり、達成率=今日までの日数のうち○の日数(記録の無い日は未実施)。"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "時間は「HH:MM」または空(終日)。日付はYYYY-MM-DD。日時は日本時間(+09:00)を明示してDateを作る。応答JSON{ok, message, sha, data}/{ok:false, error: unauthorized|conflict|invalid|not_found|failed|tasks_failed}。"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "基本設計#8のとおり。版(sha)はGitHub Contents APIのものを使う。localStorage(端末ごと): miraiJournal.gasUrl・miraiJournal.passphrase・miraiJournal.taskFilter・miraiJournal.statsPeriod。"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "タスク表の列: 日付/やること/時間(終日)/状態(チェック)/カレンダー(未登録・登録済み・✅反映済み・要更新)/編集。ルーティンはチェック欄の横並び。集計は1系列のため単色(サイトのアクセント青)・凡例なし・値を棒の横に直接表示、日ごとの棒は触れると内訳、「表で見る」あり。"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "合言葉違い→「合言葉が違います」。衝突→最新を表示し直して再操作を案内。GAS接続失敗→「接続できませんでした。URLを確認」。ジャーナルは保存できたがタスク登録に失敗→その旨を表示し、作った予定は消す。"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "GASのモックテスト(タスク約30項目・ジャーナル/ルーティン約20項目)と画面テスト(PC/iPhone)。本物ではselfTest(8項目)とcalendarCheckを使う。"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "実際のデータ(GitHubのコミット・calendarCheckの結果)とユーザーのカレンダー表示が一致するか。"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "AIの操作ログ: ルームの記録・同期はすべてGitのコミットとして残る(コミットメッセージに日付・記録元)。GASの保存も1回ごとにコミット(「(画面から)」の表記。ルームからの同期も同じ表記になる点は今後直す)。"
+          }
+        ],
+        "status": "対応中",
+        "note": "実装後の遡及記録(2026-12-30、ジャーナル専用ルームで実装内容から記録。ユーザー指示「今までの内容をすべて開発仕様書に反映して」。根拠: mirai-journalのコミット 738e78e〜8768f6f、README.md、docs/tomorrow-tasks-setup.md)"
+      }
     },
     {
       "id": "REQ-ESA-001",

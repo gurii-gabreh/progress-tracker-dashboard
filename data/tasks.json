@@ -8907,15 +8907,22 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "date": "2026-12-27",
+          "title": "別ファイルに登録した格言をランダム表示",
+          "detail": "ユーザー要望「別ファイルに登録した格言をランダムで表示するようにしたい。そっちのサイトを作ってから連携するが、課題として明記しておいて」。格言サイト作成後に連携(未着手)。",
+          "status": "未着手"
+        }
+      ],
       "id": "MJ-005",
       "repo": "mirai-journal",
-      "status": "検討中",
-      "title": "「明日やること」表+Googleカレンダー登録+完了チェック",
+      "status": "対応中",
+      "title": "タスク入力+Googleカレンダー登録+完了チェック、ジャーナル入力、ルーティン集計",
       "task": "ジャーナルに「明日やること」を自分で追加でき(画面・専用ルームの両方)、GAS経由でGoogleカレンダーに予定を登録し、完了を表で付けられるようにする",
       "note": "12/19ユーザー「自分でタスク追加できるようにしたい」「明日やることを追加してGoogleカレンダーにタスクを追加できないか」「タスク完了したら明日やること欄側に完了としたい」「明日やることは表形式で一覧にしたい」。",
-      "detail": "決定(12/19 AskUserQuestion): 完了は画面クリックと専用ルーム送信の両方/カレンダー登録はGAS/PC・スマホ両対応。現状確認: journals.jsonに構造化された明日やることは無く(【明日の目標】は文章、habitsは{name,done})、gas/も無い(画面は閲覧専用)。設計案: journals.jsonの各日にtomorrowTasks(やること・時間・状態・カレンダー予定ID)、表(日付/やること/時間/状態/カレンダー)+入力欄・保存ボタン、GASでJSON書き込み+CalendarApp.getDefaultCalendar().createEvent(公式リファレンスで確認、時刻はAsia/Tokyo)、合言葉はリポジトリに置かない。Googleカレンダーの予定には完了状態が無いため完了はジャーナル側で管理。Google Calendarコネクタ(公式、未接続)はGoogle Tasksへの登録機能が一覧に無かった。",
-      "nextAction": "専用ルーム(session_011sXeDp9xvpmKV2Xc1BsjDM)で実装中の想定。専用ルームが「何を確かめれば完成か」をユーザーに確認してから着手。GAS初回実行時のGoogleアカウント許可はユーザー作業。",
+      "detail": "決定(12/19 AskUserQuestion): 完了は画面クリックと専用ルーム送信の両方/カレンダー登録はGAS/PC・スマホ両対応。現状確認: journals.jsonに構造化された明日やることは無く(【明日の目標】は文章、habitsは{name,done})、gas/も無い(画面は閲覧専用)。設計案: journals.jsonの各日にtomorrowTasks(やること・時間・状態・カレンダー予定ID)、表(日付/やること/時間/状態/カレンダー)+入力欄・保存ボタン、GASでJSON書き込み+CalendarApp.getDefaultCalendar().createEvent(公式リファレンスで確認、時刻はAsia/Tokyo)、合言葉はリポジトリに置かない。Googleカレンダーの予定には完了状態が無いため完了はジャーナル側で管理。Google Calendarコネクタ(公式、未接続)はGoogle Tasksへの登録機能が一覧に無かった。 【12/27〜12/30 実装(ジャーナル専用ルーム)】738e78e 明日やること表+GAS+カレンダー登録/cb8775d 完了名「✅〇〇→完了」・0件同期は書き込まない/25c53c9「タスク入力」に改名・月カレンダー→日付で入力画面・「ジャーナル履歴」→「ジャーナル一覧」/107b03e 編集(やること・日付・時間)・ルームからの同期(合言葉不要)/aa4a41c ジャーナル入力ページ・いつもやること設定・メニュー順/c3d4301 ジャーナル入力を5つの欄・明日やることを翌日のタスクに・時間任意(終日)/1809660 確認用calendarCheck/9b97b0b 削除された予定の作り直し・「この端末に記憶」の結果表示・本物のカレンダーでの自動テスト/f2790bc タスク一覧(完了以外/完了/全部)/8768f6f ルーティン(タスク入力でもチェック・両方向連動・routine-log.json)・ルーティン集計ページ。詳細はREQ-MJ-001の基本設計・詳細設計。",
+      "nextAction": "ユーザー確認待ち: ①タスク入力でルーティンをチェック→ジャーナル入力・集計への反映 ②ジャーナル入力からの保存(明日やることのタスク・カレンダー登録)③iPhoneでの実際の保存。確認後に完了でよいか確認(ルール30)。",
       "checkHistory": [
         {
           "date": "2026-12-19",
@@ -8932,10 +8939,22 @@
         {
           "date": "2026-12-27",
           "summary": "ユーザー指示「ジャーナル専用ルームに依頼文を送って」により、12/20作成の依頼文をcreate_trigger→fire_trigger(SUCCEEDED、01:47:53Z)→delete_triggerで専用ルームへ送付(12/26の「自分で貼る」から変更)。"
+        },
+        {
+          "date": "2026-12-27",
+          "summary": "verify-first: 完成条件6項目を決め、静的チェックNG13件→実装後全OK、GASモック12項目・Playwright PC/iPhone全OK。GAS実機は未確認。"
+        },
+        {
+          "date": "2026-12-29",
+          "summary": "ユーザーがGASを準備・デプロイ。本物で保存→カレンダー登録・✅付け外しを確認(ユーザー目視+GitHub履歴)。以降、改名・カレンダー画面・編集・ジャーナル入力・終日を追加(各モック/画面テスト合格)。"
+        },
+        {
+          "date": "2026-12-30",
+          "summary": "「カレンダーに出ない」報告→確認機能で原因特定(カレンダー側で削除した予定もgetEventByIdで取れる)→getEventsで存在確認し作り直す修正。本物のカレンダーでの自動テスト8項目OK、削除済み2件を作り直しユーザー確認「OK治った」。タスク一覧・ルーティン・集計を追加、本物のGASで表示確認OK。ルーティンのチェックの本物での確認はユーザー操作待ち。"
         }
       ],
-      "output": null,
-      "updated": "2026-12-27"
+      "output": "mirai-journal: pages/tasks.html・journal-input.html・routine-stats.html、js/tasks.js・journal-input.js・routine.js・routine-stats.js、gas/Code.gs・appsscript.json、data/tomorrow-tasks.json・routine-log.json、docs/tomorrow-tasks-setup.md",
+      "updated": "2026-12-30"
     },
     {
       "category": "governance",
