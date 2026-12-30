@@ -253,7 +253,17 @@
               ]
             }
           ],
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-088",
+              "title": "タスク名の表記の違い(〜と~、全角と半角)でシートの行が消えずに残った",
+              "content": "依頼タスクタブのタスク名(人が入力)とtasks.jsonのタスク名(Routineが記入)で『〜』と『~』、全角『１』と半角『1』が食い違い、repo+taskの完全一致比較が失敗して、完了後も行が削除されなかった。",
+              "createdAt": "記録なし",
+              "status": "解決済み",
+              "resolution": "gas/Code.gsにnormalizeKey()(NFKC正規化+チルダの表記統一)を追加し、findRowの比較をこれ経由にした。名前の文字列で照合する仕組みを作るときは、正規化するか、ID(タスクID列)で照合する。GASは2026-11-22に廃止済み。(出典: README.md 引き継ぎ事項10、gas/Code.gs normalizeKey()・findRow())",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "PTD-009",
@@ -421,7 +431,17 @@
                   "summary": "gemini-monitorの依頼タスクタブに残留していた行が「GEM-005」として重複表示された事象の原因調査で発覚。mergeSheetTasksIntoViewの重複判定ロジックを修正し解消。"
                 }
               ],
-              "issues": []
+              "issues": [
+                {
+                  "id": "ISS-086",
+                  "title": "シートからの取り込みで、同じリポジトリの2件目以降のタスク配下と重複照合されず幽霊タスクが増えた",
+                  "content": "mergeSheetTasksIntoViewが、同じrepoの最初のトップレベルタスクとしか重複を照合していなかった。gemini-monitorのように同じrepoに複数のトップレベルタスクがあると、同名のタスクが重複して追加された(GEM-005として重複表示)。",
+                  "createdAt": "2026-08-05",
+                  "status": "解決済み",
+                  "resolution": "同じrepoの全トップレベルタスクを対象に重複を確かめるよう修正。現在はシート連携自体を廃止済み(SHEET_RETIRED)。(出典: tasks.json PTD-018 detail・checkHistory)",
+                  "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+                }
+              ]
             }
           ]
         }
@@ -2513,7 +2533,26 @@
         }
       ],
       "detail": "study-appは「問題文」列に図・表の画像を1枚添付できる(=IMAGE(\"url\")数式または素のURL)。ただし選択肢専用の画像枠は無く、選択肢は元画像に書かれていてもテキストとして書き起こす必要がある。推奨する入力方針: ①問題文列に画像の内容をテキストで書き起こす(空欄不可、図表の説明が難しければ簡潔な説明文でも可) ②問題文画像列に元画像のURLを貼り視覚的な補助として表示させる ③選択肢A〜J列に選択肢をテキストで書き起こす(4択ならA〜Dのみ埋めればよい、E〜Jは空欄で無視される) ④正解列は記号(A〜J)・数字(1〜10)・カナ(ア〜コ)・選択肢本文そのもの、いずれの表記でも認識される。本人確認済みで、追加の機能実装は不要と判断。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-120",
+          "title": "正解列の表記ゆれで正解が常にAと判定される",
+          "content": "スプレッドシートの正解列が「'B」「B.」・数字・選択肢本文などA〜Dの1文字と完全一致しない場合、一致しない値が無条件に1番目(A)扱いになり、アプリの正解判定が実際の正解と食い違っていた。",
+          "createdAt": "2026-07-23",
+          "status": "解決済み",
+          "resolution": "resolveAnswerIndex()で表記ゆれを吸収してから判定するよう修正(その後ア〜エ表記・10択にも対応)。2026-08-22に一括インポート機能自体を撤去済み。やってはいけないこと: 見つからない値を黙って先頭の選択肢へ置き換えるような処理。(出典: commit 58b701e・8ace7d1・0602eaa・e9ab15c、tasks.json STU-001 detail)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-123",
+          "title": "スプレッドシートの先頭アポストロフィ混入と、列位置固定の読み込み",
+          "content": "セルを文字列扱いにするための先頭の「'」が貼り付け時に混入し、画像URLが認識されず画像が出ない・選択肢に「'」が表示される不具合があった。また一括貼り付けは列を固定の位置番号で読んでいたため、列の追加・並べ替えのたびにコード修正が必要だった。",
+          "createdAt": "2026-08-22",
+          "status": "解決済み",
+          "resolution": "全列で先頭アポストロフィを除去し、列の読み込みを見出し名基準に変更した。同日、一括インポート機能自体を撤去済み(問題追加はClaude依頼に一本化)。(出典: commit 0b0d375・f5679e0・e9ab15c)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "gurii-gabreh/study-app (index.html: extractImageUrl/renderQuestionImage/parseBulkQuizRows)",
       "checkHistory": [
         {
@@ -2889,7 +2928,17 @@
         "上部タブバーにタブが5個になったことで発生した、5個目のタブ(🤖AI基本設定)が画面外に出て押せなくなる不具合を直す"
       ],
       "detail": "top-tab-barが720px幅・折り返し無しのflexで実装されており、タブ数が増えると収まりきらない分が画面外に押し出されクリック不能になっていた(ユーザーから「画面が見えるようにしろと言ったのに見えない」との指摘を受けた際の確認作業中に発見)。バーを横スクロール可能(overflow-x: auto)に変更して解消した。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-089",
+          "title": "上部タブが増えて画面からはみ出し、5つ目のタブが押せなくなった",
+          "content": "top-tab-barが720px幅・折り返し無しのflexで作られていたため、タブが増えた分が画面外に押し出され、クリックできなかった。",
+          "createdAt": "2026-08-11",
+          "status": "解決済み",
+          "resolution": "バーを横スクロールできるようにした(overflow-x: auto)。携帯幅では後にハンバーガーメニュー化(CL-022)。タブを増やすときは、PC幅・携帯幅の両方ではみ出さないかを確かめる。(出典: tasks.json PTD-033 detail・checkHistory)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "",
       "completedItems": [
         {
@@ -3710,7 +3759,35 @@
           "summary": "GitHub Actions実機でfastembed埋め込み生成(157チャンク)・vector-index.json更新まで確認、完了とした"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-083",
+          "title": "ナレッジ検索でGemini APIをユーザーへの事前確認なしに採用していた",
+          "content": "ベクトル検索の埋め込みを、外部AI企業のAPIキー登録が必要なGemini Embedding APIで設計していたが、APIキーが必要になる点をユーザーに事前確認していなかった(2026-08-23に指摘)。",
+          "createdAt": "2026-08-23",
+          "status": "解決済み",
+          "resolution": "APIキー・アカウント登録が要らないローカル埋め込みモデル(fastembed、paraphrase-multilingual-MiniLM-L12-v2)に切り替えた。外部サービスのキー登録・アカウント作成・費用が発生しうる技術を選ぶときは、着手前に必ずユーザーへ確認する(ルール9・10)。(出典: tasks.json PTD-044 detail、README.md「ナレッジのベクトル検索」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-084",
+          "title": "vector-index作成ワークフローが同時に2本動き、push競合で片方が失敗した",
+          "content": "workflow_dispatchで手動実行したのと同時にpushトリガーでも実行され、mainへの同時pushで片方が失敗した(データは正常に反映)。build-vector-index.ymlにはconcurrency(同時実行の制御)の設定が無く、tasks.json等を更新するたびに起動する。",
+          "createdAt": "2026-08-23",
+          "status": "保留",
+          "resolution": "このときは実害が無かったため、コード側の不具合ではないとして対応していない。同じファイルに書き込む自動処理が重なると競合しうることは、夜間記録Routineの点検(2分差で同じtasks.jsonへpush)でも指摘されている。(出典: tasks.json PTD-044 detail、.github/workflows/build-vector-index.yml、data/ai-config.json web.routineLoopReview.table(ルーム日次tasks.json記録のfindings))",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-085",
+          "title": "自動コミットの差分判定(git diff --quiet)は新規ファイルを見逃す",
+          "content": "別リポジトリ(servicenow-sub-agent)で、build-vector-index.ymlと同じ『git diff --quiet -- ファイル』の判定をまねたところ、初回に新しく作ったファイルを『変化なし』と誤判定し、2,363件のデータがpushされなかった。build-vector-index.ymlは対象ファイルが既に追跡済みなので今は起きていないが、同じ書き方のまま残っている。",
+          "createdAt": "2026-09-02",
+          "status": "未対応",
+          "resolution": "今は実害なし(潜在的な危険として記録)。この書き方を、まだ存在しないファイルを新しく作るワークフローに流用してはいけない。その場合はgit addの後にgit diff --cached --quietで判定する。(出典: concept-log CL-016、.github/workflows/build-vector-index.yml『Commit and push if changed』ステップ)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "progress-tracker-dashboard",
@@ -3744,7 +3821,17 @@
           "summary": "worker-room方式の段階的廃止方針の決定に伴う当面の緩和策として、許可リスト修正(data/claude-permissions.json)を実際に稼働実績のある2リポジトリ(servicenow-sub-agent、Text-Extraction)へ展開し、commit・push済み(enabledPluginsは維持)。残り5リポジトリ(kizashi・supermarket-price-tracker・gemini-monitor・ai-research-radar・Knowledge-Dashboard・study-app)は未展開。またText-Extractionはデフォルトブランチがmainではなくclaude/app-creation-resources-eenb15のため、scripts/sync_claude_permissions.pyのTARGETS辞書(ref=main前提)にそのまま追加しても自動同期は失敗する見込みで、対応するには同スクリプトへブランチ指定機能を追加する必要がある(未実装)。 【2026-09-06追記・完了】ユーザー指示「全て実施して」を受け、残り6リポジトリ(kizashi・supermarket-price-tracker・gemini-monitor・ai-research-radar・Knowledge-Dashboard・study-app)にも展開完了。ai-research-radarは.claude/settings.json自体が無かったため新規作成、他は既存のenabledPlugins設定を維持したままpermissions.allowを追加した。Text-Extraction・Knowledge-Dashboardはデフォルトブランチがmainでないため、scripts/sync_claude_permissions.pyのTARGETSにbranch指定を追加して対応した(それぞれclaude/app-creation-resources-eenb15、claude/spreadsheet-list-dashboard-te7yvs)。これで管理対象の全9リポジトリ(progress-tracker-dashboard含む)への展開が完了した。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-081",
+          "title": "許可リストが古いツール名のままで、定期実行の作成等が『承認が必要』で即時に止まった",
+          "content": "get_session・create_trigger・fire_trigger等を呼ぶと『MCP tool call requires approval』が即座に返って実行されなかった。ユーザーの画面には承認のポップアップが出ないため、人が承認して解消することもできなかった。manager-room→作業ルーム、作業ルーム→manager-roomの両方向で起きた。原因は、.claude/settings.jsonの許可リストが旧ツール名(mcp__Claude_Code_Remote__*)のままで、今のツール名と一致していなかったこと。",
+          "createdAt": "2026-08-29",
+          "status": "解決済み",
+          "resolution": "許可リストを今のツール名に更新し(ba2b26e)、新しいセッションで4つの操作が止まらないことを確認。data/claude-permissions.jsonを正本にして全リポジトリへ配る仕組みも作った(PTD-059)。ツール名が変わると同じことが起きうるので、『承認が必要』で止まったらまず許可リストの名前を疑う。なお、PTD-045の元の発端(Drive閲覧での承認待ち)の再現条件は未特定のまま。PTD-067の拒否(ISS-029/051)は、許可リストに登録済みでも起きた別件。(出典: tasks.json PTD-045 checkHistory 2026-08-29〜09-06、PTD-059 detail)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "progress-tracker-dashboard",
@@ -3780,7 +3867,17 @@
           "summary": "create_trigger(persistent_session_id指定)+fire_trigger+delete_triggerの手順で、休止中worker-roomへの指示配信に成功。今後の標準手順としてclaude-core-rules.md(ルール19)・ai-config.jsonに記録した。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-082",
+          "title": "休止中(IDLE)のルームにはセッション間メッセージが届かない",
+          "content": "CCRの既存セッションが休止中になると、SendMessageで宛先として認識されず、追加の指示が届かなかった。通信のブロックや承認待ちとは別の、届く・届かないの問題。",
+          "createdAt": "2026-08-29",
+          "status": "解決済み",
+          "resolution": "create_trigger(persistent_session_idを指定した1回限りの実行)に指示を積み、fire_triggerですぐに発火させ、届いたらdelete_triggerで片付ける手順で回避し、ルール19・ai-config.jsonに標準手順として記録した。うまく届かないときは、無理をせずユーザーに中継を頼む(ルール19)。ISS-024(委譲手段が見つからなかった)の後に見つかった回避策。(出典: tasks.json PTD-052 detail・checkHistory、concept-log CL-006)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "servicenow-sub-agent",
@@ -3905,11 +4002,49 @@
                 }
               ],
               "output": "正しいURLは`https://www.architecture-weekly.com/feed`(www付き、Substackカスタムドメイン)。実地検証でHTTP 200・RSS 2.0を確認し、PTD-048側へ反映済み(commit 4858c47)。",
-              "issues": []
+              "issues": [
+                {
+                  "id": "ISS-104",
+                  "title": "Architecture Weeklyの候補URLが2つとも取得できなかった",
+                  "content": "候補URL(architecture-weekly.com/feed=接続失敗、Substack版=CloudflareのBot対策でHTTP 403)がどちらも使えず、採用を保留して相談事項にした。",
+                  "createdAt": "2026-08-30",
+                  "status": "解決済み",
+                  "resolution": "ユーザーの調査で正しいのは『www』付きのhttps://www.architecture-weekly.com/feedと判明し、実地確認(HTTP 200・RSS 2.0)の上で採用。推測でどちらかに決めなかった。(出典: tasks.json PTD-056 note・checkHistory、PTD-048 checkHistory 2026-08-31、commit 4858c47)",
+                  "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+                }
+              ]
             }
           ],
           "detail": "ServiceNow PDIにAI研究情報源(arXiv/Hacker News/Blog RSS)のREST Messageを作成・拡張するタスク。当初の4情報源(arXiv/Hacker News/OpenAI Blog/Hugging Face Blog)に加え、追加候補6件(MIT Technology Review AI/MarkTechPost/ByteByteGo/InfoQ/Martin Fowler blog/Architecture Weekly)を実地検証した上で拡張し、最終的に11情報源体制とした。Atom形式のリンク抽出で全件スキップになる潜在バグ(CL-013)の発見・修正、Anthropic Blog(公式RSS不在、CL-009)の除外判断、Architecture Weekly(PTD-056で正しいURLを確定)など複数の実装判断を経ている。2026-09-01にdry_run=falseでServiceNow PDIへ実際に反映済み(2026-09-06にAnthropic向け2情報源をさらに追加)。",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-102",
+              "title": "Atom形式のフィードでURLが取れず全件が黙ってスキップされるところだった",
+              "content": "Martin Fowler blog(Atom形式)追加時、既存のリンク抽出が<link>本文</link>形式しか想定しておらず、Atomの<link href=\"...\"/>からURLが取れない。そのままだと全記事のURLが空→重複キーが空→全件スキップで、エラーも出ない状態になるところを、実機投入前のコードレビューで発見。",
+              "createdAt": "2026-08-30",
+              "status": "解決済み",
+              "resolution": "extractAttr()を追加し、<link>本文→<link href>属性→<guid>の順に探すよう修正、モックでRSS/Atom両方を確認。やってはいけないこと: 新しい形式のフィードを、既存の抽出処理がそのまま使えるか確かめずに追加する。(出典: concept-log CL-013、tasks.json PTD-048 note(2026-08-30追記)、commit f85852d、scheduled_job_ai_research_fetch.js fetchBlogRss)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-103",
+              "title": "Anthropic Blogの公式RSSが存在しなかった(推測URLで採用していた)",
+              "content": "当初、一般的な慣習から推測したURL(https://www.anthropic.com/rss.xml)を情報源にしていたが、GitHub Actionsでの実地確認でHTTP 404。Anthropicは公式RSSを提供していなかった。",
+              "createdAt": "2026-08-29",
+              "status": "解決済み",
+              "resolution": "ユーザー承認で情報源から除外し、作成済みの設定はREMOVED_METHODSで自動削除。非公式の第三者ミラーは継続性・正確性の不安から採用しない。代替としてclaude-codeのReleases Atom(2026-09-06)とAnthropic News生HTMLを追加。やってはいけないこと: URLを推測で書いて実在確認せずに使う。(出典: concept-log CL-009、tasks.json PTD-048・PTD-050 checkHistory 2026-08-29、commit c25fc8f・d3bed52・cfe2605)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-108",
+              "title": "PDIの休止(ハイバネーション)でOAuthトークン取得がHTTP 502になり反映できなかった",
+              "content": "Anthropic向け2情報源をPDIへ反映しようとした際、PDIがOAuthトークン取得時にHTTP 502を返し続け、dry_run=falseの反映が2回失敗した。",
+              "createdAt": "2026-09-06",
+              "status": "解決済み",
+              "resolution": "ユーザーがPDIを起こし直した後に再実行して成功。一時診断スクリプト(tmp_list_current_sources.mjs)で休止状態を確認し、確認後に削除した。(出典: tasks.json PTD-048 checkHistory 2026-09-06(2件)、commit 6396325・425bac4・b57048a)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "repo": "servicenow-sub-agent",
@@ -3972,7 +4107,17 @@
             }
           ],
           "detail": "ServiceNow PDI上で情報源URL・レスポンス形式を実機検証するタスク(worker-room環境自体はネットワーク制約で直接検証不可のため)。GitHub Actionsのverify-source-urlsジョブで情報源URLの生存確認を行い、ServiceNow PDI上のBackground Scriptsでの手動実行によりu_ai_research_itemへ実データ2039件が正しく書き込まれることを確認した。u_published_atが空欄になる既知の不具合(日付形式の不一致でServiceNow側が無言で空欄にする挙動)も原因判明・修正・既存データのバックフィルまで完了させた(concept-log.jsonのCL-010参照)。",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-101",
+              "title": "公開日(u_published_at)が常に空欄になっていた",
+              "content": "情報源ごとに日付の形式が違う(arXiv/HN=ISO8601、ブログRSS=RFC822)のに、文字列のままServiceNowの日付型へ入れていたため、形式が合わずエラーも出ないまま空欄で保存されていた(2039件中2019件が空欄)。",
+              "createdAt": "2026-08-29",
+              "status": "解決済み",
+              "resolution": "toGlideDateTimeString()で一度Dateに通してUTCの『yyyy-MM-dd HH:mm:ss』に変換してから入れるよう修正し、既存分はbackfill_published_at.jsで2009件を埋めた。やってはいけないこと: 外部から取った日付文字列をServiceNowの日付型へそのまま代入する。(出典: tasks.json PTD-050 checkHistory、concept-log CL-010、commit 18b0977、servicenow/backfill_published_at.js)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "PTD-057",
@@ -4069,7 +4214,17 @@
               "summary": "12/09の同期ワークフローも他リポジトリ分が失敗(期限切れが原因とみられる)。ルーム作り直しに伴い計画タブの#5・#20をこのタスクに統合。"
             }
           ],
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-080",
+              "title": "CROSS_REPO_PATが期限切れで他リポジトリへのCLAUDE.md配布が失敗し続けている",
+              "content": "sync-claude-md.ymlの実行で、CROSS_REPO_PATが401エラーになり、progress-tracker-dashboard以外の全リポジトリへのルール配布が失敗している。2026-09-12に分かり、2026-11-21(ルール33追加時)・2026-12-09(CLAUDE.md短縮時)も他リポジトリ分は失敗した。ルールを変えても、他のリポジトリのCLAUDE.mdは古いまま残る。",
+              "createdAt": "2026-09-12",
+              "status": "未対応",
+              "resolution": "ユーザーが新しいトークンを発行し、Secretsへ登録し直す必要がある(AIは実行できない)。PTD-063(未着手)で追跡中。登録し直した後はsync-claude-md.ymlのログで全リポジトリが『updated』または『already up to date』になったことを確かめる。(出典: tasks.json PTD-063 checkHistory(2026-09-12・2026-12-11)、PTD-146 detail、PTD-156 checkHistory 2026-12-09、scripts/sync_claude_md.py TARGETS)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         }
       ],
       "checkHistory": [
@@ -4094,7 +4249,26 @@
           "summary": "調査結果の質問・相談・キュレーション依頼用に、servicenow-sub-agentを元にした常設ルーム「ServiceNow調査結果 相談ルーム(常設)」(session_011sXeDn7mRCR6bttiPP7vRg)を作成(ユーザー承認)。週次ローテーションの対象外で履歴を保持。CLAUDE.md同期停止(CROSS_REPO_PAT)の暫定対策として、初回指示で progress-tracker-dashboard の data/claude-core-rules.md を最新ルールとして読むよう指示。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-105",
+          "title": "作業ルームの環境から情報源・ServiceNow公式ドキュメントへ直接アクセスできない",
+          "content": "worker-roomセッションはネットワーク制限で arXiv・HN・各ブログ・Devpost・ServiceNow公式ドキュメント等へ直接アクセスできず、URLや応答形式を自分で確かめられなかった。GitHub Secretsも対話セッションからは読めない。",
+          "createdAt": "2026-08-29",
+          "status": "解決済み",
+          "resolution": "GitHub Actionsランナー上で検証用スクリプト(verify_source_urls.mjs、一時診断スクリプト)を動かして実地確認する方式で回避。DevpostはユーザーがブラウザでJSONを確認。ServiceNow APIの呼び出しもワークフロー内で完結させた。(出典: tasks.json PTD-046 detail『重要な制約』、concept-log CL-007・CL-009、README.md「既知の制約」・「ハッカソン情報」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-119",
+          "title": "ジョブ本文の自動反映の仕組みがあるのに、手動貼り付けが必要と誤解していた",
+          "content": "Scheduled Jobの本文はsync_scheduled_job.mjs(2026-08-29追加)で自動更新できるのに、2026-09-18まで『コード変更のたびに手動貼り付けが必要』と誤認していた。README『アーキテクチャ』節とジョブ冒頭のコメントには今も手動貼り付けが必要という記述が残っている。",
+          "createdAt": "2026-09-18",
+          "status": "未対応",
+          "resolution": "実運用はservicenow-setup.ymlのsync-scheduled-jobで反映している。READMEのアーキテクチャ節(119行目付近)とscheduled_job_ai_research_fetch.js冒頭(3〜6行目)の記述の修正記録はなし。(出典: tasks.json PTD-046 checkHistory 2026-09-18、README.md「アーキテクチャ」・「3. スケジュールジョブ作成」、scheduled_job_ai_research_fetch.js 1〜6行目、commit 3d82807)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "servicenow-sub-agent",
@@ -4116,7 +4290,17 @@
           "summary": "一時診断スクリプトで原因を切り分け、(1)メッセージ検索の角括弧、(2)日付フィルタのタイムゾーンズレ、の2点を特定・修正。再度実行し、実際にsc_cat_itemを更新してsyslogに期待するログ([AI-managed BR] sc_cat_item updated: name=Manage Knowledge Ownership Group, ...)が出力されることを確認。依頼の完了条件(Business Rule実装・実機での動作確認・tasks.json/concept-log.jsonへの記録)を満たし完了とした。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-106",
+          "title": "ServiceNowの検索条件で角括弧・日付範囲が実機では効かなかった",
+          "content": "Business Ruleの動作確認でsyslogを検索した際、(1)検索文字に[ ]を含めると一致しない、(2)自前で計算したUTC時刻でのsys_created_on>=絞り込みが0件になる、の2点で確認が2回とも失敗。モックテストでは見つからなかった。",
+          "createdAt": "2026-08-30",
+          "status": "解決済み",
+          "resolution": "一時診断スクリプトで条件を1つずつ外して原因を特定。角括弧を除き、日付絞り込みをやめて新しい順の直近N件を取り、手元で対象を判定する方式に変更。やってはいけないこと: モックで通ったことを実機での完了条件にする。(出典: concept-log CL-012、tasks.json PTD-053 detail・checkHistory、commit 424b451・09d780d・5e8d0d7)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "servicenow-sub-agent",
@@ -4241,6 +4425,33 @@
           "status": "未対応",
           "resolution": "",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-107",
+          "title": "新規ファイルが差分なしと判定され、初回エクスポートがコミットされなかった",
+          "content": "エクスポートのワークフローでgit add前にgit diff --quietで差分判定していたため、まだ追跡されていない新規ファイル(research-items.json)を検出できず、2363件を取得したのに『変化なし』としてpushされなかった。",
+          "createdAt": "2026-09-02",
+          "status": "解決済み",
+          "resolution": "git addしてからgit diff --cached --quietで判定するよう修正。同じ型の処理を新規ファイル生成のワークフローへ流用するときは要注意。(出典: concept-log CL-016、tasks.json PTD-058 detail(2)、commit f817bab、.github/workflows/servicenow-export-research.yml)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-162",
+          "title": "ai-config.jsonの情報源一覧が13件のままで実際(25件以上)と食い違う",
+          "content": "data/ai-config.jsonのai.serviceNowResearch.sourcesは13件だが、servicenow-sub-agentの実際の情報源は25件以上(YouTube・AIBL・category 8/9/11の分が無い)。同JSONのnoteには「READMEと3か所一致させる」とある。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見)。(出典: data/ai-config.json ai.serviceNowResearch.sources、servicenow-sub-agent README「情報源」表・verify_source_urls.mjs)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-163",
+          "title": "servicenow-sub-agentのREADMEに古い記述が残っている",
+          "content": "READMEに、実装済みなのに「エクスポートの自動化まで実装していない」(204行目付近)、u_categoryのChoiceが「1〜10」のまま、インスタンス名がdev395932のまま(PDI作り直し後の名前は未確認)、Scheduled Job冒頭・READMEの「手動貼り付けが必要」という古い記述がある。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見)。(出典: servicenow-sub-agent README.md、PTD-124・125)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ]
     },
@@ -4327,7 +4538,17 @@
             }
           ],
           "title": "許可リストの正本化・自動同期",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-100",
+              "title": "設定ファイル(.claude/settings.json)の直接編集がブロックされ、Bash経由で書き込んだ",
+              "content": "許可リストを直すため.claude/settings.jsonをEditツールで書き換えようとしたところ、auto modeの判定に『設定ファイル自体の自己編集』としてブロックされた。ユーザーに説明したうえで、Bashでスクリプトを動かして書き込んだ。",
+              "createdAt": "2026-09-05",
+              "status": "解決済み",
+              "resolution": "当時はユーザーに説明のうえで回避した。今は設定ファイルの変更がパスワード確認の対象になっている(CLAUDE.md安全ルール)ので、確認で拒否された・ブロックされた操作を別の方法でやり直してはいけない。拒否されたことをユーザーに伝える。(出典: tasks.json PTD-059 note、CLAUDE.md安全ルール)",
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+            }
+          ]
         }
       ],
       "checkHistory": [
@@ -4544,6 +4765,141 @@
           "status": "解決済み",
           "resolution": "claude-core-rules.mdルール18の方針転換(2026-09-06)により、CCR worker-room方式は段階的に廃止し、サブエージェント化・Codex連携(CCX-001)へ移行する方針とした。以後の実装は『実装作業をしているセッションはworker-role』という前提で行う運用に変更",
           "migratedFrom": "requirements.json issueLog(claude-voice-bridge、2026-11-22移行)"
+        },
+        {
+          "id": "ISS-140",
+          "title": "抽出の起動文の先頭「/」がスラッシュコマンドに横取りされ送信されない",
+          "content": "「/room-task-audit」を自動入力すると、claude.ai/codeの組み込みコマンド選択ポップアップが開き、送信操作がそちらに奪われて抽出ボタンが固まった",
+          "createdAt": "2026-09-13",
+          "status": "解決済み",
+          "resolution": "先頭「/」を使わない平文「room-task-auditスキルを呼び出して実行してください。」に変更。自動入力の文頭に「/」「@」「#」等、相手の画面が特別扱いする文字を置かないこと(出典: tasks.json CVB-001 detail・checkHistory 2026-09-13、concept-log CL-023、commit dc475b1)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-141",
+          "title": "送信ボタンと間違えて「フィードバックを送信」を押していた",
+          "content": "findSendButton()が「send/送信」ラベルの最初のボタンを採用していたため、ヘッダーの「フィードバックを送信」ボタンを押してしまい、メッセージが送られなかった",
+          "createdAt": "2026-09-13",
+          "status": "解決済み",
+          "resolution": "候補が複数ある時は入力欄に一番近いボタンを採用。ラベル一致だけで最初の1件を選ばないこと(出典: commit c8d531c、content.js findSendButton)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-142",
+          "title": "応答の抽出で操作バーやサイドバーの文言を拾う誤検出が3回発生",
+          "content": "応答の検出が「div・article+文字数」の推測頼りだったため、ツールバー文言→重複除去の取りこぼし→サイドバーのセッション一覧、と原因の違う誤検出が3回起きた",
+          "createdAt": "2026-09-13〜2026-09-18",
+          "status": "解決済み",
+          "resolution": "ユーザーのDevTools調査で判明したdata-alluvium=\"true\"属性を最優先で使う方式に変更。重複除去は「同じ文字かつ同じ画面位置」の時だけ。Geminiは今も推測ロジックのため、画面変更で再発しうる(出典: README.md「2026-09-18、メッセージ検出の不具合を確定的に修正」、tasks.json CVB-001 completedItems 2026-09-19、commit 8fd8e37・0e2f99c・cb6d812・6dc7eb6)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-143",
+          "title": "ボイスモードと抽出ボタンの送信が競合し、無関係な文言を応答として拾う",
+          "content": "音声の会話ターンと抽出ボタンが同じ応答待ちの変数を共有しており、片方の待機中にもう片方が割り込むと誤抽出が起きた(ユーザー指摘「ボタンを押すとボイス側が作動している」)",
+          "createdAt": "2026-09-13",
+          "status": "解決済み",
+          "resolution": "送信中フラグ(sendInFlight)で2重送信を拒否し、画面には「少し待って再度」と表示。排他制御が必要な処理はiframe(ウィジェット)側に切り出さないこと(CL-029)(出典: commit dc9586d、concept-log CL-029、README.md「ウィジェット構成」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-144",
+          "title": "一覧モードで処理ログが見えず「ボタンが反応しない」ように見えた",
+          "content": "処理ログ(#status)がボイス画面の中にあり、一覧モードでは画面ごと非表示になっていたため、同期・読込は動いていたのに結果が見えなかった",
+          "createdAt": "2026-09-14",
+          "status": "解決済み",
+          "resolution": "#statusを両モード共通の常に見える場所へ移動。状態表示はタブ切替で隠れる場所に置かないこと(出典: commit 3df3382・2d3df12)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-145",
+          "title": "抽出ボタンを押すたびに生ログが重複して溜まる",
+          "content": "「🔍 抽出」が押すたびに画面の全発言を送っていたため、RoomLogStore・knowledge-log.jsonに同じ内容が重複して蓄積された",
+          "createdAt": "2026-09-19",
+          "status": "解決済み",
+          "resolution": "抽出ボタン専用の「前回返した件数」(manualExtractSeenCount)で差分だけ送る方式に統一。生ログは差分追記・タスク一覧はスナップショット置き換え、と用途で書き込み方式を分けること(出典: tasks.json CVB-001 completedItems 2026-09-19、concept-log CL-024、commit b430a0b)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-146",
+          "title": "抽出結果の解析で複数項目が1件にまとまる(改行の欠落)",
+          "content": "番号付きリストを画面の文字(textContent)で取ると項目間の改行が消え、行ごとに分けて解析していたため最初の1件しか拾えなかった(ユーザー報告「4つあるのに1つしかない」)",
+          "createdAt": "2026-09-18",
+          "status": "解決済み",
+          "resolution": "改行に頼らない正規表現で全件を拾う方式に変更(出典: tasks.json CVB-001 completedItems 2026-09-19、commit 780d560)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-148",
+          "title": "週次要約Routineが新規セッション方式だとGitHubへpushできない",
+          "content": "毎回新しいセッションで動かす設定(create_new_session_on_fire)で実際に発火させたところ、git pushが「access denied by the git proxy」で失敗した",
+          "createdAt": "2026-09-25",
+          "status": "解決済み",
+          "resolution": "このrepoへの書き込み権限を持つ常駐セッションに紐付ける方式へ変更し、状態(lastProcessedTs)はJSON側に持たせて会話の記憶に頼らない設計にした。書き込みが必要な定期処理は新規セッション方式にしないこと(切り替え後の動作確認が残っている件はISS-026)(出典: README.md「週次ログ要約Routine」2026-09-25変更、tasks.json CVB-001 completedItems 2026-09-25、concept-log CL-025)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-149",
+          "title": "コード更新後にタブを再読み込みせず古いコードのまま動く",
+          "content": "拡張機能を再読み込みしても、開いているタブのcontent scriptは古いまま動く。2026-08-24には「Could not establish connection」、2026-09-25にはタスクID書式変更後にtaskIdMarkerが保存されずクリックジャンプが「見つかりませんでした」になった",
+          "createdAt": "2026-08-24(再発2026-09-25)",
+          "status": "解決済み",
+          "resolution": "エラー文言とREADMEに「拡張機能とタブの両方を再読み込み」を明記。切り分けはGitHub上のtracker.jsonにtaskIdMarkerがあるかで判定できる(出典: README.md「コード更新後は必ず拡張機能とタブの両方を再読み込みすること」、commit 5fd86db・b1a4323、sidepanel.js sendTextToPage)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-150",
+          "title": "画面外へスクロールした発言にタスクIDジャンプできない",
+          "content": "claude.ai側が画面外の発言をDOMから間引くため、自前でDOMをたどる検索(findAllElementsContainingText)では見つからなかった。Ctrl+Fでは見つかることをユーザーが確認",
+          "createdAt": "2026-09-25",
+          "status": "解決済み",
+          "resolution": "ブラウザのページ内検索と同じwindow.find()を使う方式に変更し、次の出現箇所への巡回もwindow.find()に任せた。DOMを自前でたどる方式に戻さないこと(出典: README.md「2026-09-25、タスクIDジャンプの不具合を修正」、commit 3f2fee3)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-151",
+          "title": "タスクIDが抽出のたびに変わってしまう",
+          "content": "タスクIDの時刻に「抽出を実行した時刻」を使っていたため、同じ未解決項目でも再抽出するたびにIDが変わり、同じ問題を指す目印として使えなかった(ユーザー指摘)",
+          "createdAt": "2026-09-26",
+          "status": "解決済み",
+          "resolution": "その項目が最初に出た回答・発言の時刻(起点)で作る方式に変更(room-task-audit SKILL.md、progress-tracker-dashboard側commit edcc0ed)。IDは検索・抽出を実行した時刻に依存させないこと(出典: tasks.json CVB-001 completedItems 2026-09-26、concept-log CL-028)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-152",
+          "title": "タスクIDをクリックしても抽出結果自身にしか飛ばない",
+          "content": "検索していた【タスクID:…】の文字列は抽出結果の中にしか存在せず、元の回答へジャンプできなかった",
+          "createdAt": "2026-09-26",
+          "status": "解決済み",
+          "resolution": "buildJumpSearchText()で、起点が回答なら【回答MM/DD HH:MM:SS】、ユーザー発言なら引用文を検索するよう変更(出典: README.md「表の項目」、tasks.json CVB-001 completedItems 2026-09-26、commit 13e9d2f)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-153",
+          "title": "自動連続実行にしたらAIの回答途中で同期・読込まで進んだ",
+          "content": "抽出→同期→読込を1ボタンで自動連続実行にしたところ、応答完了の判定(700ms画面変化なし)が長い回答の途中で成立し、未完成の内容のまま同期・読込された(ユーザー報告)",
+          "createdAt": "2026-09-27",
+          "status": "解決済み",
+          "resolution": "1つずつボタンを押す方式に差し戻し、さらにボタンは押した瞬間に次へ切り替え、次を押すタイミングはユーザーに任せた。700msの完了判定に頼って後続処理を自動実行しないこと(出典: README.md「検出方式」4.・「既知の制約」、tasks.json CVB-001 completedItems 2026-09-27、commit 58907eb・82d40db・f456cfd)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-154",
+          "title": "同期の直後に読み込むと0件になることがある",
+          "content": "「☁️ 同期」直後に「📥 読込」をすると、GitHubへの保存は済んでいてもraw.githubusercontent.com側の反映が遅れ、空として読み込まれることがあった(2026-09-25報告、2026-10-04に手順通りでも再発)",
+          "createdAt": "2026-09-25",
+          "status": "解決済み",
+          "resolution": "0件の時だけ再取得(当初2秒1回→2026-10-04に2・4・6秒の最大3回へ強化)。根本解決ではなく緩和策で、READMEの「既知の制約」に残っている(出典: README.md「既知の制約」、concept-log CL-027、commit 5661ce6・3f33c32)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-155",
+          "title": "対象AIの切替が「Gemini」だとclaude.aiタブで抽出が無反応",
+          "content": "getActiveTabId()が切替設定に合うサイトのタブかを厳しく確認しているため、設定がGeminiのままだとclaude.ai/codeのタブが対象外になり、抽出ボタンを押しても何も起きなかった",
+          "createdAt": "2026-10-04",
+          "status": "解決済み",
+          "resolution": "ユーザーが切替を「Claude」に戻して解消(コード変更なし)。画面の文言は「タブを開いてアクティブに」で、切替設定が原因だとは分かりにくいまま(出典: manager-room-log.json 2026-10-04「room-task-audit不具合の調査・解決」、sidepanel.js getActiveTabId)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "gurii-gabreh/claude-voice-bridge (sidepanel.js: AUDIT_TRIGGER_TEXT/parseAuditResponse/handleAuditResponse, content.js: findMessageBlocks/setComposerText/submitComposer, tracker-store.js, README.md)",
@@ -4646,7 +5002,26 @@
         }
       ],
       "detail": "【この機能の目的】1日の終わりにAIと音声で面談しながら振り返りを行うアプリ。単なる日記ではなく、決まった質問(できたこと/できなかったこと双方の良い点・悪い点、明日の目標)に加え、雑談・相談にも対応し、蓄積した会話を傾向データとしても活用したいという要望からスタートした。\n\n【技術選定の経緯】当初Gemini APIを自前で呼び出す方式(ストリーミング応答+逐次読み上げ)を検討したが、ユーザーからの指摘で「Geminiアプリの音声対話(Gemini Live)をそのまま使えばよいのでは」という、より既存インフラを活かせる案に転換した(CLAUDE.mdルール23、既存の仕組みをまず検討する原則に合致)。NotebookLM(現Gemini Notebook)は個人無料の公開APIが無く自動化できないため除外。Gemini Live APIそのもの(自前開発向けAPI)は無料トークン+従量課金の構成のため、永久無料が前提のルール9と衝突する可能性があり不採用。Geminiアプリ純正のLive機能(消費者向け、無料枠あり、セッション終了時に文字起こしトランスクリプトが自動でチャット履歴に保存される)を採用することで、追加開発なしに自然な会話テンポと正確な記録(AIによる要約ではなく実際の文字起こし)の両方を満たせる。\n\n【データフロー】① Geminiアプリ(Gemsで面談官プロンプト+ナレッジファイルを設定)で音声面談\n② セッション終了時に自動保存されるトランスクリプトをコピー\n③ claude-voice-bridgeの新しい「ジャーナル面談」タブに貼り付け\n④ GAS経由でdata/journal.jsonへ構造化して保存(他アプリと同じtracker.json/templates.jsonと同じGitHub同期パターンを踏襲)\n\n【画面構成】Web版・PC拡張機能版の両方に、Knowledge-Dashboardと同じ見た目の最上位タブ[AI開発情報一覧][ジャーナル面談]を新設。既存コンテンツは「AI開発情報一覧」タブへ丸ごと移動する。\n\n【未確定・要検証事項】Gemini Liveの長時間会話でのコンテキスト圧縮が、画面に保存されるトランスクリプト自体の完全性に影響するかは未確認(技術文書ではAI側の応答用メモリの話としか確認できていない)。実際に長めの面談を試して確認が必要。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-156",
+          "title": "GAS再デプロイ漏れでジャーナル保存が「unknown action」",
+          "content": "saveJournalアクションを追加(2026-09-27)した後、GASの本番デプロイが2026-09-18版のままだったため、保存ボタンで「保存エラー: unknown action」が出た",
+          "createdAt": "2026-10-04",
+          "status": "解決済み",
+          "resolution": "ユーザーがGASを再デプロイして解消し、journal.jsonへの保存を確認。gas/code.gsを変えたら必ずApps Scriptで新バージョンとして再デプロイすること(貼り付けだけでは反映されない)(出典: tasks.json CVB-002 checkHistory 2026-10-04、gas/README.md「重要」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-157",
+          "title": "ジャーナルの日付欄が日をまたいでも古いまま",
+          "content": "日付欄は画面を開いた時に1回だけ今日の日付が入るため、開いたまま日付が変わると前日の日付で保存されるおそれがあった(ユーザー指摘)",
+          "createdAt": "2026-10-04",
+          "status": "解決済み",
+          "resolution": "保存時に自動補正→その後日付欄を廃止して保存時点の日付を使い、さらにGemに日付を言わせて文字起こしから取り出す方式に変更(出典: commit 31f2147・a435517・49a13f6)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "gurii-gabreh/claude-voice-bridge (widget-journal.html/js, sidepanel.html/js, webapp/index.html, gas/code.gs, commit d04d99c)",
       "checkHistory": [
         {
@@ -4797,6 +5172,15 @@
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-127",
+          "title": "Google Driveの画像直リンクが黒く表示される/Claudeが画像データを転記すると壊れる",
+          "content": "図表画像をDriveのURLで表示しようとしたが、viewページURLは埋め込めず、lh3.googleusercontent.com形式・thumbnail形式は一部のPNGが真っ黒に表示された。また画像をBase64(文字列化した画像データ)としてClaudeが書き出すと、繰り返しの多い部分が欠落してファイルが壊れた(CRC32検証で3回再現)。",
+          "createdAt": "2026-09-08",
+          "status": "解決済み",
+          "resolution": "画像はリポジトリのimages/に置き、raw.githubusercontent.com経由で表示する方式に統一。切り抜きはローカルのファイル→ファイル処理で作成してcommitする(Path A)。やってはいけないこと: Driveの直リンクを<img>に使うこと、Claudeの生成テキストとして画像のバイト列を書き出すこと。(出典: commit 8a3edf1・1a2d655・c7ac802・d2c1c24・6becc54・8bb27bb、.claude/skills/exam-question-import/SKILL.md「Why this exists」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "gurii-gabreh/study-app commit 6d52f64 (.claude/skills/exam-question-import/SKILL.md); gurii-gabreh/claude-voice-bridge commit c95f5eb (data/templates.json)",
@@ -4835,6 +5219,15 @@
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-132",
+          "title": "画像読み取りの空応答を「空白画像」と誤判定しかけた/取り込み元の正解欄の誤り",
+          "content": "平成31年春期80枚の抽出で、6問はread_file_contentが空応答だったが、Claudeが直接ページを読み直すと全て読み取れた(本当の空白は0枚)。また重複スクリーンショット1枚があった。第22問は元サイトの正解欄(イ=OR回路)が設問・解説の内容(NAND回路)と矛盾していた。",
+          "createdAt": "2026-10-02",
+          "status": "解決済み",
+          "resolution": "空応答分は直接確認して取り込み、重複は除外。第22問は回路の論理に基づき正解をウに訂正。今後も空応答を空白画像と決めつけず、正解欄も設問・解説と照合すること。(出典: tasks.json STU-003 detail・checkHistory、commit 96a7def)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "gurii-gabreh/study-app commit 96a7def (data/lessons.json, images/kihon-jouhou-h31-haru/*)",
@@ -5278,7 +5671,17 @@
       "subtasks": null,
       "goal": null,
       "repo": "progress-tracker-dashboard",
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-091",
+          "title": "Canvas Viewerで拡大すると線がノードからずれた(静止画だけで確認していた)",
+          "content": "線を描くSVG要素にtransform-origin: 0 0が無く、ノード側と拡大の基準点が食い違い、ズームのたびに線がずれた。初回の確認が『画面に合わせた状態の静止画1枚』だけで、ズーム・パン後の状態を見ていなかったため見落とし、ユーザーから強い指摘を受けた。",
+          "createdAt": "2026-10-12",
+          "status": "解決済み",
+          "resolution": "#edge-svgにtransform-origin: 0 0を追加(PTD-081の作業中に修正)。見た目の確認は静止画1枚で終わらせず、実際の操作(ズーム・ドラッグ等)をした後の状態まで確かめる。作業ライン全体は2026-10-13にユーザー指示でクローズ。(出典: tasks.json PTD-077 checkHistory 2026-10-12・13、PTD-081 checkHistory、concept-log CL-037)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "claude-voice-bridge",
@@ -5302,7 +5705,17 @@
       "nextAction": null,
       "subtasks": null,
       "goal": null,
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-147",
+          "title": "抽出結果の解析で複数項目が1件にまとまる(曲線引用符)",
+          "content": "claude.aiの表示で直線の引用符「\"」が曲線の引用符に変わり、引用符を区切りにしていた解析が失敗して4項目が1件に併合された",
+          "createdAt": "2026-10-17",
+          "status": "解決済み",
+          "resolution": "区切りを引用符ではなく「|」の位置に変更し、引用符はstripQuotes()で除去(sidepanel.js・webapp/index.html両方)。画面に表示された文字は元の文字と同じとは限らない前提で解析を作ること。なおwebapp/index.html側は「担当」フィールド無しの旧仕様のまま(出典: tasks.json PTD-078 detail、concept-log CL-038、commit 766e532)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "progress-tracker-dashboard",
@@ -5315,7 +5728,17 @@
       "category": "bugfix",
       "note": "ユーザー指示で、ハードコードしていた2つのObsidian Canvas版ボタン(最終仕様マップ/課題対応履歴マップ)を削除し、ChatGPT/フォルダ以下を動的検索して.canvasファイルごとにボタンを生成する方式へ変更した直後、ユーザーから「リンク先にアクセスすると全てハッカソンの頭になる」と報告があった。",
       "detail": "原因調査のため、Canvas Viewerアーティファクト(https://claude.ai/artifact/CEirTnuayDL6Lk3YNpCZPp )の現在の公開内容をArtifact readツールで確認したところ、DEFAULT_CANVAS変数が2026-10-11のハッカソン候補比較用Canvas(hackathon-selection.canvas)のデータのまま残っており、?srcパラメータが読めない場合にこれを表示していたことが判明した。ただし、コード自体(location.searchからsrcを読み取る処理)は正しく見えたため、実機での切り分けが必要と判断し、診断用の表示(location.href/location.search/in_iframeの値を画面上に出すデバッグ行)を一時的に追加してVersion 4として公開、ユーザーに実際にボタンを押した結果を確認してもらった。結果: href=https://5afefcaa-...frame.claudeusercontent.com/_f/<バージョンID>/ 、search=(空)、in_iframe=true。これにより、claude.aiのアーティファクトは公開URL(claude.ai/artifact/<id>)とは別ドメイン・別URLのiframe(frame.claudeusercontent.com、バージョンIDのみで決まるパス)内で実行されており、外側URLのクエリ文字列(?src=...)はこのiframeへ一切渡らないことが確定した。つまり「?srcをURLに付けて個別ファイルへ直接リンクする」という設計はclaude.aiのアーティファクト機構上そもそも実現不可能だった(PTD-077時点の「Playwrightで検証済み」は、ローカルファイルとして開いての確認だったため、本番のiframe分離構造に起因するこの制約を検出できていなかったと考えられる)。\n\n対応として、個別ファイルへの?srcディープリンク方式を廃止し、Canvas Viewerアーティファクト自身がGitHub Tree API(https://api.github.com/repos/gurii-gabreh/Obsidian-App/git/trees/main?recursive=1 )でChatGPT/フォルダ以下を毎回動的検索し、見つかった.canvasファイルをビューア内のプルダウン(プリセット選択)に列挙する方式へ一本化した(Version 5として公開)。あわせて、ハッカソン比較用に差し替わったままだったDEFAULT_CANVASの残骸(無関係なデータをフォールバック表示する設計自体)も削除し、該当なしの場合は空の状態を出すようにした。dashboard.html側は、個別ボタン生成のJS(GitHub Tree API呼び出し含む)を削除し、ビューアを開く単一リンクに簡略化した(これによりPTD-072/078直後に追加した動的ボタン生成ロジックはこのコミットで役目を終えた)。\n\n動作確認: ローカルのdashboard.html・Canvas Viewerアーティファクト両方をPlaywright(file://、--ignore-certificate-errors)で開き、(1) dashboard.htmlの🔗連関図タブに単一リンクが正しく表示されエラーが出ないこと、(2) Canvas Viewer側のプルダウンがGitHub Tree APIから取得した実際の4ファイル(app-architecture-flow / final-spec / task-resolutions / servicenow-system-map)を正しく列挙すること、(3) servicenow-system-map.canvasを選択した際に71個の.canvas-node要素が実際にレンダリングされること、をそれぞれ確認した。claude.ai上での最終表示(フォント・配色等)はこのサンドボックス環境が認証セッションを持たないため直接確認できていない。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-092",
+          "title": "アーティファクトのURLに付けた?srcが中のページに届かず、どのリンクも同じ図を表示した",
+          "content": "dashboard.htmlからCanvas Viewerアーティファクトへ?src=…付きのリンクを複数作ったが、ユーザーの実機ではどのリンクも同じ(古い既定データの)図になった。アーティファクトは公開URLとは別ドメイン(frame.claudeusercontent.com)のiframe内で動いており、外側URLのクエリ文字列が渡らないことが原因だった。ローカルでhrefを確かめただけで正しいと判断し、mainに反映していた。",
+          "createdAt": "2026-10-17",
+          "status": "解決済み",
+          "resolution": "?src個別リンク方式をやめた。原因の切り分けでは、診断用の表示(location.href等)を一時的に追加し、ユーザーの実機で値を確かめた。アーティファクトとの連携は、ローカルの確認だけで正しいと判断しない。(出典: tasks.json PTD-079 detail・checkHistory、concept-log CL-039)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "gurii-gabreh/progress-tracker-dashboard commit a83736c(main: 5e08791)、Canvas Viewerアーティファクト(Version 5、https://claude.ai/artifact/CEirTnuayDL6Lk3YNpCZPp )、concept-log.json CL-039",
       "steps": null,
       "checkHistory": [
@@ -5345,7 +5768,17 @@
       "category": "bugfix",
       "note": "PTD-079の修正(?src個別リンク廃止、ビューア自身がGitHub Tree API(api.github.com)で動的検索)を公開したところ、ユーザーから『プルダウンが一覧取得に失敗(Failed to fetch)のまま』と報告があった。",
       "detail": "まずapi.github.comへのfetch失敗を疑い、取得元をprogress-tracker-dashboard側で事前生成した静的JSON(data/obsidian-canvas-index.json)経由でraw.githubusercontent.comから読む方式に変更したが、再度ユーザー確認したところ全く同じ『Failed to fetch』のまま変化しなかった(同一のエラー文言が2つの異なるドメインで再現)。この時点で「特定ドメインの問題ではなく、Artifact自体が任意の外部ドメインへのfetch()を許可していない」という仮説に切り替え、Claude公式のartifact-capabilitiesスキルを読み込んで確認したところ、Artifactページには汎用の外部fetch許可という機能自体が存在せず、外部データを扱う正式な手段は『Claude側が外部から取得したデータをArtifact専用のdbへ書き込み、ページ側はそのdbだけを読む』db capabilityであると判明した(詳細はconcept-log.json CL-040参照)。\n\n対応: Canvas Viewerアーティファクトをdb capability(capabilities:{db:{}})を宣言する形で再公開(Version 7)。4つのcanvasファイル(app-architecture-flow/final-spec/task-resolutions/servicenow-system-map)の内容を、このセッションがGitHubから直接取得し、ArtifactDataツールのbatch writeで「canvases」コレクションへ書き込んだ(各ドキュメント1版、4件)。ビューア側はclaude.use(\"db\")でこのコレクションをlist/getするだけに変更し、外部へのfetch()を完全に削除した。あわせて、前段で作成したdata/obsidian-canvas-index.json(raw.githubusercontent.com経由の静的一覧、結局不要になった)は削除した。\n\n動作確認: ユーザー実機(PC Chrome、claude.ai)でVersion 7を開き、プルダウンに4ファイルが表示され選択すると正しく図が表示されることを確認済み(ユーザー発言「確認できた」)。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-093",
+          "title": "アーティファクトから外部へのfetchが2つのドメインで同じく失敗した",
+          "content": "Canvas Viewerがapi.github.com、続いてraw.githubusercontent.comからデータを取ろうとしたが、どちらもユーザーの実機で『Failed to fetch』になった。アーティファクトのページには、外部ドメインへ自由にfetchする機能自体が無かった。",
+          "createdAt": "2026-10-17",
+          "status": "解決済み",
+          "resolution": "公式のartifact-capabilitiesを確かめ、Claude側が取得したデータをアーティファクト専用のdbに書き込み、ページはdbだけを読む方式に作り直した。同じ失敗が別のドメインでも出たら、個々のドメインではなく実行環境の仕様を疑い、公式の機能一覧を確かめる。GitHub Pages上のdashboard.htmlはこの制約を受けない(CL-036)。(出典: tasks.json PTD-080 detail・checkHistory、concept-log CL-040・CL-036)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "Canvas Viewerアーティファクト(Version 7、capabilities:db、https://claude.ai/artifact/CEirTnuayDL6Lk3YNpCZPp )、gurii-gabreh/progress-tracker-dashboard(data/obsidian-canvas-index.json削除)、concept-log.json CL-040",
       "steps": null,
       "checkHistory": [
@@ -5409,7 +5842,17 @@
       "category": "feature",
       "note": "PTD-081公開後、ユーザーから2件の改修指示。(1)『要件定義の内容と、開発時のフローは別のページにしてほしい。いつもの上部にタブを作り、切り替える仕様にして』。(2)『フロー図は、段階をもう少しわかりやすくしてほしい。例えば①〇〇みたいな段階名をいれてほしい』。",
       "detail": "(1)サブタブ分割: 既存の学習タブ(📖学習資料/📝学習記録/🧭学習方針)と同じmanager-subview-toggle方式を再利用し、📄開発資料タブを📋要件定義/🔀段階別フロー図の2サブタブへ分割した(rule23)。アプリ選択はdevDocsCurrentRepoという共有状態変数で2つの<select>を同期させ、どちらのタブで切り替えても選択が保たれるようにした。\n\n(2)開発段階タグ: ユーザーとの相談で、タスクの大半が『実装』に分類される前提を確認した上で、大枠の開発段階(①要件・計画/②設計・方針/③実装/④テスト・検証/⑤公開・運用/⑥不具合対応)へ分類し、③実装に分類されたタスクのみ画面(UI)/セキュリティ/認証/データ構造/データ通信のサブカテゴリも付ける2段構成を採用した。専用データは持たず、tasks.jsonのcategoryフィールド・title・task・noteのキーワードからその場で機械判定する。\n\n実装検証中、キーワード判定の誤判定を2件発見し修正した。(a)『結(ゆい)MVP実装』が、task文中の副次的な語『セキュリティ修正』に反応して⑥不具合対応に誤判定(本来は③実装が適切)。(b)『AI相談タブの...』が、UIラベル名としての『相談』という語に反応して①要件・計画に誤判定。原因はtask/title/noteを1つの文字列にまとめてキーワード検索していたため、1つのタスクが複数の性質を併記している場合に誤った語に反応していたこと。対応として、まずtitle(簡潔で主旨を表しやすい)だけで判定し、見つからない場合のみtask/noteも含めた全文で判定する方式へ変更し、曖昧で誤爆しやすかった『相談』単体等のキーワードを『新規相談』『要件定義』等へ具体化、判定順序も不具合対応(具体的で誤爆しにくい語が多い)を要件・計画より先に評価するよう入れ替えた。修正後、該当2件とも正しい分類になることをPlaywrightで再確認した。\n\nタグの見た目は既存のdevdocs-tagスタイル(他タブのバッジと統一)をそのまま使用(ユーザー指示「ボタンの使用は今までのと揃えてほしい」)。機械判定である以上、完全な精度は保証できない前提で運用することをユーザーに説明済み。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-094",
+          "title": "開発段階のキーワード自動分類が、本文中の副次的な語に反応して誤判定した",
+          "content": "task+title+noteをまとめて1つの文字列でキーワード検索したため、『結(ゆい)MVP実装』が本文の『セキュリティ修正』で⑥不具合対応に、『AI相談タブの…』がUIの名前の『相談』で①要件・計画に誤分類された。",
+          "createdAt": "2026-10-17",
+          "status": "解決済み",
+          "resolution": "まずtitleだけで判定し、見つからない場合だけtask/noteを含める順にした。『相談』のような一般的な語は『新規相談』『要件定義』のような複合語にした。自由に書かれた文章のキーワード分類では、文字列を全部つなげて判定しない。(出典: tasks.json PTD-082 detail・checkHistory、concept-log CL-041)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "gurii-gabreh/progress-tracker-dashboard dashboard.html(commit 492a593, 59c708e; main: b677aed)",
       "steps": null,
       "checkHistory": [
@@ -5641,8 +6084,8 @@
           "title": "setQueryParameterの実機検証ができていない(ServiceNow PDIへの対話的ログイン手段がこの…",
           "content": "setQueryParameterの実機検証ができていない(ServiceNow PDIへの対話的ログイン手段がこのセッションに無いため)",
           "createdAt": "2026-10-18",
-          "status": "保留",
-          "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
+          "status": "解決済み",
+          "resolution": "(タスク完了時点で残っていた課題。要否は未確認) 2026-10-18の実機検証(check_fetch_log.mjsでsyslog確認)で、setQueryParameterではキーが付与されず403になると判明し、RESTMessageV2.setEndpoint()でURLに付与する方式へ変更して解決(servicenow-sub-agent 775deb9)。ただしsetup_*_api_key.mjs・setup_rest_messages.mjsのコメントには旧方式(setQueryParameter)の記述が残っている。【2026-12-30 PTD-179で状態を記録に合わせて更新】",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
         },
         {
@@ -5653,6 +6096,15 @@
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-109",
+          "title": "YouTube APIキーがsetQueryParameterでは付与されずHTTP 403になっていた",
+          "content": "RESTMessageV2.setQueryParameter(\"key\", ...)で実行時にキーを付ける設計にしたが、実機ログで4メソッドすべてがGoogleから『unregistered callers』のHTTP 403(キーが渡っていない)を返していた。",
+          "createdAt": "2026-10-18",
+          "status": "解決済み",
+          "resolution": "setEndpoint()でURL全体を実行時に組み立てて&key=を付ける方式へ変更し、YouTube系レコードの挿入をユーザーが画面で確認。ベースURLはsetup_rest_messages.mjsと一致させる必要がある。既存課題ISS-033(setQueryParameterの実機検証ができていない)はこの修正で方式自体が変わっている。(出典: tasks.json PTD-089 note(2026-10-18追記)、README.md「YouTube Data API v3」、commit ea6f90d・775deb9)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "gurii-gabreh/servicenow-sub-agent servicenow/scheduled_job_ai_research_fetch.js・servicenow/scripts/setup_rest_messages.mjs・servicenow/scripts/setup_youtube_api_key.mjs(新規)・.github/workflows/servicenow-setup.yml・README.md",
@@ -5692,6 +6144,15 @@
           "status": "未対応",
           "resolution": "",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-110",
+          "title": "YouTube『AI流行』の収集結果がAIと無関係な動画ばかりだった",
+          "content": "検索語に2文字の『AI』を含め、再生回数順(全期間)で取っていたため、MrBeast動画・料理動画・『Ai, Amor』という歌などが上位に来て、category5の10件中AI関連は0件だった。改善後も『Jean-Claude Van Damme』への誤一致が2件出た。",
+          "createdAt": "2026-10-19",
+          "status": "対応中",
+          "resolution": "検索語の改善(bareのAIを削除、-\"Jean-Claude\"で除外)+直近30日に限定(改善A)と、収集後にClaudeが読んで選別(改善B)の二層で運用。クエリ改善だけではゼロにできないことを実データで確認済み。(出典: tasks.json PTD-090 detail・note・checkHistory、concept-log CL-044、commit 4f7ebc5・76143e3・8b42be5)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
         }
       ],
       "nextAction": "次回Scheduled Job実行後、check_fetch_log.mjsでエラー無く新クエリ(publishedAfter付き)が動いているか確認し、ユーザーへ報告の上、問題なければ完了とする(ルール30、ユーザーの明示確認待ち)。",
@@ -5751,7 +6212,26 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-124",
+          "title": "ヘッダーが折り返して問題表示に重なる(高さ56px前提の食い違い)",
+          "content": ".hdrのCSSが2か所に重複定義され、タブ・ボタンが増えると折り返してヘッダーが56pxを超え、下の問題表示に重なっていた。さらに.layout/.side/.contentは52px前提で計算しており実際の高さと食い違っていた。",
+          "createdAt": "2026-08-22",
+          "status": "解決済み",
+          "resolution": ".hdr定義を1つに統合して折り返し禁止にし、はみ出すタブは横スクロールに。高さ計算を56pxに統一。やってはいけないこと: ヘッダー高さだけを変えること。変えるときは.layout/.side/.contentのcalc(100vh - 56px)と、携帯幅の.quiz-sticky-hdr{top:56px}も合わせて変える(index.htmlのコメントにも明記)。(出典: commit 7ce5036・ac4978e、index.html .layoutコメント・@media(max-width:640px))",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-133",
+          "title": "携帯幅で問題画面の固定行(sticky)が効かない",
+          "content": "携帯幅では本文側でなくページ全体がスクロールするが、.contentにoverflow-y:autoが残っていたため、固定表示(position:sticky)がページのスクロールに反応しなかった。",
+          "createdAt": "2026-10-20",
+          "status": "解決済み",
+          "resolution": "携帯幅で.contentをoverflow-y:visibleにし、固定行のtopをヘッダー(56px)の下に合わせた。1280px・375pxでPlaywright確認済み。(出典: tasks.json STU-004 detail、commit ac4978e、index.html @media(max-width:640px)コメント)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": null,
       "note": "「問題モードを開いた時に上部にあるリセットボタンや、パンくず(Course 1・1-1)の部分は固定にして、スクロールさせないようにして」という依頼。「年代」という言葉が何を指すか不明だったため、実際にPlaywrightでquiz画面のスクリーンショットを撮って送付した上でAskUserQuestionで確認し、パンくず「Course 1・1-1」を指すことを確認してから実装した(推測で進めなかった)。",
       "detail": ".sec-hdr(パンくず+レッスンタイトル)と.quiz-bar(スコア/リセット/ランダム/履歴保存ボタン)を新規.quiz-sticky-hdrでラップし、position:stickyで.contentスクロール領域の先頭に固定した(commit ac4978e、main直push)。携帯幅(max-width:640px)では.contentがmax-height:noneになりbody側がスクロールコンテナになるが、.contentにoverflow-y:autoが残ったままだとposition:stickyがbodyのスクロールに反応しないことが分かったため、overflow-y:visibleへ変更し、.quiz-sticky-hdrのtopも.hdr(56px)の下へ合わせた。Playwrightでデスクトップ幅(1280px)・携帯幅(375px)の両方でスクロール後も固定表示されること、横スクロールが発生しないことを確認済み。",
@@ -5810,8 +6290,8 @@
           "title": "Anthropic公式サイト(https://www.anthropic.com/news)のHTML構造が変わり、…",
           "content": "Anthropic公式サイト(https://www.anthropic.com/news)のHTML構造が変わり、期待していたCSS Modulesクラス名(PublicationList-module-scss-module__<hash>__listItem)を持つ<li>要素が見つからなくなっている(verify_source_urls.mjsのNG検出による)。",
           "createdAt": "2026-10-21",
-          "status": "未対応",
-          "resolution": "",
+          "status": "解決済み",
+          "resolution": "PTD-153でparseAnthropicNewsHtml()を新設し、クラス名に頼らず見出しリンク・<time>で読む方式に変更して修復(servicenow-sub-agent fe882b0、12/01に25件取得を確認、12/25ユーザー了承で完了)。【2026-12-30 PTD-179で状態を記録に合わせて更新】",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
         }
       ],
@@ -6047,7 +6527,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-096",
+          "title": "保存記事のコピーからAI最新情報が漏れていた・チェック列の見出しが消えていた",
+          "content": "保存した記事をコピーする処理の分類一覧(groupLabels)にai-trendが無く、AI最新情報タブで保存した項目がコピーの対象から漏れていた。また、チェックボックス2列の見出しが空のままで、ラベル名が消えているとユーザーから指摘された。",
+          "createdAt": "2026-10-24",
+          "status": "対応中",
+          "resolution": "groupLabelsにai-trendを追加し、見出しのラベルも修正(main反映済み)。タスク自体はユーザーの完了確認待ち。新しい調査資料ページを足すときは、コピー・保存側の一覧にも同じ分類を足す。(出典: tasks.json PTD-099 detail・note・checkHistory)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。",
       "note": "ユーザー指示「調査資料タブ全ての一番左に閲覧済みのチェック欄を設けて、クリックしたら行を灰色にして。フィルタに閲覧済みを非表示を追加して。各ページの説明文はdefaultを折りたたんだ状態にして。タイトル・説明文部・フィルタ部を固定にして。お気に入りチェック部は保存に名称を変えて。保存列にチェックがある場合は閲覧済みにチェックをしても灰色にしないようにして。この保存列と閲覧済みの情報は上部に保存ボタンを設けて押したタイミングでJSON側に記録しておき、ページを読み込む際にその内容も読み取り反映して」への対応。追加で「調査資料のチェックボックス部のラベル名が消えている」という指摘を受け、アイコン見出しも追加した。",
       "detail": "🏆🎯📱🤖の全4ページに「閲覧済み」チェック列を新設(researchViewedCheckboxTd)、既存の「気になる記事」チェック列は「保存」へ改称。行のグレーアウト・非表示フィルタ対象判定はapplyResearchRowDimState()に一元化し、保存済みの行は閲覧済みにしても対象外とする仕様を実現。各ページに「👁 閲覧済みを非表示」フィルタボタンを追加(research-hide-viewedクラスの付け外し+CSSのみ、setupResearchHideViewedToggle)。各ページの説明文を<details class=\"research-overview-collapse\">でdefault折りたたみ化。タイトル・説明文・フィルタ部は既存のdevdocs-sticky-headパターンで固定(rule23再利用)。共通の「📋 保存した記事をコピー」ボタンで保存(詳細付き)+閲覧済み(ID一覧のみ)を一括コピーし、Claude経由でdata/user-preferences.json(viewedIds新設)へ反映する。ページ読み込み時はinitResearchChecklistState()でこのJSONからlocalStorageへ逆マージし、別端末・別ブラウザでも過去の状態が反映されるようにした。付随して見つかった既存バグ(保存記事コピーのgroupLabelsにai-trendが抜けておりAI最新情報タブの保存項目がコピー対象から漏れていた)も修正。さらにユーザー指摘「チェックボックス部のラベル名が消えている」を受け、2列とも空見出し(th)のままだったため見分けがつかなくなっていた点を、👁/💾のアイコン見出し(rt-check-head)追加で修正した。Playwrightで保存/閲覧済みの連動・JSON読み込み時のマージ・sticky headの安定動作(複数スクロール位置)・携帯幅375pxでの崩れ無しを確認。",
@@ -7275,8 +7765,8 @@
           "title": "(今回の件とは別、既知の制約が実際に発生): Anthropic Newsページ(https://www.anthr…",
           "content": "(今回の件とは別、既知の制約が実際に発生): Anthropic Newsページ(https://www.anthropic.com/news)のHTML構造が変わり、既存の正規表現抽出パターンが一致しなくなった(verify-source-urlsジョブで検出)。README記載の既知の制約(サイト再デプロイで壊れる可能性)が実際に顕在化。対応は別途。",
           "createdAt": "",
-          "status": "未対応",
-          "resolution": "",
+          "status": "解決済み",
+          "resolution": "ISS-036と同じ件。PTD-153で修復(servicenow-sub-agent fe882b0)。【2026-12-30 PTD-179で状態を記録に合わせて更新】",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
         }
       ],
@@ -7315,7 +7805,26 @@
           "summary": "テーブルのフィールド欠落バグを特定・ユーザーに修正依頼、export_research_items.mjsをユニオンマージ化、復旧後2657件の正常挿入を確認して解決済みとした。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-111",
+          "title": "PDI作り直し後のテーブルに7項目が無く、空のデータが『成功』扱いで入っていた",
+          "content": "PDI回収後に作り直したu_ai_research_itemにu_category以外の7項目が作られていなかった。ServiceNowは存在しない項目への代入・検索条件を黙って無視するため、挿入は成功に見えても中身は空、重複確認も常に『既存あり』になり、ほぼ全件スキップされていた。",
+          "createdAt": "2026-11-06",
+          "status": "解決済み",
+          "resolution": "一時診断スクリプトで原因を特定し、ユーザーが7項目を追加。修正後に2657件の正常挿入を確認。テーブル再作成時はREADMEの8項目をすべて作り切ること(ジョブ冒頭コメントに注記)。(出典: tasks.json PTD-125 detail・checkHistory、scheduled_job_ai_research_fetch.js 2026-11-06追記、commit 4754877・ff7e7df・541b0a8)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-112",
+          "title": "PDI回収後のエクスポートでresearch-items.jsonの過去データ5622件が消えた",
+          "content": "エクスポート処理が『今のテーブルの行だけ』でファイルを上書きする作りだったため、PDI回収でテーブルが空になった後、蓄積していた5622件(キュレーション済み184件)がJSON側からも消えた(ユーザー指摘で判明)。",
+          "createdAt": "2026-11-06",
+          "status": "解決済み",
+          "resolution": "commit 6ef1546の状態から復元し、ServiceNow側に無い行も残す蓄積一方のマージ方式へ変更。やってはいけないこと: 外部システムの今の中身だけで、蓄積用のファイルを丸ごと置き換える。(出典: commit aa5a9ed、export_research_items.mjs staleItemsのコメント、tasks.json PTD-125 detail、concept-log CL-049 2026-11-06追記)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "servicenow-sub-agent",
@@ -7408,7 +7917,17 @@
           "summary": "WBS機能の設計をユーザーと確認の上、実装・Playwright動作確認・バグ修正まで完了、designated branch経由でmainへマージ済み(a5a5b18)。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-095",
+          "title": "WBSガントで、updatedに入っていた『-』を日付と誤認識した",
+          "content": "一部のタスクのupdatedに入っていた仮の文字列『-』を日付として扱ってしまい、ガントチャートの表示がおかしくなった。",
+          "createdAt": "2026-11-07",
+          "status": "解決済み",
+          "resolution": "YYYY-MM-DD形式かどうかを確かめる処理(wbsIsValidDate)を追加。tasks.jsonの日付の欄には、null・『-』・空欄が混じっている前提で扱う。(出典: tasks.json PTD-128 detail・checkHistory、dashboard.html wbsIsValidDate())",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "repo": "progress-tracker-dashboard",
@@ -7490,7 +8009,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-114",
+          "title": "カテゴリ追加時にエクスポート側のカテゴリ名定義を更新し忘れた",
+          "content": "収集ジョブにcategory 6(2026-09-18)・8〜11(2026-10-10〜11-08)を追加した際、export_research_items.mjsのCATEGORY_LABELSへの追加が漏れ、research-items.jsonのcategoriesに出ていなかった。",
+          "createdAt": "2026-09-29",
+          "status": "解決済み",
+          "resolution": "category 6は2026-09-29、8〜11は2026-11-13に追加。カテゴリを増やすときは、収集ジョブのCATEGORY・エクスポートのCATEGORY_LABELS・ServiceNowのChoice・READMEの観点表をまとめて更新する必要がある。(出典: export_research_items.mjs CATEGORY_LABELSのコメント、tasks.json PTD-132 detail、commit 26f7448・8faeda7)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": null,
       "note": "ユーザー質問「キュレーションが止まるということは、マネージャアプリに反映できていないってこと?」への回答で、dashboard.htmlのAI最新情報タブがcurated:trueのみを表示すること、PTD-130のRoutine無効化以降キュレーションが止まっていたことを確認。ユーザー指示「今あるキュレーションを全て反映して」を受け、AskUserQuestionで範囲を確認(AI最新情報=いつも通り厳選、社会課題タブ=新着も追加する)。",
       "detail": "servicenow-sub-agentのresearch-items.jsonで11/9以降に収集された未要約(カテゴリ6以外)のうちスコア上位80件をResearchサブエージェント2体で並列に読み、24件を厳選してsummaryJa/pointsJa/applicableTechJaを付与した(curated 364→388)。カテゴリ6は10/31作成のcategory6-issues.jsonに未収録だった113件(11/6〜11/12収集分。当初想定の11/9以降52件に加え11/6〜11/8分61件も未反映だったため全件対象)を、Researchサブエージェント2体でsummaryPoints/issuePointsを抽出し追加した(680→793件)。書き込みは司令塔がPythonで行い、対象以外の既存項目が一切変わっていないことをインデックス単位で検証した(途中でresearch-items.jsonにsysId重複が10組あることが判明し、sysId単位の照合が誤判定したため検証方法を修正)。servicenow-sub-agentのmainへ直接push(コミットdf85b9c)し、raw.githubusercontent.com側で388件/793件を確認、dashboard.htmlをPlaywrightでPC幅1400px・モバイル幅390pxの両方で表示しエラーが無いことを確認した。 2026-11-13、ユーザーより完了扱いの承認を得た(ルール30)。あわせて、ユーザー指示によりresearch-items.jsonのcategoriesに未定義だったカテゴリ8〜11を、export_research_items.mjsのCATEGORY_LABELSとJSONの両方に追加した(servicenow-sub-agentコミット26f7448)。research-items.json内のsysId重複10組は既存データの問題として別途相談中。",
@@ -7518,7 +8047,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-090",
+          "title": "スマホでサブタブのボタンが潰れ、絞り込み欄が画面外にはみ出した",
+          "content": "共通部品manager-subview-toggleがサブタブを1行に詰め込むため、ボタンの多い調査資料(7個)・開発資料(9個)で各ボタンが極端に細くなり、1文字ずつ縦に折り返していた。AI最新情報の絞り込み欄は、ラベルが縦に折り返し、長い選択肢のselectが画面外(右端590px)にはみ出していた。",
+          "createdAt": "2026-11-14",
+          "status": "対応中",
+          "resolution": "640px以下ではサブタブを折り返さず横スクロールにし、絞り込み欄は縦並び・幅100%にした。iPhone幅・PC幅(1400px)で、縦潰れ0件・はみ出し0件・JSエラー0件を確認済み。ユーザーの実機確認・完了確認待ち。(出典: tasks.json PTD-133 detail・note・checkHistory)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": "ユーザーにスマホ実機で確認してもらい、問題なければ完了扱いの確認(ルール30)。",
       "note": "ユーザー指摘「スマホで見るとページがスマホ画面に対応していないものがある。AI最新情報の中と、それに紐づくページのヘッダ部分のUIの配置がおかしい。全体的に修正しろ」(2026-11-14)。",
       "detail": "Playwright(iPhone 13エミュレーション)で全タブ・全サブタブを調査し、原因を2つ特定した。(1)共通部品.manager-subview-toggleがサブタブを1行に詰め込むため、ボタン数の多い調査資料(7個)・開発資料(9個)で各ボタンが極端に細くなり1文字ずつ縦に折り返していた。開発アプリ一覧の.appdev-stage-sidebarで既に使っている方式(rule23)に合わせ、640px以下ではnowrap+横スクロールにした。(2)AI最新情報の絞り込み欄(.research-filter-bar)で、ラベルが縦に折り返し、長い選択肢を持つカテゴリselectが画面外(右端590px)へはみ出していた。640px以下ではラベルを見出し+入力欄の縦並び・横幅100%にした。あわせて「保存した記事をコピー」欄が左端に張り付いていたため左右16pxの余白を付けた(PC幅でも同じ)。修正後、全タブで縦潰れボタン0件・画面外はみ出し0件・ページ全体の横スクロール無し・JSエラー0件をiPhone幅とPC幅(1400px)で確認。表(research-table等)は既存のoverflow-x:auto枠内の横スクロールで、従来どおり。",
@@ -7664,7 +8203,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-097",
+          "title": "他のルームで行った作業がtasks.jsonに記録されていなかった",
+          "content": "AI Lab構想ルームの11/08の作業がtasks.jsonに記録されていなかった(PTD-137で発覚)。マネージャールームからは他のルームの会話や計画タブを読めないため、後から気づけなかった。",
+          "createdAt": "2026-11-21",
+          "status": "解決済み",
+          "resolution": "各ルーム自身が毎晩tasks.jsonへまとめて記録する定期実行を設定した(PTD-138)。その後、2分差で同じtasks.jsonへpushする競合の危険、報告がそのルーム内にしか出ない点が点検で指摘され、2026-12-02〜03にユーザー指示でこれらの夜間記録を止め、作業した都度記録する方式に変えた。他のルームの記録漏れは、マネージャールームからは見えない前提で設計する。(出典: tasks.json PTD-138 note・checkHistory、data/ai-config.json web.routineLoopReview.table)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": null,
       "note": "ユーザー指示(2026-11-21)「作業は全て他と同様にtasks.jsonに記録してほしい」「ルールのところは随時でなくていいから深夜に一括で登録でいい」「ルーム毎に深夜に更新があればtasks.jsonに更新してほしい」「これ、実装ルームを作成するときのルームに設定しておいて」。きっかけはPTD-137(AI Lab構想ルームの11/08の作業がtasks.jsonに記録漏れ)。マネージャールームからは他ルームの会話・右側の「計画」が読めないため、各ルーム自身に記録させる方式にした。\n・2026-12-03ユーザー指示(原文):「これルーティンストップして で、jsonに書き込みは、処理した時にその都度記録するようにして このルームの処理は普段やらないから」\n・(2026-12-03、AI Lab構想ルーム側)上記ユーザー指示は本ルームにも適用され、本ルーム自身でtrig_01WygZvt26TRNGcCGqgymnyHの無効化とai-config.jsonの状態反映を実施。",
       "detail": "(1) 既存のアプリ作成ルーム2つに、create_trigger(persistent_session_id指定)で毎晩の定期実行を設定: あとで見るメモ構想ルーム(session_011sXeDnR2ytHMGBDRtht8xw)=trig_01Wx8aAQBRpsUNBNmPz5mJXZ・JST23:40、AI Lab構想ルーム(session_011sXeDjvTxjWcKQoJBPHuFu)=trig_01WygZvt26TRNGcCGqgymnyH・JST23:42。内容: その日の会話・計画(TaskList)・コミットを振り返り、更新があればtasks.jsonへ一括反映(checkHistory追加、note/detail/nextAction最新化、新規作業は新タスク、返事待ちはnextActionに明記)、statusを完了にする判断はしない(ルール30)、承認が要る操作は使わない。(2) new-app-kickoffスキルに手順3aを追加し、今後新しく作るルームにも同じ定期実行を必ず設定し、ルームを片付ける時はトリガーも削除するようにした。マネージャールーム0:05の日次ログより前に終わるよう23時台に設定。\n・(2026-11-21追記、構想ルーム側) ユーザー指示「深夜の記録の指示文を、計画のmetadataを主にする形に更新して」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZの手順1・3を、計画タブのmetadata(taskId/detail/note/commits/checked)を主材料にし不足分だけ会話・当日コミットで補う形へupdate_triggerで変更(実行時刻・紐付け先・有効状態は不変、応答で反映確認)。AI Lab構想ルーム用(trig_01WygZvt26TRNGcCGqgymnyH)は未変更。\n・同日、マネージャールームから定期実行経由で「手順3末尾にpush失敗時の扱い(pull --rebaseで最大3回再試行、失敗時は計画を残して報告)を追加して」と依頼が届いた。ルール21に沿いユーザー本人の確認待ちで未反映。\n・(2026-12-03、あとで見るメモ構想ルーム) ユーザー指示「これルーティンストップして。jsonに書き込みは、処理した時にその都度記録するようにして。このルームの処理は普段やらないから」により、trig_01Wx8aAQBRpsUNBNmPz5mJXZ(23:40の深夜記録)をupdate_triggerでenabled=falseに変更(削除はしていない、応答で無効化を確認)。以後このルームはルール14の4の深夜一括記録の例外とし、作業した都度その場でtasks.jsonへ記録する。これに伴い、11/21にマネージャールームから届いた『深夜記録にpush失敗時の決まりを追加』の依頼は対象のRoutineが止まったため不要とした。 【12/25】23:40(あとで見るメモ)・23:42(AI Lab)の深夜記録は12/02からenabled:false(都度記録へ切り替え)で、動作確認の必要が無くなった。メモルームの記録方式はルーム再開時に決める。 ユーザーが「OK」で完了を了承(ルール30)。",
@@ -7908,7 +8457,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-117",
+          "title": "AIBLの公式MCPが最新記事を返さない期間があった(原因未確認)",
+          "content": "2026-11-21時点でMCPのlist_newsが11/06までの記事しか返さず、その後も11/28以降は0件の期間があった。",
+          "createdAt": "2026-11-21",
+          "status": "解決済み",
+          "resolution": "取得範囲を直近30日にして対応。12/10から毎日1〜16件の取得再開を確認しPTD-159は完了。原因はAIBL側と見られるが未確定。(出典: tasks.json PTD-147 detail・checkHistory、PTD-159 detail・checkHistory、scheduled_job_ai_research_fetch.js fetchAiblNewsのコメント)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": "なし(完了)",
       "note": "ユーザー「どんな情報が習得できるかと、これもservicenowで情報収集したい」→A「タイトルとURLだけ(推奨)」→実装案「この案で実装(推奨)」(2026-11-21)。AIBL内容はCodexで公式ページ確認(無料会員でニュース読み放題・MCP APIキー発行可・RSS無し・規約第6条)。",
       "detail": "RSSが無いため公式MCP(https://aibl-portal.com/api/mcp)のlist_newsをJSON-RPC tools/call単発(POST)で呼ぶ。REST Message「AI Research - AIBL」/news、システムプロパティaibl.api_key(password2、GitHub Secrets AIBL_API_KEY→setup_aibl_api_key.mjs)、fetchAiblNews(Authorizationヘッダー、SSE/JSON両対応、直近30日・50件、category 2、要約は保存せずAIBLカテゴリ名のみ)を実装(4bc23dc)。servicenow-setup run 35で3つとも作成・同期成功。MCPの最新記事が11/06まで(原因未確認)のため取得範囲を30日とした。",
@@ -7940,7 +8499,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-113",
+          "title": "research-items.jsonに同じsysIdの重複が10組あった(原因不明)",
+          "content": "2026-11-13のキュレーション作業中、中身が完全に同じsysIdの重複が10組(9/29〜10/13収集分)見つかり、sysId単位の照合が誤判定した。",
+          "createdAt": "2026-11-13",
+          "status": "解決済み",
+          "resolution": "重複を1件にまとめ(9905→9895件、キュレーション済みは不変)、エクスポート処理でも同じsysIdは先頭の1件だけ残すようにした。発生原因は未特定のまま。(出典: tasks.json PTD-148 detail、PTD-132 detail、commit 48a742f、export_research_items.mjs main)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": "なし(完了)",
       "note": "ユーザー指示「そうだね、重複があったら一つになるように調整して」(2026-11-21)。",
       "detail": "export_research_items.mjsのマージ後にsysIdで重複除去(先に来たServiceNow側の最新行を優先)を追加し、既存の重複10組を除去(9905→9895件、キュレーション済み394件は不変)(48a742f)。",
@@ -7996,7 +8565,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-158",
+          "title": "サイドアプリが拡張機能一覧から消えた",
+          "content": "chrome://extensionsの一覧から拡張機能が消えた。repo側に変更はなく、PC側のChromeの問題(フォルダ移動・削除やデベロッパーモードのオフ)と判断",
+          "createdAt": "2026-11-21",
+          "status": "解決済み",
+          "resolution": "デベロッパーモード確認→「パッケージ化されていない拡張機能を読み込む」でフォルダを選び直して復旧。今後は読み込み元フォルダを置き換えず上書き更新すること(出典: tasks.json CVB-005 note・detail・checkHistory)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": null,
       "note": "ユーザー「なんかサイドアプリが、拡張機能のところから消えた」「拡張機能の一覧から消えた」→「もどった」(2026-11-21)。",
       "detail": "リポジトリ側は274bf8d以降変更なし・manifest.jsonも11/14から不変で正しい形式と確認し、PC側Chromeの問題(フォルダ移動・削除やデベロッパーモードオフ)と判断。デベロッパーモード確認→「パッケージ化されていない拡張機能を読み込む」でmanifest.jsonのあるフォルダを選び直す手順と、今後はフォルダを置き換えず上書き更新する注意を案内し、ユーザーが復旧。コード変更なし。",
@@ -8020,7 +8599,26 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-099",
+          "title": "シート廃止後も、別のGAS(ai-research-radar)がシートを読み書きしていた",
+          "content": "同期用GASを止めた後の突き合わせで、ai-research-radarのGemini用GAS(別のApps Script)がまだシートの依頼タスクタブを毎日読み書きしていると分かった(11/22 07:21の書き込み)。一度は『動かしておいて』で継続となったが、その後『停止でいい』との指示があり、手順を案内した。",
+          "createdAt": "2026-11-22",
+          "status": "対応中",
+          "resolution": "停止したかどうかは未確認(PTD-149 note)。仕組みを廃止するときは、同じデータに書き込んでいる他の仕組み(別プロジェクトのGAS、画面のボタン等)を先に全部洗い出す(CL-065)。(出典: tasks.json PTD-149 note、concept-log CL-065、README.md冒頭注記)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-159",
+          "title": "公開中のdashboard.htmlとgas/Code.gsにGAS用の共有トークンが直書きされている",
+          "content": "GAS Webアプリ(doPost)の認証に使う固定の共有トークン(GAS_TOKEN)が、公開リポジトリのdashboard.html(2130行付近)とgas/Code.gs(65行付近)に直接書かれている。GASはPTD-149で廃止方針だが、デプロイが今も残っていて受け付けるかは未確認。PTD-152の鍵点検の対象にも入っていなかった。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見)。GASのデプロイが残っているかを確認し、残っていればデプロイ停止またはトークン変更が必要。対応方法はユーザーと相談。(出典: dashboard.html GAS_TOKEN定義、gas/Code.gs)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": "ユーザー作業: 「自立型アプリ用」のWebアプリをアーカイブ。ai-research-radarのGemini用GASのトリガー停止が済んだか確認し、README・CL-065を「停止」に更新。gemini-monitorのシートも止めるか、ルール13のGemini系シートURLを外すかはユーザー確認待ち。",
       "note": "ユーザー指示「スプレッドシートは廃止でいいかな だから、それに伴うGASも停止で この記録を何処かに残しておいてくれる？」「外す(推奨)」。ai-research-radarのGemini用GAS(collectAIResearch)は一度「動かしておいて」とされ65cd70dで記録を訂正したが、その後「やっパ停止でいいかな 今gemini API使っていないから」と停止の指示があり、手順を案内済み(停止の完了は未確認)。",
       "detail": "8/1以降の正本はtasks.jsonで、シートはGASが1時間おきに作る写しになっていた。ユーザーがシートを見ていないと確認し廃止を決定、ユーザーがGASのトリガーを削除。ダッシュボードのGAS経由の操作8つを非表示・呼び出し停止(bf6a68d)、ルール13のナレッジ確認URLから削除(da9710d)、README・gas/Code.gs・CL-065に経緯を記録(71ed86e)。シートにしかない情報が無いことはサブエージェントで突き合わせて確認。",
@@ -8208,7 +8806,26 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-115",
+          "title": "Moz Blog・EPIのRSSが何年も前から更新停止していた/新URLが設定に反映されなかった",
+          "content": "Moz Blogの旧URL(feedpress.me/mozblog)は2021-09-17で、EPIのRSSは2020-08で更新が止まっていた。さらにMozを新URLへ直しても、設定スクリプトが誤上書き防止のため既存のURLを変えず警告だけ出す作りで、ServiceNowへ反映されなかった。",
+          "createdAt": "2026-11-29",
+          "status": "解決済み",
+          "resolution": "Mozは公式の新URL(https://moz.com/feeds/blog.rss)へ、EPIはユーザー承認で除外(REMOVED_METHODS)。ENDPOINT_OVERRIDESを追加し、明記した項目が旧URLと一致するときだけ書き換える。URL確認(HTTP 200)だけでは更新停止に気づけない点に注意。(出典: tasks.json PTD-154 detail・checkHistory、concept-log CL-069、commit 13b35dc・ca373ac)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-116",
+          "title": "YouTube aitech/aitrendの検索条件がGitHubとServiceNowで食い違っている",
+          "content": "Mozの差し替え作業の際、YouTubeのaitech/aitrendでもGitHub側の定義とServiceNow側の実設定の検索条件が食い違っていることが分かった(設定スクリプトは既存を上書きしないため警告のみ)。",
+          "createdAt": "2026-11-29",
+          "status": "保留",
+          "resolution": "ユーザー選択『今は触らない』。ENDPOINT_OVERRIDESの対象にも入れていない。なおYouTubeは実行時にsetEndpointでURLを組み立てるため、どちらの値が実際に使われているかの影響範囲は記録なし。(出典: tasks.json PTD-154 detail、commit ca373acのメッセージ)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "nextAction": null,
       "note": "ユーザー「世の中に仕事の流れがどうなっているかを知りたい、そこからAIに同課題を落とし込めばいいかが見えてくる」「進めて」、選択「Mozだけ上書きする仕組み(推奨)」「今は触らない(推奨)」(11/29、計画#17)。",
       "detail": "Moz: feedpress.me/mozblogは2021-09-17で更新停止→Moz公式 https://moz.com/feeds/blog.rss (最新11/28を実地確認)へ。EPI: epi.org/feedの最新が2020-08で停止、内容も米国の賃金・組合・労働法の政策中心で、目的「世の中の仕事の流れを知りAIに任せる課題を見つける」にはFast Company(Work Life)・Allwork.Space・Guardianで足りるため除外し、REMOVED_METHODSでServiceNowから削除(13b35dc)。設定スクリプトは既存設定を上書きしない作りだったため、指定項目だけ旧URL→新URLへ書き換えるENDPOINT_OVERRIDESを追加(ca373ac)。ServiceNowでMozのendpoint書き換えとEPI削除をログで確認。YouTube aitech/aitrendにもGitHubとServiceNowの検索条件の食い違いがあるが、ユーザー選択「今は触らない」。 【12/25】Moz→moz.com/feeds/blog.rss・EPI除外(13b35dc・ca373ac)、12/01にMozの11月分8件を確認済み。 ユーザーが「OK」で完了を了承(ルール30)。",
@@ -8387,7 +9004,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-118",
+          "title": "日本語要約(キュレーション)の工程が止まると、収集は正常でも表示側に新着が出ない",
+          "content": "収集とキュレーション(curated:trueの付与)は別工程で、ダッシュボードのAI最新情報タブはcurated:trueだけを表示する。10/18以降キュレーションが止まった際はユーザーから『取得できていないのか』と指摘があった。2026-11-21以降も再び止まったまま(405件)。",
+          "createdAt": "2026-11-01",
+          "status": "保留",
+          "resolution": "10/18以降分はPTD-113・PTD-132で追いついた。2026-11-21以降の停止は、再開するかをユーザーと相談中(PTD-159)。(出典: tasks.json PTD-113 note・detail、PTD-132 note、PTD-159 detail・checkHistory 2026-12-29)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "updated": "2026-12-29",
       "id": "PTD-159",
       "repo": "servicenow-sub-agent",
@@ -8646,7 +9273,17 @@
       "goal": null,
       "steps": null,
       "subtasks": null,
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-098",
+          "title": "夜間の定期処理が人の確認なしでセッションを作成・削除し、get_sessionの承認待ちで止まった",
+          "content": "CLAUDE.md定期確認が、使用率70%超でセッションの作成・削除・片付けを自動で行う指示になっていた(取り返しにくい操作を人の確認なしで行う禁止線)。また、get_sessionの承認待ちで処理が止まった(11/17・18)。",
+          "createdAt": "2026-11-21",
+          "status": "保留",
+          "resolution": "セッションの作成・削除・片付けは報告だけにして、ユーザーの了承後に行う形にした。get_sessionを使う作業Bは休止中で、原因は未解明(PTD-166 保留)。夜間の処理は、承認が要る操作に当たったら実行せずに報告して終わる。(出典: concept-log CL-064、data/ai-config.json web.routineLoopReview.table(CLAUDE.md定期確認)、tasks.json PTD-141/PTD-166)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
       "updated": "2026-12-11",
       "title": "夜中のget_sessionが承認待ちで止まる件(作業Bは休止中)",
       "task": "【保留】【マネージャールーム】【ID未採番】夜中のget_sessionが承認待ちで止まる件(作業Bは休止中)",
@@ -9096,6 +9733,216 @@
       "detail": "",
       "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/dashboard.html",
       "nextAction": "1回目(主要4アプリ)をresearchサブエージェントで並列調査中。"
+    },
+    {
+      "id": "STU-005",
+      "repo": "study-app",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-121",
+          "title": "カテゴリで絞り込んでも全カテゴリのレッスンが表示される",
+          "content": "サイドバー(要約/問題)・復習リスト・履歴タブが選択中カテゴリで絞り込まれず、常に全カテゴリのレッスンを表示していた。",
+          "createdAt": "2026-07-17",
+          "status": "解決済み",
+          "resolution": "選択中カテゴリでフィルタするよう修正し、あわせて履歴をコース別○×一覧にした。(taskIdがnullの理由: tasks.jsonへの登録(STU-001、2026-08-08)より前の修正で、対応するタスクが無い)(出典: commit da81d01)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-122",
+          "title": "問題文・選択肢の改行が表示されない",
+          "content": "スプレッドシート由来のテキストの改行(\\n)が無視され、問題文・選択肢が1行につながって表示されていた。",
+          "createdAt": "2026-08-07",
+          "status": "解決済み",
+          "resolution": ".qtextと.optにwhite-space:pre-wrapを追加した。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit 2298ee0)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-125",
+          "title": "スプレッドシート→JSON移行でlesson/idが日付文字列に化け、メモの照合が壊れた",
+          "content": "GAS→JSON移行時(6730b79)にlessonフィールドがJavaScriptの日付文字列で上書きされ、78件のlesson/idが壊れ、メモ(comments)のキー照合ができなくなった。壊れたキーで保存された重複メモが73件できていた。",
+          "createdAt": "2026-09-07",
+          "status": "解決済み",
+          "resolution": "全78件を「CourseN_M-K」形式へ修正し、重複メモ73件を統合(302→229件)。今後データ移行するときは、章番号のような値が日付に自動変換されていないかを確認すること。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit 6ec9092・6730b79)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-126",
+          "title": "機能撤去時の呼び出し残りでReferenceError(sendToSheet未定義)",
+          "content": "2026-08-22にGAS連携を撤去した際、sendToSheet()の定義だけ消え、saveHistory()・saveCommentFixed()内の呼び出しが残っていた。履歴保存のたびにエラーで止まり、画面更新・保存完了表示が実行されなかった(localStorageへの保存自体は直前で完了していた)。約3週間気づかれなかった。",
+          "createdAt": "2026-09-12",
+          "status": "解決済み",
+          "resolution": "残っていた呼び出し2か所と関連コードを削除。やってはいけないこと: 関数を削除するときに呼び出し箇所を検索しないこと。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit c286ce7・e9ab15c)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-128",
+          "title": "ユーザー確認前にスプレッドシート内容をlessons.jsonへ適用してしまった",
+          "content": "study-appのメモ用スプレッドシートの内容をdata/lessons.jsonへ反映する場面で、方向を確認する前にローカルへ変更を適用してしまい、ユーザーから指摘された。CLAUDE.mdルール21(次の工程が見えていても実行前に確認する)のきっかけ。",
+          "createdAt": "2026-09-06",
+          "status": "解決済み",
+          "resolution": "sheet-memo-syncスキルを作り、件数・該当コース・サンプルを提示して確認を得てからcommit・pushする手順にした。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: CLAUDE.mdルール21、.claude/skills/sheet-memo-sync/SKILL.md、commit 2ed4e6c・9028066)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-129",
+          "title": "過去の経緯を確認せずに新しい同期方式を提案した",
+          "content": "履歴・メモの同期方式の相談で、既存のGAS連携が廃止された経緯を確認しないまま新しい仕組みを提案し、ユーザーから指摘された。CLAUDE.mdルール23(提案前に現状・経緯を確認し、まず既存の改修で実現できないか考える)のきっかけ。",
+          "createdAt": "2026-09-12",
+          "status": "解決済み",
+          "resolution": "結果として、旧スプレッドシート連携は復活させず、GitHubのJSONへ書き込む専用のGAS中継として復活させた。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: CLAUDE.mdルール23、ai-config.json(ルール23の説明)、commit e3eb30c、gas/code.gs冒頭コメント)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-130",
+          "title": "ハンバーガーボタン追加でヘッダーが携帯幅からはみ出した",
+          "content": "携帯幅対応でハンバーガーボタンを追加したところ、ヘッダーが375px幅に収まらなくなり、ホームボタン等が画面外に押し出された。(関連タスク: PTD-064)",
+          "createdAt": "2026-09-12",
+          "status": "解決済み",
+          "resolution": "携帯幅ではロゴ文字を非表示にし、カテゴリ選択の幅を可変にして解決。ボタンを足した後は必ず375px・1280pxでヘッダー全体の収まり(scrollWidthが画面幅と一致するか)を確認すること。(出典: concept-log CL-022、commit c891acc、index.html @media(max-width:640px)コメント)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-131",
+          "title": "別の端末で問題を開いてもクイズの途中経過が反映されない",
+          "content": "途中経過(progress.json)の取り込み判定が「ローカルにデータがあるか」だけだったが、問題画面を開くだけで空データが作られるため、一度でも開いた端末ではGitHub側の途中経過が永久に無視されていた。履歴は反映されるので、途中経過だけが反映されないとユーザー報告で判明。",
+          "createdAt": "2026-09-13",
+          "status": "解決済み",
+          "resolution": "「1問でも回答済みか」(hasAnyAnswer)で判定するよう修正。やってはいけないこと: 「データが存在するか」だけで同期の要否を決めること(画面表示のために作る空データと区別する)。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit efbf962、index.html hasAnyAnswer・loadProgressFromGithubコメント)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-134",
+          "title": "公開リポジトリに実名を含むローカルパスを記載していた",
+          "content": "CLAUDE.mdに、削除した認証情報(GOOGLE_SERVICE_ACCOUNT_JSON)のバックアップ保存場所として、実名を含むローカルパス・ファイル名を書いていた。study-appはGitHub Pagesで公開しているパブリックリポジトリ。",
+          "createdAt": "2026-08-29",
+          "status": "解決済み",
+          "resolution": "具体的な保存場所の記載を削除し、バックアップの存在のみ書く形に変更。未使用だった認証情報自体もユーザーが削除(失効)済み。やってはいけないこと: 公開リポジトリに個人情報・鍵の保管場所を書くこと。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit 26757c2・2c32b84・4c2939e、CLAUDE.md「環境変数GOOGLE_SERVICE_ACCOUNT_JSONについて」)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-135",
+          "title": "基本情報試験Ver2: 変数名historyがブラウザの履歴機能を隠していた",
+          "content": "Ver2のindex.htmlで回答記録用の変数をhistoryと名付けていたため、URL更新に使うhistory.replaceStateがブラウザの履歴機能ではなくこの変数を指していた。",
+          "createdAt": "2026-12-26",
+          "status": "解決済み",
+          "resolution": "window.history.replaceStateと明示して修正。やってはいけないこと: history・location等のブラウザ組み込み名を変数名に使うこと。(taskIdがnullの理由: 基本情報試験Ver2はtasks.jsonにタスクが登録されていない)(出典: commit 260b209(diff)、ChatGPT/基本情報試験Ver2/index.html)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-136",
+          "title": "基本情報試験Ver2は学習履歴が端末間で同期されない",
+          "content": "Ver2の回答状況はブラウザのlocalStorage(本体とは別キー)のみに保存され、別の端末との同期は無い。本体のGAS中継(history.json/progress.json)とはつながっていない。",
+          "createdAt": "2026-12-26",
+          "status": "未対応",
+          "resolution": "(対応の記録なし。READMEに「現時点ではありません」と明記されている)(taskIdがnullの理由: 基本情報試験Ver2はtasks.jsonにタスクが登録されていない)(出典: ChatGPT/基本情報試験Ver2/README.md「注意」、ChatGPT/基本情報試験Ver2/index.html(localStorageキーstudy-app-fe-version2-answers)、commit 4982386)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-137",
+          "title": "学習履歴を記録するだけで、横断分析・次回への反映が無い",
+          "content": "SECIモデルの観点で、study-appのhistory.json/progress.jsonは「体験→記録」までで、過去記録の横断分析・次の学習への反映の仕組みが無いと確認された(mirai-journal・English-Speaking-Appも同様)。",
+          "createdAt": "2026-10-05",
+          "status": "未対応",
+          "resolution": "(対応の記録なし。現状はAI分析用テキストのコピー機能(buildAnalysisText)と苦手問題コースのみ)(taskIdがnullの理由: この指摘に対応するSTUタスクが登録されていない)(出典: concept-log CL-033、ai-config.json(SECI関連の記述)、index.html buildAnalysisText・getWeakQuestions)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-30",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、study-appの過去の不具合・教訓のうち、関係するタスクがtasks.jsonに無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-30、PTD-179でユーザー選択「アプリごとに記録用タスク」(紐付け先の無い課題の置き場)。",
+      "detail": "PTD-179の調査(researchサブエージェント)で、各課題の出典(コミット・README・concept-log等)を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
+    },
+    {
+      "id": "CVB-008",
+      "repo": "claude-voice-bridge",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-138",
+          "title": "音声認識が勝手に止まる・再開がループする・マイク許可が出ない",
+          "content": "v0.5.x期に、①サイドパネルではマイク許可のダイアログが正しく出ず「not-allowed」になる ②音声認識がonendだけで終わり再開されずマイクが勝手に切れる ③abortedエラー直後に間を置かず再開して無限ループ、の3件が起きた",
+          "createdAt": "2026-08-24",
+          "status": "解決済み",
+          "resolution": "①許可専用ページ(permission.html)を追加 ②handledフラグで検知して再開 ③再開は必ず500ms空ける(scheduleRestart)。今後も再開処理を間隔なしで呼ばないこと(出典: commit 275f8f7・f6d8838・5fd86db、README.md「マイク使用時に…」。taskIdがnullの理由: 音声入出力部分(v0.2〜0.6)はtasks.jsonにタスクとして登録されていない(CVB-001はルームタスク監査機能のタスク))",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-139",
+          "title": "入力欄の誤検出・送信が弾かれる・直前の返答を読み上げる",
+          "content": "①画面下に固定された入力欄を「非表示」と誤判定し別の要素を掴んだ ②入力直後に送信ボタンを押して有効化に間に合わず送信されない ③新しい応答が出る前に完了と判定し、直前の返答を読み上げた",
+          "createdAt": "2026-08-24〜2026-08-25",
+          "status": "解決済み",
+          "resolution": "①表示判定をgetBoundingClientRect+computed styleに変更 ②入力後150ms待って送信 ③新規ブロックの出現を待ってから完了判定を始める2段階方式に(出典: commit 8ae8351・76d981b、content.js isVisible・waitForResponse。taskIdがnullの理由: 同上(音声入出力部分はtasks.json未登録))",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-160",
+          "title": "room-log自動同期のcommit 6件がファイル変更0件(記録が捨てられた可能性)",
+          "content": "件名「room-log: N件を自動同期」のcommit 6件(e6543a1・75af389・3888909・9f6f102・285a88b・faf42e5、2026-09-29〜10-19、計16件分)がファイル変更0件で、data/room-log.jsonに追加されていない。11-22のcommit 0cdca66は「17件」だが週次要約は「8件(id13〜20)」。gas/code.gsのsaveRoomLog_は同じidを無視する作りのため、送った分が捨てられた可能性がある。原因は未調査。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見、原因未調査)。調べる際はdebug-root-causeスキルの手順で原因を確定してから直す。(出典: claude-voice-bridgeのgit log --stat、gas/code.gs saveRoomLog_)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-161",
+          "title": "ai-config.json・weekly-digest.jsonに削除済みの旧週次Routine IDが残っている",
+          "content": "progress-tracker-dashboardのdata/ai-config.json(taskListJsonSync・roomHistoryCapture)と、claude-voice-bridgeのdata/weekly-digest.jsonの説明文が、削除済みの旧ID trig_01Gvk1AGN7sr5F7b9qJW8haD(毎回新規セッション方式)のまま。README・tasks.json CVB-001では常駐セッション方式の別IDに変わっている。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見)。CLAUDE.mdルール28により特定のtrigger_idは固定で書かず、list_triggersで確認する方針のため、直す際はIDの書き換えより記述の削除・一般化を検討。(出典: data/ai-config.json、claude-voice-bridge README・data/weekly-digest.json)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-30",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、claude-voice-bridgeの過去の不具合・教訓のうち、関係するタスクがtasks.jsonに無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-30、PTD-179でユーザー選択「アプリごとに記録用タスク」(紐付け先の無い課題の置き場)。",
+      "detail": "PTD-179の調査(researchサブエージェント)で、各課題の出典(コミット・README・concept-log等)を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
+    },
+    {
+      "id": "PTD-180",
+      "repo": "progress-tracker-dashboard",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-087",
+          "title": "子タスクの種別誤判定と、親タスクの状態の誤集計",
+          "content": "①taskCategory/avatarLabelが、子・孫タスクが持たないnode.repoを直接見ていたため、categoryの無い子タスクが軒並み『📝調査・資料作成』と誤判定された。②aggregateStatusが子のリテラルstatusだけを見て孫を見ていなかったため、孫に未着手が残るのに親が『完了』と表示された(初期セットアップが『すべて完了』と誤表示)。taskIdがnullなのは、この修正を記録したタスクがtasks.jsonに無く、README(運用ルール22・23、引き継ぎ事項14・15)にだけ書かれているため。",
+          "createdAt": "2026-08-05",
+          "status": "解決済み",
+          "resolution": "呼び出し側(renderRow)から実際に属するリポジトリ名(effectiveRepo)を渡すようにし、aggregateStatusを再帰的に集計するよう修正。子タスクを追加・変更するときは、effectiveRepoが渡っているかを必ず確かめる。(出典: README.md 運用ルール22・23、引き継ぎ事項14・15)",
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-30",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、progress-tracker-dashboardの過去の不具合・教訓のうち、関係するタスクがtasks.jsonに無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-30、PTD-179でユーザー選択「アプリごとに記録用タスク」(紐付け先の無い課題の置き場)。",
+      "detail": "PTD-179の調査(researchサブエージェント)で、各課題の出典(コミット・README・concept-log等)を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
     }
   ],
   "updatedAt": "2026-12-30"
