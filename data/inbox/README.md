@@ -17,3 +17,12 @@
 | 取り込み待ち | 保存直後。Claudeがまだ読んでいない |
 | 確認中 | Claudeが読み、ユーザーに質問している |
 | 取り込み済み | requirements.json・tasks.json に登録済み(`importedTo` に登録先を書く) |
+| 格言取り込み待ち | 格言データ専用(下記)。毎晩0:05の定期処理は読まずに飛ばす |
+
+## 格言データ(daily-maxim)の受け渡し
+
+- 追加: 2026-12-30(ユーザー指示「これ、codex側で対応するようにしたい」「inboxでお願い」、status案はユーザー選択。PTD-023)
+- 経緯: 動画から格言を作る作業をCodexへ移した。定期処理の手順9bは status「取り込み待ち」の全ファイルを要件として登録するため、格言ファイルは別の status にして誤登録を避ける。
+- Codexは `data/inbox/YYYY-MM-DD-daily-maxim-quotes.json` を `"type": "daily-maxim-quotes"`、`"status": "格言取り込み待ち"` で保存する。`quotes` の各件は `id`/`text`/`author`/`note`(サイト用)と `sourceVideo`/`reportNotes`(確認用)。
+- Claude Codeは、ユーザーが取り込み依頼文を貼ったときに中身を確認し、`id`/`text`/`author`/`note` だけを `tmp/daily-maxim/data/quotes.json` へ取り込み、`node tmp/daily-maxim/test/check.js` が全項目成功したら status を「取り込み済み」にする(`importedTo` に取り込み先を書く)。
+- 作り方のルール(1動画1件・字幕を丸写ししない・名前が出なければ「発言者不明」・推測で補わない等)は、Codexへの引き継ぎプロンプトとPTD-023に従う。
