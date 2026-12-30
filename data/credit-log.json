@@ -1396,6 +1396,12 @@
       "repo": "servicenow-sub-agent",
       "task": "PTD-159: AIBL新着0件の様子見・再確認",
       "note": "ユーザーが12/29に完了を了承。"
+    },
+    {
+      "date": "2026-12-30",
+      "repo": "mirai-journal",
+      "task": "MJ-005: タスク入力+Googleカレンダー登録+完了チェック、ジャーナル入力、ルーティン集計、削除の連動",
+      "note": "ユーザーが12/30に完了を了承。ルーティン連動・ジャーナル入力からの保存・iPhone保存は本物で未確認のまま完了(tasks.jsonのcheckHistoryに記載)。"
     }
   ]
 }
