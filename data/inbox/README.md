@@ -21,6 +21,8 @@
 
 ## 格言データ(daily-maxim)の受け渡し
 
+> **現在は未使用(2026-12-30〜)**: Web版Codexに動画を添付して読めるかが公式資料で確認できなかったため、ユーザーがWhisper Web(ブラウザ内で動く文字起こし)で取った文字をClaude Codeのルームに貼り、Claudeが`tmp/daily-maxim/data/quotes.json`へ直接登録する流れに変えた(ユーザー選択「文字をClaudeに貼る」)。下の手順は、再びCodexへ渡すときのために残している。
+
 - 追加: 2026-12-30(ユーザー指示「これ、codex側で対応するようにしたい」「inboxでお願い」、status案はユーザー選択。PTD-023)
 - 経緯: 動画から格言を作る作業をCodexへ移した。定期処理の手順9bは status「取り込み待ち」の全ファイルを要件として登録するため、格言ファイルは別の status にして誤登録を避ける。
 - Codexは `data/inbox/YYYY-MM-DD-daily-maxim-quotes.json` を `"type": "daily-maxim-quotes"`、`"status": "格言取り込み待ち"` で保存する。`quotes` の各件は `id`/`text`/`author`/`note`(サイト用)と `sourceVideo`/`reportNotes`(確認用)。
