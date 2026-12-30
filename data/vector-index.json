@@ -1,7 +1,7 @@
 {
   "description": "既存の正本JSON(tasks.json・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:trueのみ])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-  "generatedAt": "2026-12-30T12:28:36Z",
+  "generatedAt": "2026-12-30T12:30:41Z",
   "chunkCount": 811,
   "chunks": [
     {
@@ -128519,8 +128519,8 @@
       "id": "tasks:PTD-179",
       "source": "tasks.json",
       "ref": "progress-tracker-dashboard/PTD-179",
-      "text": "requirements.jsonの各アプリの②basicDesign〜⑦releaseと、tasks.jsonの各タスクのissues(課題管理表)を、各リポジトリのREADME・tasks.json・concept-log.json・git log・error-log.json等を根拠に後埋めする。根拠のない項目は「記録なし」。approvedAtは空、backfilledAtを付ける(2026-09-27の①要件定義後埋めと同じ方式)。\n【1回目(12/30)】主要4アプリ+ai-labの一部。調査はresearchサブエージェント4体を並列(アプリごとに独立のため)、書き込みは司令塔がPython。①開発仕様書: progress-tracker-dashboard(②n=12・③〜⑦)、servicenow-sub-agent・study-app・claude-voice-bridge(②〜⑦、各56項目)を記入(93d1690)。各回答末尾に出典、根拠なしは「記録なし」、status=対応中・backfilledAt=2026-12-30・approvedAtは空。PTDは②n=12が空欄で③以降が画面に出ない状態だったのを解消。ai-labの③#2・④#9(11/21追加項目)も記入し、非表示だったデザイン設計を表示させた(cb11b26、ユーザー了承)。②課題管理表(dcd8680): 過去の問題79件をISS-080〜158として該当タスクへ登録、紐付け先の無い課題用に記録用タスクSTU-005・CVB-008・PTD-180を新設(ユーザー選択)、調査中に見つかった現在の問題5件をISS-159〜163(未対応)で登録、ISS-033・036・046を記録に合わせ解決済みに更新(ユーザー了承)。\n2026-12-30、マネージャールーム経由のユーザー指示「開発仕様書があると思うんだけど、今までの実装記録から、各アプリの内容を埋めてほしいんだけどできる？課題管理表も含めてやってほしい。可能だったら別のルーム作ってそこで更新してほしい」。決定済み: 目的=今後の改修の参考/動いている主要アプリから順に/根拠なしは「記録なし」/作業場所=専用ルーム(都度記録)。12/30 21時台のユーザー選択: 1回目=主要4アプリ(progress-tracker-dashboard③〜⑦・servicenow-sub-agent・study-app・claude-voice-bridge)/mirai-journalは別ルームが記入済みの②〜④に触らず⑤〜⑦だけ埋める/2回目以降=Knowledge-Dashboard・English-Speaking-App・kizashi→supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction→廃止・未着手(ai-research-radar・usage-tracker・English-LevelUp-Reader)。対象外: ai-lab(記入済み)・sn-check-knowledge(構想ルーム作業中)。",
-      "hash": "e5686530fe82c56c",
+      "text": "requirements.jsonの各アプリの②basicDesign〜⑦releaseと、tasks.jsonの各タスクのissues(課題管理表)を、各リポジトリのREADME・tasks.json・concept-log.json・git log・error-log.json等を根拠に後埋めする。根拠のない項目は「記録なし」。approvedAtは空、backfilledAtを付ける(2026-09-27の①要件定義後埋めと同じ方式)。\n【1回目(12/30)】主要4アプリ+ai-labの一部。調査はresearchサブエージェント4体を並列(アプリごとに独立のため)、書き込みは司令塔がPython。①開発仕様書: progress-tracker-dashboard(②n=12・③〜⑦)、servicenow-sub-agent・study-app・claude-voice-bridge(②〜⑦、各56項目)を記入(93d1690)。各回答末尾に出典、根拠なしは「記録なし」、status=対応中・backfilledAt=2026-12-30・approvedAtは空。PTDは②n=12が空欄で③以降が画面に出ない状態だったのを解消。ai-labの③#2・④#9(11/21追加項目)も記入し、非表示だったデザイン設計を表示させた(cb11b26、ユーザー了承)。②課題管理表(dcd8680): 過去の問題79件をISS-080〜158として該当タスクへ登録、紐付け先の無い課題用に記録用タスクSTU-005・CVB-008・PTD-180を新設(ユーザー選択)、調査中に見つかった現在の問題5件をISS-159〜163(未対応)で登録、ISS-033・036・046を記録に合わせ解決済みに更新(ユーザー了承)。 ③ai-labの調査で、決定済みのNGワード判定・スパム検知Routine・管理者削除が未実装と判明し、ユーザー指示でISS-164(AIL-001、未対応)として登録。\n2026-12-30、マネージャールーム経由のユーザー指示「開発仕様書があると思うんだけど、今までの実装記録から、各アプリの内容を埋めてほしいんだけどできる？課題管理表も含めてやってほしい。可能だったら別のルーム作ってそこで更新してほしい」。決定済み: 目的=今後の改修の参考/動いている主要アプリから順に/根拠なしは「記録なし」/作業場所=専用ルーム(都度記録)。12/30 21時台のユーザー選択: 1回目=主要4アプリ(progress-tracker-dashboard③〜⑦・servicenow-sub-agent・study-app・claude-voice-bridge)/mirai-journalは別ルームが記入済みの②〜④に触らず⑤〜⑦だけ埋める/2回目以降=Knowledge-Dashboard・English-Speaking-App・kizashi→supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction→廃止・未着手(ai-research-radar・usage-tracker・English-LevelUp-Reader)。対象外: ai-lab(記入済み)・sn-check-knowledge(構想ルーム作業中)。",
+      "hash": "08c28df077ba2207",
       "embedding": [
         -0.2441253662109375,
         -0.022136881947517395,
