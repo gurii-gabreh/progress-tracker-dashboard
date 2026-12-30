@@ -456,12 +456,280 @@
             "n": 11,
             "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
             "answer": "①Playwrightで対象機能のJSエラー0件、②実データ(可能な場合は本番相当のJSON)での表示確認、③デスクトップ幅・携帯幅(375px等)の両方で崩れが無いこと、④既存タブ・既存機能に新規機能が影響していないこと、の4点を満たせば実装完了とみなす運用(CLAUDE.mdルール12)。保守性は、JSONファイルの粒度分割(ルール29)と、dashboard.htmlやSKILL.md内のコメントで実装箇所の経緯(何を・なぜ実装したか)を都度残す運用(ルール24)によって担保している。"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "おおむね標準機能の範囲で構成している。表示はGitHub Pages(静的ホスティング)+GitHub Actions(公式アクションactions/checkout・configure-pages・upload-pages-artifact・deploy-pages)+フレームワーク無しの素のHTML/CSS/JS、図はMermaid(CDN読み込み)、ダークモードはCSS標準のprefers-color-scheme。独自に作った(カスタマイズ)部分は、①GAS Webアプリ(gas/Code.gs、シート書き込みの中継。2026-11-22に廃止)、②CLAUDE.md・許可リストを全リポジトリへ配るPythonスクリプト(GitHub Contents APIを直接呼ぶ)、③ローカル埋め込みモデル(fastembed)によるJSON+総当たり検索のナレッジ検索(専用のベクトルDBは使わない)、④Claude Codeの定期実行(Routine)による日次記録。①はユーザーとの相談で作成、②はPTD-039/059でユーザーの依頼・承認を受けて実装、③はGemini APIを事前確認なしで採用していたことをユーザーに指摘され、APIキー不要のローカルモデルへ切り替えた経緯がある。ルール31(2026-11-01追加)以前に作られた部分が多く、『ルール31に沿って標準機能かどうか判定し承認を得た』という形の記録は無い(出典: .github/workflows/deploy-pages.yml・sync-claude-md.yml・build-vector-index.yml、dashboard.html 2048行のMermaid読み込み・33行の@media(prefers-color-scheme)、scripts/sync_claude_md.py、README.md「ナレッジのベクトル検索」、tasks.json PTD-039/PTD-044/PTD-059/PTD-149)"
           }
         ],
         "status": "対応中",
-        "note": "ユーザー指示「試しに、progress tracker dashboardの基本設計を今までの内容から埋めてくれる?」を受け、このセッションでのPTD-093〜097実装の過程で得た知見と、README.md・CLAUDE.md・各workflow(.github/workflows/)・data/policy.json・data/ai-config.json・dashboard.html自体のコード構造を根拠に埋めた(根拠を各answerの末尾に出典として明記)。初回の自動生成のため、内容の確認・修正をお願いしたい。"
+        "note": "ユーザー指示「試しに、progress tracker dashboardの基本設計を今までの内容から埋めてくれる?」を受け、このセッションでのPTD-093〜097実装の過程で得た知見と、README.md・CLAUDE.md・各workflow(.github/workflows/)・data/policy.json・data/ai-config.json・dashboard.html自体のコード構造を根拠に埋めた(根拠を各answerの末尾に出典として明記)。初回の自動生成のため、内容の確認・修正をお願いしたい。\n\n2026-12-30追記(PTD-179): 未記入だったn=12(標準機能ベースの設計方針、2026-11-01追加項目)を実装記録から遡及記入。既存の構成(workflow・dashboard.html・scripts)とtasks.jsonのPTD-039/044/059/149",
+        "backfilledAt": "2026-12-30"
       },
-      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。"
+      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。",
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "プッシュ通知・メール・LINE等の専用の通知機能は記録なし。代わりに次の仕組みがある: ①画面内の一時メッセージ(dashboard.htmlのshowToast、role=status)。②定期処理(Routine)の結果はそのルーム内の報告として出る。③定期処理の状態を○✗で一覧にするdata/health-checks.json(🔄ルーティン→実行結果で表示。ただし最終更新は2026-10-11のまま)。④日々の経緯はdata/manager-room-log.jsonに記録。ai-config.jsonの点検表には『報告がそのルーム内だけに出るので、失敗してもユーザーが気づきにくい』という指摘が残っている(出典: dashboard.html showToast()・2044行、data/health-checks.json(updatedAt 2026-10-11)、data/ai-config.json web.routineLoopReview.table、tasks.json PTD-141)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "このアプリの要件定義#18(AIに許す操作の範囲と承認の要否)への回答は記録なし。運用ルールとして決まっている承認の流れは次のとおり。①タスクを『完了』にする前に、チャットでユーザーに確認する(ルール30。事前に自動化を合意したものは事後報告)。②その場で決めてほしい相談は選択肢の画面(AskUserQuestion)で出す(PTD-140)。③ファイル削除・外部への送信・設定ファイルの変更などは、パスワード確認の仕組み(~/.claude/hooks/password-gate.py)がかかる。拒否されたら別の方法でやり直さず、ユーザーに伝える。④Claude以外のAI(ChatGPT・Codex)が書いてよいのはdata/inbox/だけ。Claudeが確認してから正本へ登録し、実装はユーザーの確認後(status『取り込み待ち』で管理)。⑤サブエージェントがworktree(作業用の別コピー)で実装したものは、司令塔がdata/review-queue.jsonに載せてレビューし、mainに取り込んだら消す。⑥取り返しにくい判断や複数リポジトリに影響する判断は、第二意見チェック(他のAIでの確認)のユーザー作業タスクを起票する(POL-001/002)。承認されなかった場合: 未完了・相談中の項目は計画タブに残し、毎回『未解決です』と報告する(ルール14)。夜間の定期処理は、承認が要る操作に当たったら実行せずに報告して終わる(出典: data/claude-core-rules.md ルール14・21・30・34、CLAUDE.md安全ルール、data/policy.json POL-001/002、data/inbox/_template.json、data/review-queue.json、data/ai-config.json web.taskCompletionConfirm・routineLoopReview、tasks.json PTD-129/PTD-140/PTD-151)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 運用ルール(claude-core-rules.md・policy.json・ai-config.json)とdashboard.htmlの実装",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "大きな単位は次のとおり。①dashboard.html(約7,700行の1ファイル、関数は約196個): タスク一覧(renderFeed/renderRow/aggregateStatus/isFullyDone/taskCategory)、上部タブ切替(setupTopTabs内のactivate)、開発資料(renderAppDev*系とbuild*PromptText系で工程①〜⑦+課題管理表・WBS・エラー一覧・テスト一覧・レビュー待ち)、調査資料(load*Research/render*、閲覧済み・保存チェック)、連関図(buildRelationsGraph/buildMermaidDefinition)、AI基本設定・ルーティン・クレジット(loadAiConfigData/renderRoutineListView/loadCreditLogData等)。②gas/Code.gs(doGet/doPost/syncFromGithub等。2026-11-22廃止、参考として残置)。③scripts/sync_claude_md.py・sync_claude_permissions.py(全リポジトリへ配布)。④scripts/knowledge/build_vector_index.py・search_knowledge.py(ナレッジ検索)。⑤scripts/build_ai_research_feed_xlsx.py・_html.py(AI調査フィードの一覧生成)。⑥chrome-extension/(タスク一覧を表示するだけのChromeサイドパネル)。⑦.claude/skills・agents・hooks(AIの作業手順・役割・リマインド)(出典: dashboard.htmlの関数定義一覧、gas/Code.gs冒頭コメント、scripts/配下、chrome-extension/README.md、README.md運用ルール25)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "記録のある主なロジック: ①親タスクの状態は、子・孫タスクまで再帰的にたどって集計する(aggregateStatus。リテラルのstatusだけを見ていた不具合を2026-08-05に修正)。完了かつ問題点なしの子だけを折りたたむ(isFullyDone)。②タスクの種別判定は、category: manual→category: research→repoが管理対象リポジトリか、の順。子タスクは親のrepo(effectiveRepo)を渡して判定する。③新しいタスクIDは、同じ略号の最大連番+1を3桁ゼロ埋め(nextTaskId)。④開発段階の自動分類は、まずtitleだけでキーワード判定し、見つからなければtask/noteも含めて判定する(CL-041)。⑤WBSガントは、updatedがYYYY-MM-DD形式のときだけ日付として扱う。⑥上部タブは、localStorage(ptdActiveTopTab)の保存値→URL末尾の#タブ名、の順で復元する(#の方が優先)。⑦調査資料のチェック状態は、localStorageに一時保存し、読み込み時にdata/user-preferences.jsonの内容を逆にマージする。⑧vector-indexは、内容のハッシュが変わっていないチャンクの埋め込みを使い回す(出典: README.md運用ルール22・23・24、dashboard.html setupTopTabs()(3934〜3960行)・getResearchLikedIds()(4297行)、concept-log CL-041/CL-045、tasks.json PTD-082/PTD-097/PTD-128/PTD-177(sn-check-knowledge)、README.md「ナレッジのベクトル検索」)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "①画面→データ: 同じオリジンのdata/*.jsonをfetch(cache: no-store、一部は?t=時刻でキャッシュ回避)で読むだけ。書き込みはしない。②画面→他リポジトリ: raw.githubusercontent.comから各アプリのdata/error-log.json(404ならまだ無いとみなす)、servicenow-sub-agentのresearch-items.jsonを読む。他アプリの画面はiframeで埋め込む。③(廃止済み)画面→GAS: doPostへ{token, newTasks|addComment|completeTasks|scheduleComplete|cancelComplete|markUrgent|confirmConcept|syncNow}の形でPOSTしていた。tokenは固定の共有文字列で、dashboard.htmlとgas/Code.gsの両方に直書きされている。現在はSHEET_RETIRED=trueで呼び出しを止めている。④GitHub Actions→各リポジトリ: GitHub Contents APIでCLAUDE.mdを取得(GET)し、CORE-RULESの目印の間だけを置き換えてPUTする(sha指定、branch: main)。⑤ユーザーの操作→正本JSON: 画面のコピーボタンで作った文章をチャットに貼り、Claudeが反映する(CL-045)(出典: dashboard.html loadTasksData()(4006行)・renderAppDevErrorLog()(4795行)・2125〜2130行・SHEET_RETIRED、gas/Code.gs doPost()、scripts/sync_claude_md.py sync_one()、concept-log CL-045)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "リレーショナルDBは無く、JSONファイルごとの構造で管理。tasks.json={sheetUrl, knownRepos, tasks[], updatedAt}。各タスクはid/repo/task/title/status/content/completedItems/checkHistory[{date,summary}]/detail/note/nextAction/issues/steps/manualSetup/comments/relatedTasks[{id,type(depends_on|blocks|relates_to),note}]/subtasks(子・孫は自分のrepoを持たず親を継承)。concept-log.json={categories[{key,label,items[{id,concept,context,note,date}]}]}。credit-log.json={entries[{date,repo,task,note}]}。manager-room-log.json={schema,lastProcessedAt,entries[{date,generatedAt,summary}]}。health-checks.json={checks[{id,repo,kind,status,lastSuccessAt,consecutiveFailures,detail}]}。review-queue.json={items[]}。inbox/*.json={type,createdBy,answers,status,importedTo}。外部の処理が作り直すJSON(research-items.json)には自分の項目を足さず、別ファイル(ai-trends-ids.json等)に分けてIDで結びつける(CL-049)。クラス図等の図面は記録なし(出典: data/tasks.json・concept-log.json・credit-log.json・manager-room-log.json・health-checks.json・review-queue.json・inbox/_template.jsonの実データ、README.md運用ルール11・13・18・24・36、concept-log CL-049)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "上部タブ12個(🏠一覧/🧭タスクWBS/📄開発資料/🇬🇧英語/🗂アプリ一覧/🧠ナレッジ/🤖AI基本設定/💳クレジット/🔄ルーティン/🔗連関図/🔍調査資料/📓ジャーナル)。タスク一覧の行には、左端のレベル番号(1=親/2=子/3=孫)、🆔タグ(押すとコピー)、種別アイコン(💻/📝/🧑)、ステータス、『→ 次: …』の1行、⚠手動設定バッジを表示。詳細パネルには、やること・完了項目・経緯・実施手順(steps)などのタブがある。開発資料→アプリ開発では、左メニュー(PC)/横スクロールタブ(640px以下)で工程を切り替え、上部(タイトル・説明・アプリ選択・統計)は固定。調査資料は一覧表(👁閲覧済み/💾保存/⭐おすすめ/No.列、見出し行は表ごとに固定)。帳票は記録なし(出典: dashboard.html 1241〜1254行、README.md運用ルール18・23・24・27・30、tasks.json PTD-096/PTD-099/PTD-112/PTD-136)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "①JSONが読めなかった場合、一覧に『data/tasks.json の取得に失敗しました(HTTP 番号)』のように出す(loadTasksData)。②他アプリのerror-log.jsonが404なら『まだ無い』として空で表示し、通信エラーはconsole.errorに出したうえで、エラー文を表の上に出す。③localStorageの読み書きはtry/catchで囲み、失敗しても画面は止めない。④GitHub Actionsの配布スクリプトは、リポジトリごとに失敗(GET/PUTのHTTPエラー・目印が無い・トークン未設定)を記録して残りを続け、最後に1件でも失敗があれば終了コード1で失敗にする。⑤夜間の定期処理は、pushが拒否されたらpull --rebaseで最大3回再試行し、それでも失敗したら計画の項目を消さずに報告する(2026-11-21追加)。⑥『黙って失敗しない(silent failしない)』を原則にしている(運用ルール15、POL-003)。画面全体で共通のエラー処理の方針書は記録なし(出典: dashboard.html loadTasksData()・renderAppDevErrorLog()・getResearchLikedIds()、scripts/sync_claude_md.py main()、data/ai-config.json web.routineLoopReview、README.md運用ルール15、data/policy.json POL-003)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "関数単位の自動テスト(ユニットテスト)は無い(tests/フォルダ・テスト用設定ファイル・テストを動かすworkflowはいずれも存在しない)。実装のたびに、Playwrightの使い捨てスクリプトで対象の画面を開き、件数・属性・JSエラー0件を確かめる。JSは node --check で文法を確認し、JSONはpython3のjson.loadで読めるか確認する。2026-12-09からは、実装の前に完成条件を確認スクリプトとして書き、先に失敗することを見てから実装する(verify-firstスキル)。data/test-patterns.json(複数アプリで使い回すテスト観点8件)にこのアプリでの使用記録は無い(出典: リポジトリの構成(tests/・package.jsonが無い)、.github/workflows/の4本、②基本設計#4・#10、.claude/skills/verify-first、concept-log CL-071、data/test-patterns.json usedInApps)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "記録なし(詳細設計専用の評価基準は決まっていない)。実際には②基本設計#11と同じ4点(JSエラー0件・実データでの表示・PC幅と携帯幅(375〜390px)の両方で崩れない・既存機能に影響しない)で完了を判断している(確認した範囲: ②基本設計#11、tasks.json PTD-129/PTD-133/PTD-134/PTD-141のcheckHistory、concept-log CL-022)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "AIの操作は次の場所に残る。①各リポジトリのコミット(何を・なぜ・確認結果。ルール24)。②data/tasks.jsonの各タスクのcheckHistory({date, summary})。③data/credit-log.json(タスクを完了したら{date, repo, task, note}を1行。151件)。④data/manager-room-log.json(マネージャールームの毎日のまとめ。毎日0時台の定期処理が前日分を追記。92件)。⑤data/concept-log.json(設計判断・教訓)。⑥ポリシー読み込みの監査ログ(POL-003)。保存期間は決まっておらず、gitの履歴として残り続ける。見直しは、日次ログの定期処理(毎日)と、ユーザーによる完了確認(ルール30)。AI操作ログ専用の見直し頻度・担当の決まりは記録なし(出典: data/credit-log.json、data/manager-room-log.json、data/claude-core-rules.md ルール14・24・28、data/policy.json POL-003、data/ai-config.json web.routineLoopReview)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: dashboard.html・gas/Code.gs・scripts/の実コード、README運用ルール、data/*.jsonの実データ構造",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "ボタンの使い分けを決めた方針書は記録なし。実装では用途ごとのクラスがある: 上部タブ(.top-tab-btn)、サブタブ(.manager-subview-btn、34個)、ヘッダーの操作(.settings-btn)、モーダルのコピー/送信/取消(.modal-copy-btn/.modal-submit-btn/.modal-cancel-btn)、アプリ開発ホームの大きなボタン(.appdev-big-btn)など。危険操作専用のクラスは見当たらない(確認した範囲: dashboard.htmlのclass属性の集計)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "色はCSS変数(トークン)で定義: --bg/--surface/--surface-2/--border/--text/--text-muted/--accent/--accent-soft、状態色(--status-done/doing/todo/skip/decision/running の-bg/-fg)、レベル1用の紫(--level1-bg/-fg、レベル2の青と見分けにくいとの指摘で2026-08-05に追加)。文字はシステムフォント(-apple-system、Hiragino Sans、Noto Sans JP等)、行間1.5。文字サイズ・余白のトークンは無く、各所にpxで直書き(多い順に11px・12px・13px・10px)(出典: dashboard.html 5〜81行、README.md運用ルール30)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "手作業で揃えている。Claude Designでのデザインシステム自動構築の記録は無い。新しい画面は既存の部品を使い回す方針(ルール23): 例として、課題管理表・テスト一覧・レビュー待ちは.research-table/devdocs-tagを流用、固定見出しはdevdocs-sticky-head、サブタブはmanager-subview-toggle、モーダルはmodal-overlay/modal-box(出典: tasks.json PTD-082/PTD-099/PTD-120/PTD-129/PTD-133、concept-log CL-022)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "開発資料タブに『🔤 UI要素名称集』(namethatui.com参照)をiframeで載せている(PTD-116)。この名称集を設計書・実装の名前づけに使ったという記録は無い(出典: dashboard.html 1643行 uinames-iframe、tasks.json PTD-116)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "両対応。PC幅のレイアウトは変えず、既存の@media(max-width: 640px)の中だけで携帯向けに直す(新しいブレークポイントを増やさない)。上部タブはハンバーガー(☰ メニュー)化、サブタブ・工程タブは折り返さず横スクロール、絞り込み欄は縦並び・幅100%、絞り込み欄と更新日などの情報行は640px以下では最初から折りたたむ(setupAutoCollapse)。確認はPlaywrightで375〜390px(iPhone 13相当)と1280〜1400pxの両方(出典: concept-log CL-022、tasks.json PTD-064(複数)・PTD-096・PTD-133・PTD-134、dashboard.html @media(max-width:640px))"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "OSの設定に合わせて自動で切り替える(@media(prefers-color-scheme: dark)で色トークンを差し替え)。:root[data-theme=dark/light]の定義もあるが、それを切り替える画面上の操作はdashboard.html内に見当たらない。連関図のMermaidはtheme: defaultのままで、ダーク表示に合わせる設定は無い(出典: dashboard.html 33〜62行・4044行)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "ボタンにaria-expanded/aria-controls/aria-haspopup、閉じるボタンにaria-label、トースト通知にrole=status・aria-live=polite、iframeにtitleを付けている。コントラスト比の測定・フォーカス表示(:focusのスタイル)・タップ領域の大きさを確かめた記録は無い(:focus系のCSSは見当たらない)(出典: dashboard.html 1241・1325・1425・2044行ほか)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "専用のチェック表は記録なし。実際には、ヘッダーと同じ見た目の依頼文ドロップダウンをアプリ開発ホームにも置く、『ℹ️ このページについて』と同じ見た目で折りたたみを作る、のように既存の部品に合わせる形で揃えている。スマホ表示の崩れはPlaywrightで全タブ・全サブタブを横断して調べた(PTD-133: 縦に潰れたボタン0件・はみ出し0件を確認)(出典: tasks.json PTD-093/PTD-133/PTD-134)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: dashboard.htmlのCSS・class属性と、スマホ対応タスク(PTD-064/096/133/134)",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "要件の検証は、実装前にユーザーと要件を確かめる(AskUserQuestion等)。2026-12-09からは、完成条件を先に確認スクリプトとして書き、実装前に失敗することを確かめる(verify-first)。設計・結合の検証は、mainに反映したコードをPlaywrightで開いて確かめる。CIでの自動テストは無い(4本のworkflowはデプロイ・配布・索引作成のみ)。『構成管理された検証済みコードか』の確認は、GitHub Actionsのデプロイ履歴で最新コミットが反映されたかを見る形で行った例がある(ISS-054)(出典: .github/workflows/、.claude/skills/verify-first、concept-log CL-071、tasks.json PTD-001(ISS-054))"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "ユーザーが実際の画面(PC・iPhone)で確かめ、完了をチャットで了承する(ルール30)。ユーザーの実機で初めて分かった不具合が複数ある(Canvas Viewerの線のずれ、アーティファクトでの?src不達・外部fetch不可、スマホ表示崩れ)(出典: tasks.json PTD-077/PTD-079/PTD-080/PTD-133、data/claude-core-rules.md ルール30)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "Claude(実装担当)が、その都度Playwrightの使い捨てスクリプトを作業用フォルダに書いて動かす(テストコードはリポジトリに残さない)。テストデータは実データ、またはダミーデータを一時的に入れて確かめた後に消す(PTD-129)。環境は python の http.server で配信(file://だとdata/*.jsonの相対fetchが失敗するため、PTD-081)。他リポジトリのデータは、Node側で取得してpage.routeで差し込む(セッションのプロキシ制約のため、ISS-053)。役割: 実装・テストはClaude(Research/実装/テストのサブエージェント定義あり)、最終確認・了承はユーザー(出典: tasks.json PTD-081/PTD-095/PTD-129、.claude/agents/tester.md、②基本設計#10)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "機能性: 件数・属性・表示内容の一致(例: 項目数の一致、⭐が394件中1件だけ付く)。信頼性: JSエラー0件。使用性: PC幅・iPhone幅で崩れない・はみ出さない・縦潰れボタン0件。保守性: 既存部品の使い回し(ルール23)。効率性・移植性: テストした記録は無い(出典: tasks.json PTD-097/PTD-133/PTD-136、concept-log CL-022)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "新しい画面・機能を追加したとき、既存タブが変わっていないか(行数・件数の比較)を確かめる(②基本設計#4・#10)。他リポジトリとの結合(iframe埋め込み・raw.githubusercontent.comからの読み込み・CLAUDE.md配布)の確認は、ワークフローの実行ログや実データで個別に行っている(例: CLAUDE.md配布は全7リポジトリが『updated』とログに出たことで確認、PTD-040)(出典: ②基本設計#4・#10、tasks.json PTD-040/PTD-095)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "記録なし(適格性確認テストという形の決まりは無い)。実際は②基本設計#11の4点(JSエラー0件・実データ表示・PC/携帯幅・既存機能に影響なし)を満たしたら完了と判断している(確認した範囲: ②基本設計#11、README.md、tasks.json)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "自動の回帰テストは無い。変更のたびに、影響しそうな既存タブも合わせてPlaywrightで開いて確かめる。携帯対応の修正では、PC幅(1280〜1400px)が変わっていないことも必ず確かめる(CL-022)(出典: ②基本設計#10、concept-log CL-022、tasks.json PTD-133/PTD-134)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "記録なし(受入テスト計画書は無い)。ユーザーが実機で見て、チャットで『OK』等と了承したら完了にする運用(ルール30)(確認した範囲: data/claude-core-rules.md ルール30、tasks.json PTD-158等のcheckHistory)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "テスト結果は、そのタスクのcheckHistoryとコミットメッセージに書く(例: 『Playwright 1280/390pxで点検表4行・JSエラー0・横スクロール無し』)。重要な判断・結果は、Codexなど別のAIにダブルチェックを頼む(ルール18)、取り返しにくい判断は第二意見チェックのタスクを起票する(POL-001/002)。サブエージェントの実装は司令塔がレビューし、review-queue.jsonで見える化(出典: tasks.json PTD-141、data/claude-core-rules.md ルール18・24、data/policy.json POL-001/002、data/review-queue.json)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: テストの仕組みが無いこと(tests/・テスト用workflowなし)を確認したうえで、tasks.jsonのcheckHistoryとverify-firstスキル",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "フォーマルな運用マニュアルは無い。概要・使い方はREADME.md、AI向けの入口はAGENTS.md、運用ルールはdata/claude-core-rules.md(全リポジトリのCLAUDE.mdへ自動配布)、ルールの経緯はdocs/claude-core-rules-detail.md、手順は.claude/skills/の各スキル(room-records・loop-design-check・governance-config-sync等)、定期処理と外部設定はdata/ai-config.json(鍵の値は書かない)。セキュリティ規約にあたるのはCLAUDE.mdの安全ルール(パスワード確認の対象操作など)(出典: AGENTS.md「情報の地図」、data/claude-core-rules.md ルール34、CLAUDE.md安全ルール)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "稼働率などの数値目標は記録なし。セキュリティの参照規格も記録なし。費用は永久無料が原則(ルール9)。クレジット(Claude Codeの利用量)を減らすため、定期処理の発火回数を減らし、CLAUDE.mdを約2.3万字→約4,700字に短くした(PTD-156)(確認した範囲: data/claude-core-rules.md、data/ai-config.json、tasks.json PTD-156)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "監視専用のツールは無い。代わりに: GitHub Actionsの実行履歴、data/health-checks.json(定期処理の○✗一覧。最終更新2026-10-11)、毎日0時台の『マネージャールーム日次ログ』(manager-room-log.jsonへ追記)、『CLAUDE.md定期確認』(毎日0時・土日12時)、毎日03:00 JSTのvector-index再作成。定期処理を作る・変えるときはloop-design-checkの点検表(5つの壊れ方+3つの禁止線)で点検して、ai-config.jsonに1行載せる(出典: data/health-checks.json、data/ai-config.json web.routineLoopReview・ai.routineLoopReview、.github/workflows/build-vector-index.yml、tasks.json PTD-141/PTD-169)"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "不具合はまず原因を調べ終えてから直す(ルール7、debug-root-causeスキル: 仮説を1つずつ確かめ、3回失敗したら設計をユーザーと相談)。縮退運転の例: GASへの書き込みがClaudeの実行環境から届かないと分かったとき、向きを逆にしてGAS側がGitHubを取りに行くプル型に切り替えた(2026-08-01)。夜間の定期処理は、承認待ちになる操作は実行せず報告して終わり、push失敗は3回まで再試行し、だめなら記録を消さず報告する。休んでいるルームへ連絡が届かないときは、使い捨ての定期実行(create_trigger→fire_trigger→delete_trigger)で届ける(ルール19)(出典: data/claude-core-rules.md ルール7・19、.claude/skills/debug-root-cause、README.md引き継ぎ事項7・8、tasks.json PTD-009/PTD-052/PTD-141)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "体制はユーザー本人+Claude Code(マネージャールーム=司令塔、実装はサブエージェント。CCRの作業ルーム方式は2026-09-06から段階的に廃止)。保守文書はこのリポジトリのtasks.json・requirements.json・concept-log.json・manager-room-log.json。マネージャールームは週1回新しいセッションへ作り直す(PTD-131)。契約は無し(出典: data/claude-core-rules.md ルール18、.claude/agents/、tasks.json PTD-106/PTD-109/PTD-131、AGENTS.md)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "修正→Playwright等で確認→commit・push→mainへ反映(マージまで行う。ルール25)→GitHub Pagesに自動デプロイ→ユーザーが実機で確認し、完了を了承(ルール30)。作業中の記録は計画タブのmetadataに残し、深夜の定期処理がtasks.json等へまとめて書く(ルール14)(出典: data/claude-core-rules.md ルール12・14・25・30、.github/workflows/deploy-pages.yml)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "バックアップはgitの履歴そのもの(全データがリポジトリ内のJSON)。定期点検は、毎日の日次ログ・CLAUDE.md定期確認と、以前の週次残タスクチェック(PTD-012/013)。サービスを止める時間の計画は不要(静的サイトのため)という記録も、休止計画の記録も無い(出典: data/ai-config.json web.routineLoopReview、tasks.json PTD-012/PTD-013)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "このアプリ自体の終了方針は記録なし。部分的な廃止の前例として、スプレッドシートと同期用GASを2026-11-22に止めた: ユーザーがトリガーを削除し、画面のGAS経由の機能8つを非表示・呼び出し停止(SHEET_RETIRED)、シート自体は過去の記録として削除せず残し、gas/Code.gsは参考として残す(再デプロイしない)(出典: README.md冒頭注記、gas/Code.gs冒頭、dashboard.html 2125〜2128行、concept-log CL-065、tasks.json PTD-149)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: AGENTS.md・claude-core-rules.md・ai-config.jsonの定期処理、PTD-141/149/156",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "移行判定の会議という形は無い。実装→確認→mainへ反映した時点で公開される(mainへのpushでGitHub Pagesに自動デプロイ)。完了の判断はユーザーの了承(ルール30)。スプレッドシート廃止のときは、シートとtasks.jsonの中身(76/61/119/4行)をサブエージェントで突き合わせ、シートにしか無い情報が無いことを確かめてから止めた(出典: .github/workflows/deploy-pages.yml、tasks.json PTD-149 checkHistory 2026-11-22)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "別プロジェクトとして管理した移行は無い。実際の移行の記録: ①2026-08-01 書き込みの向きを逆転(Claude→GASのPOSTから、GASが1時間おきにGitHubのtasks.jsonを取りに行くプル型へ)。以後の正本は実質tasks.json。②2026-11-22 シートと同期用GASを廃止し、tasks.jsonを唯一の正本に。③2026-11-22 課題の置き場をtasks.jsonの各タスクのissuesに一本化(requirements.jsonのissueLog等から移行)。④2026-08-23 ナレッジ検索の埋め込みをGemini APIからローカルモデル(fastembed)へ。⑤2026-09-06 CCR作業ルーム方式からサブエージェント方式へ。⑥2026-12-09 CLAUDE.mdを短くし、旧全文をdocs/claude-core-rules-detail.mdへ。体制はいずれもユーザー+Claude Code(出典: README.md冒頭注記・引き継ぎ事項8、concept-log CL-065、AGENTS.md(issues一本化)、tasks.json PTD-044/PTD-149/PTD-150/PTD-156、data/claude-core-rules.md ルール18)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "シート廃止では、シートとtasks.jsonを突き合わせてシートにしか無い情報が無いことを確かめた。課題の一本化では、既存の課題を各タスクのissuesへ移し、移行元をmigratedFrom(例: 『requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)』)に残した。過去の記録として、タスク名の表記の違い(『〜』と『~』、全角『１』と半角『1』)でシートとの照合が失敗した件があり、NFKC正規化で揃えた。文字コード統一の記録はこれ以外に無い(出典: tasks.json PTD-149、ctxの既存issuesのmigratedFrom、README.md引き継ぎ事項10)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "記録なし(移行時の切り戻し基準は決まっていない)。手段としては、問題のコミットをrevertすればGitHub Pagesに自動で反映される。GAS廃止では関数を消さずSHEET_RETIREDフラグで止めているが、gas/Code.gsには『再デプロイ・再設定しないこと』と書かれており、旧方式へ戻す前提ではない(確認した範囲: .github/workflows/deploy-pages.yml、dashboard.html 2125〜2128行、gas/Code.gs冒頭)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "シート廃止の判断基準は、①正本がすでにtasks.jsonに移っていた、②ユーザーがシートを見ていないと確認した、③シートにしか無い情報が無い、の3点。廃止後、ダッシュボードからGASへの通信が0件であることをPlaywrightで確かめた。ただし、ai-research-radarのGemini用GAS(別のApps Script)がまだシートを読み書きしていると後から分かった(出典: tasks.json PTD-149、concept-log CL-065、README.md冒頭注記)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "スプレッドシートは8月以前の記録が残っている可能性があるため削除せず残す。gas/Code.gsとダッシュボードのGAS関連の関数も参考として残す(非表示・呼び出し停止)。CLAUDE.md短縮前の全文はdocs/claude-core-rules-detail.mdに残す(出典: README.md冒頭注記、concept-log CL-065、dashboard.html 1231〜1233行、tasks.json PTD-156)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "利用者はユーザー本人のみ。教育計画は記録なし。周知の代わりに、ルール変更はclaude-core-rules.md→GitHub Actionsで全リポジトリのCLAUDE.mdへ配り、AI向けにはAGENTS.md・docs/chatgpt-project-*.mdで伝える。画面には『❓ 使い方』ボタンと各ページの『ℹ️ このページについて』がある(出典: .github/workflows/sync-claude-md.yml、AGENTS.md、dashboard.html 1334行)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "コード・データ・設定ファイルの変更とデプロイはClaude Code。ユーザーにしかできない作業はユーザー: GASの貼り付け・再デプロイ・トリガー設定(PTD-010/011/017)、CROSS_REPO_PATの発行・登録(PTD-040、失効後の再登録がPTD-063で未着手)、クラウド環境のネットワーク許可ドメインの追加(PTD-051)、APIキーの入力など。こうした作業は『🧑ユーザー作業タスク』(category: manual、手順はsteps)として起票する(出典: README.md運用ルール7・9・18、tasks.json PTD-010/PTD-011/PTD-017/PTD-040/PTD-051/PTD-063)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README冒頭のシート廃止注記・引き継ぎ事項、concept-log CL-065、tasks.json PTD-149/150/156",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-ARR-001",
@@ -709,7 +977,336 @@
       "concernReview": [],
       "approvedAt": null,
       "backfilledAt": "2026-09-27",
-      "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。"
+      "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "GitHub Pages(無料の静的サイト公開)上の単一index.html+リポジトリ内JSON(data/lessons.json=問題・メモ、data/history.json=学習履歴、data/progress.json=クイズ途中経過)。読み込みはブラウザがJSONを直接fetch、書き込みのみGAS(Google Apps Script)Webアプリが中継し、GitHub APIでJSONをcommitする。各端末の作業状態はブラウザのlocalStorage(キーcmdb_study_v2)にも保存。別系統として、ChatGPT/基本情報試験Ver2/(独立した静的ページ+data/questions.js、localStorageのみ)がある。サーバー・DBは持たない(出典: gas/README.md、gas/code.gs冒頭コメント、index.html load()/syncToRepo、ChatGPT/基本情報試験Ver2/README.md、commit e3eb30c・4982386)"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "①index.html(ブラウザ): 出題・採点・要約/問題/復習/苦手問題/履歴タブ表示・メモ入力・localStorage保存・GitHub JSON読み込み ②gas/code.gs: 履歴(saveHistory)・メモ(saveMemo)・途中経過(saveProgress)のGitHubへの書き込み専用 ③data/*.json: データ本体 ④問題の追加: アプリ内の取り込み画面は撤去済みで、Claudeへ依頼しexam-question-importスキルでlessons.jsonへ直接書き込む(「＋新しい問題を追加」ボタンは案内表示のみ)。メモのスプレッドシート→JSON反映はsheet-memo-syncスキル ⑤基本情報試験Ver2: ChatGPT側ルームが問題・解説漫画を登録する独立ページ(出典: index.html requestNewContent/syncToRepo、gas/code.gs doPost、.claude/skills/exam-question-import/SKILL.md、.claude/skills/sheet-memo-sync/SKILL.md、ChatGPT/基本情報試験Ver2/HANDOFF.md、commit e9ab15c)"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング: GitHub Pages(.github/workflowsは存在せず、Pagesの公開設定方式の記録はなし)。GAS: ユーザーがscript.google.comで手動デプロイ、コード更新時は「デプロイを管理」から手動で再デプロイ(GitHubと自動連携しない)。CI/CD: なし(自動テスト・自動デプロイのworkflowなし。唯一のActionsはprogress-tracker-dashboard側からのCLAUDE.md自動同期コミット)。監視・ログ: 専用の仕組みはなく、書き込み失敗はGASの「実行数」画面とブラウザのconsole.warnで確認する。tech-stack-catalog.jsonではGAS+Sheetsの使用例としてstudy-app(gas/)が登録され、懸念に「手動再デプロイが必要」「ファイル全体を読んで書き戻す方式」が挙がっている(出典: gas/README.md「デプロイ手順」「動作確認」、CLAUDE.md「環境変数GOOGLE_SERVICE_ACCOUNT_JSONについて」、tech-stack-catalog.json google-apps-script-sheets、git log「chore: sync CLAUDE.md core rules」)"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "システム全体の結合テストの方針として定めた記録はなし。実施記録としては、GAS中継の動作確認手順(1問解いて「履歴・メモ保存」→GitHub上のhistory.json・progress.jsonにレコードが増えるか確認)がgas/README.mdにあり、実際にGAS経由のcommit(「history: …」「progress: …」)が2026-09-13以降に残っている(出典: gas/README.md「動作確認」、git log 4ec38f2・3729036等)"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "index.html 1ファイル内に機能ごとの関数群(状態保存save/load、画面描画renderSidebar/renderContent/renderQuiz/renderWeakQuiz/renderHistory、採点answerQ/submitMulti、履歴saveHistory、メモsaveComment、GitHub読み込みloadLessonsFromGithub/loadHistoryFromGithub/loadProgressFromGithub、書き込みsyncToRepo)。フレームワーク不使用。GAS側はghGet_/ghPut_/withRetry_と保存関数3つ+doPost。Ver2は別のindex.html+data/questions.js(出典: index.html関数一覧、gas/code.gs)"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "①GitHub REST API(Contents API、GAS側からfine-grained PAT=study-appのみ・Contents読み書き権限で呼び出し、PATはGASのスクリプト プロパティにのみ保存しブラウザには渡さない) ②GAS WebアプリへのPOST(JSON本文: action=saveHistory/saveMemo/saveProgress) ③画像はraw.githubusercontent.com経由で表示(Google Driveの直リンクは表示不安定のため不採用)。外部API新規選定(public-apis参照)の記録はなし(出典: gas/code.gs、gas/README.md、.claude/skills/exam-question-import/SKILL.md「Why this exists」、commit 1a2d655・c7ac802)"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "画面内の関数間は共有のstateオブジェクト(lessons/quizState/history/errors/comments等)を介して受け渡し、変更のたびにsave()でlocalStorageへ保存。GitHubから読んだデータはローカル優先でマージ(メモ=ローカル未設定分のみ補完、履歴=idで重複排除して追加、途中経過=1問も回答が無いqkeyのみ補完)(出典: index.html state定義・loadLessonsFromGithub・loadHistoryFromGithub・loadProgressFromGithub・hasAnyAnswer、commit efbf962)"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "data/lessons.json: {lessons[](category/course/lesson/title/summary/points/quiz[]/id), comments{\"CourseN_章_問\": メモ}}(現在86レッスン・882問・メモ229件)。data/history.json: {history[](id/lessonId/category/course/lesson/title/correct/total/date/wrongs/scores)}。data/progress.json: {progress{qkey: quizState}}。Ver2はdata/questions.js(window.FE_V2_QUESTIONS、id/year/number/category/questionText/choices/correctId/explanation/comicImage等)(出典: data/*.json実ファイル、sheet-memo-sync/SKILL.md、ChatGPT/基本情報試験Ver2/data/questions.js)"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "ホーム画面(カテゴリカード+Ver2への入口)→カテゴリ選択→学習画面(左サイドバー=レッスン一覧、上部タブ=要約/問題/復習/苦手問題/履歴)。携帯幅(640px以下)ではヘッダータブ・サイドバーをハンバーガーメニュー化し、PC幅のレイアウトは変えない方針。問題画面のパンくず・ボタン行はスクロールしても上部に固定。namethatui.comによる名称統一の記録はなし(出典: index.html renderHomeScreen/setMode・@media(max-width:640px)、concept-log CL-022、tasks.json STU-004、commit c891acc・ac4978e)"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "ソフトウェア単位の結合テスト要件の記録はなし。個別の修正時にPlaywrightで画面確認した記録はある(STU-004: 1280px・375pxでの固定表示と横スクロール無しを確認。PTD-064: 375x700・1280x800で確認)(出典: tasks.json STU-004 detail、concept-log CL-022)"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "記録なし(確認した範囲: CLAUDE.md・gas/README.md・tasks.json STU-001〜004・concept-log.json・git log)"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "概ね標準機能ベース(GitHub Pagesの静的配信、GitHub Contents API、GASのWebアプリ・スクリプト プロパティをそのまま使用)。カスタマイズ箇所を明記し事前承認を得た記録としては、GAS中継の復活(2026-09-12、ユーザー指示)と途中経過をボタン押下時のみ保存する仕様(ユーザー判断)がある(出典: gas/code.gs冒頭コメント・saveProgress_コメント、gas/README.md、commit e3eb30c・979f86f)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: gas/README.md・gas/code.gs・index.htmlの構成とcommit e3eb30c/e9ab15c/c891acc、CL-022",
+        "backfilledAt": "2026-12-30"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "通知機能なし(プッシュ・メール・LINE通知の実装・計画の記録なし)。画面内の一時表示(showToastでの「保存しました」表示)のみ(出典: index.html showToast・saveHistory、gas/README.md、git log)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "アプリ内にAIが自動で操作する機能はないため、アプリ上の承認フローは記録なし。運用面では、Claudeがlessons.jsonを書き換える作業(メモ反映)は件数・該当コース・サンプルを示してユーザーの確認を得てからcommit・pushする手順になっている(sheet-memo-syncスキル、CLAUDE.mdルール21の発端)。Ver2はChatGPT側で解説漫画を作り、ユーザーの承認(OK/次の問題の提示)後に登録する手順(出典: .claude/skills/sheet-memo-sync/SKILL.md 手順4、CLAUDE.mdルール21、ChatGPT/基本情報試験Ver2/HANDOFF.md)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: index.html(通知なし)、sheet-memo-syncスキル・Ver2 HANDOFF.mdの確認手順",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "ユニット単位の責務定義書は記録なし。コード上の分割は、状態保存(save/load)・描画(renderSidebar/renderContent/renderSummary/renderQuiz/renderWeakQuiz/renderHistory/renderHomeScreen)・採点(answerQ/toggleMulti/submitMulti/answerWeakQ)・苦手問題抽出(getWeakQuestions)・履歴(saveHistory/getQuestionStats/buildAnalysisText=AI分析用テキスト作成)・メモ(saveCommentFixed/getComment)・GitHub読み書き(load*FromGithub/syncToRepo)。GAS側はghGet_(取得)・ghPut_(書き込み)・withRetry_(競合時再試行)・saveHistory_/saveMemo_/saveProgress_(出典: index.html、gas/code.gs)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "①途中経過の補完は「1問でも回答済みか(scoresにnull以外があるか)」で判定(画面を開いただけで空データが作られるため存在チェックでは不可) ②履歴はidで重複排除、GAS側も同じidは上書き ③GitHub側の版(sha)が進んでいた場合(409)は最大3回、待ち時間を伸ばしながら再取得して再試行 ④旧形式のメモキーを正規表現で新形式へ変換 ⑤選択肢ランダム表示はshuffleMapで並び順を保持(出典: index.html hasAnyAnswer・loadHistoryFromGithub・load()、gas/code.gs withRetry_・saveHistory_、commit efbf962)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "ブラウザ→GAS: POST本文JSON {action:'saveHistory', record}/{action:'saveMemo', key, text}/{action:'saveProgress', qkey, quizState}。GAS→ブラウザ: {status:'ok'}または{status:'error', message}。GAS→GitHub: GET/PUT /repos/{owner}/{repo}/contents/{path}(Base64、sha必須、コミットメッセージ「history: コース レッスン (日時)」「memo: key」「progress: qkey」)(出典: gas/code.gs doPost・ghGet_・ghPut_、index.html syncToRepo)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "基本設計#8のJSON構造のとおり。quizの1問は{type, q, img, opts[], ans, multi, exp}。lessonのidは「CourseN_M-K」形式(2026-09-07に日付文字列化した78件を修正して統一)。メモのキーは「CourseN_章_問番号」。テーブル定義書・クラス図は記録なし(出典: data/lessons.json、commit 6ec9092、sheet-memo-sync/SKILL.md)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "記録された具体項目: 問題画面上部の固定行(パンくず+レッスンタイトル+スコア/リセット/ランダム/履歴・メモ保存ボタン、.quiz-sticky-hdr)、履歴タブのコース別○×一覧(1回/10回/20回/全件切替)、問題文の下に図表画像を1枚表示(選択肢用の画像枠はなし)、問題文・選択肢は改行をそのまま表示(white-space:pre-wrap)。それ以外の画面別レイアウト定義書は記録なし(出典: tasks.json STU-001・STU-004、commit da81d01・2298ee0・ac4978e)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "GitHub読み込み失敗時はlocalStorageの保存データでそのまま表示を続ける(console.errorのみ)。GAS書き込みは非同期で、失敗してもローカル保存・表示は止めない(console.warnのみ、画面への失敗通知はなし)。GAS側はtry/catchでエラーをJSONで返し、409以外のエラーは再試行しない。GAS_URLが空ならローカル保存のみで動作(出典: index.html loadLessonsFromGithub・syncToRepo、gas/code.gs doPost・withRetry_)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "単体テストの方針・テストコードは記録なし(リポジトリにtests/なし)。2026-08-22の一括貼り付け改修時に「単体テストで確認済み」とコミットに記載があるが、テストファイルは残っていない(出典: リポジトリのファイル構成、commit f5679e0)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "記録なし(確認した範囲: CLAUDE.md・gas/README.md・tasks.json STU-001〜004・concept-log.json・git log)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "アプリ内にAIが操作する機能はないため対象外。リポジトリ操作の記録としては、Claudeの変更はコミットメッセージ(Co-Authored-By: Claude、Claude-Session URL付き)に、GAS経由の書き込みは「history:/memo:/progress:」で始まるコミットとしてgit履歴に残る。保存期間・見直し頻度の定めは記録なし(出典: git log、gas/code.gs ghPut_呼び出し)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: index.html・gas/code.gsの関数とdata/*.json実ファイル、commit efbf962/6ec9092",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "ボタンは共通の.btnに、.btn-p(主操作、青塗り)・.btn-d(危険操作、赤枠。例: 履歴の🗑全削除)・.btn-y(黄枠。例: 💾履歴・メモ保存)・.btn-rand-on(ランダムON、紫)を付け分けている。削除系は確認ダイアログ(confirm)を出す。使い分けを文書化した記録はなし(出典: index.html .btn定義・renderHistory・renderQuiz・clearHistory・deleteLesson)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "本体はCSS変数で定義(背景--bg #0d1117〜--bg4、文字--text/--text2/--text3、強調--accent #58a6ff、正解--green・不正解--red・注意--yellow系、角丸--r 8px/--rl 12px)。文字はNoto Sans JP(本文14px)とJetBrains Mono(ロゴ・数値)。余白の基準値の定義は記録なし。Ver2は明るい配色の別定義(--ink/--muted/--blue/--line)(出典: index.html :root、ChatGPT/基本情報試験Ver2/index.html :root)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "Claude Designの使用記録なし。携帯対応は「既存の@media(max-width:640px)の中だけで直し、PC幅は変えない」方針を4リポジトリ共通パターンとして手動で揃えた(CL-022)。Ver2は「既存のStudy App本体は変更せず、Ver2内だけを更新する」方針で、本体とはデザインを共有していない(出典: concept-log CL-022、ChatGPT/基本情報試験Ver2/HANDOFF.md・README.md)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "記録なし(確認した範囲: CLAUDE.md・index.html・tasks.json STU-001〜004・concept-log.json・git log)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "両対応。PC幅はサイドバー+本文の2列、640px以下は1列にしてヘッダータブ・サイドバーをハンバーガーメニュー化、問題画面の固定行は携帯でもヘッダー(56px)の下に固定。375px・1280pxでPlaywright確認済み。Ver2は730px以下で1列(出典: index.html @media(max-width:640px)、tasks.json STU-004、concept-log CL-022、commit c891acc・ac4978e、Ver2 index.html @media(max-width:730px))"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "本体はダーク配色固定(切替機能・prefers-color-scheme対応なし)。Ver2はライト配色固定(color-scheme:light)。方針を定めた記録はなし(出典: index.html :root、ChatGPT/基本情報試験Ver2/index.html :root、両ファイルのprefers-color-scheme検索結果0件)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "入力欄・カテゴリ選択はフォーカス時に枠線を強調色に変える(outline:noneで標準の輪郭線は消している)。Ver2の選択肢ボタンはaria-pressed、Ver2入口にaria-labelあり。コントラスト比・タップ領域の確認記録はなし(出典: index.html .tinput:focus・.comment-ta:focus・.category-select:focus、ChatGPT/基本情報試験Ver2/index.html drawChoices)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "記録なし(確認した範囲: CLAUDE.md・index.html・tasks.json STU-001〜004・concept-log.json・git log)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: index.htmlのCSS(:root・.btn・@media)、Ver2 index.html、CL-022・STU-004",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "要件・設計の検証手順の記録はなし。結合の検証は自動化されていない(tests/・.github/workflows/ともに存在せず、自動テスト0件)。個別修正の確認として、STU-004でPlaywrightによる画面確認、efbf962でユーザーに「履歴は反映されるが途中経過だけ反映されない」と切り分けてもらった記録がある(出典: リポジトリ構成、tasks.json STU-004、commit efbf962)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "利用者本人による確認で行っている記録: STU-001は本人確認済みで完了、STU-004は言葉の意味が不明だったためスクリーンショットを撮って選択肢で確認してから実装、途中経過の端末間同期はユーザーからの報告で不具合を発見。方針として定めた記録はなし(出典: tasks.json STU-001・STU-004 note、commit efbf962)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "テスト計画・テストデータ・テスト環境の記録はなし。役割は、実装と確認をClaude、最終確認・不具合報告をユーザーが担っている実績のみ(出典: tasks.json STU-001〜004、git log)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "観点として定めた記録はなし。実績として確認した観点: 機能性(端末間同期、正解判定の表記ゆれ)、使用性(携帯幅のはみ出し・固定表示)、移植性(PC 1280px/携帯375px)。信頼性・効率性・保守性の検証記録はなし(出典: commit efbf962・58b701e、tasks.json STU-004、concept-log CL-022)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "記録なし。GAS中継の手動動作確認手順のみあり(1問解いて保存→GitHubのhistory.json・progress.jsonを確認、メモは1.5秒待って確認、失敗時はGASの「実行数」を確認)(出典: gas/README.md「動作確認」)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "記録なし(確認した範囲: CLAUDE.md・gas/README.md・tasks.json STU-001〜004・git log)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "自動の回帰テストなし。手動確認として、携帯対応では「PC幅の見た目・挙動が変わっていないか」を1280x800で確認する手順がCL-022にある(出典: concept-log CL-022、リポジトリ構成)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "記録なし(個人利用のため受入テスト計画書は作成されていない。確認した範囲: tasks.json STU-001〜004・git log・CLAUDE.md)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "テスト結果はprogress-tracker-dashboardのtasks.jsonのcheckHistory/detailに記録する運用(STU-001〜004に記録あり)。レビュー体制の定めは記録なし(出典: tasks.json STU-001〜004 checkHistory)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: tests/・workflowsが無いこと(自動テスト0件)、STU-004のPlaywright確認、gas/README.mdの手動確認手順",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "整備済みの文書: gas/README.md(GASのデプロイ・動作確認手順)、.claude/skills/exam-question-import/SKILL.md(問題取り込み手順)、.claude/skills/sheet-memo-sync/SKILL.md(メモ反映手順)、ChatGPT/基本情報試験Ver2/README.md・HANDOFF.md(Ver2の使い方・引き継ぎ)、CLAUDE.md(運用ルール)。リポジトリ直下のREADME.md・障害時対応マニュアル・セキュリティ規約は記録なし(出典: リポジトリのファイル構成)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "記録なし(確認した範囲: CLAUDE.md・gas/README.md・tasks.json STU-001〜004・concept-log.json・ai-config.json)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "監視の仕組みなし。運用自動化はprogress-tracker-dashboardからのCLAUDE.md自動同期(GitHub Actions)のみ。ai-config.jsonではstudy-appのdata/history.json・lessons.json・progress.jsonがデータファイルとして登録されている。改善の仕組みとしては、history.jsonを横断分析・次回へ反映する仕組みが無いことがSECIモデルの観点で指摘されている(出典: git log「chore: sync CLAUDE.md core rules」、ai-config.json study-app(学習アプリ)、concept-log CL-033)"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "GitHub読み込みやGAS書き込みが失敗しても、localStorageの保存データで学習を続けられる(機能縮退)。不具合はユーザー報告→Claudeが原因を調べて修正→コミットメッセージに背景・原因・修正を書く流れの実績がある(c286ce7・efbf962)(出典: index.html loadLessonsFromGithub・syncToRepo、commit c286ce7・efbf962)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "保守体制はユーザー本人+Claude(本体)+ChatGPT側ルーム(Ver2の問題登録)。保守文書はコミットメッセージとprogress-tracker-dashboardのtasks.jsonに残す。保守契約は個人開発のため対象外(出典: git log作者、ChatGPT/基本情報試験Ver2/HANDOFF.md、tasks.json STU-001〜004、CLAUDE.mdルール24)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "実績: ユーザーの依頼・不具合報告→(不明点は画面を見せて確認)→実装→Playwright等で確認→mainへ直接push→tasks.jsonに記録。STU-004・efbf962が例(出典: tasks.json STU-004、commit efbf962・ac4978e)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "専用のバックアップ・定期点検の記録はなし。データはGitリポジトリのコミット履歴として残る(GAS経由の書き込みも1回ごとにcommit)。サービス休止計画の記録はなし(出典: git log「history:」「progress:」コミット、gas/code.gs ghPut_)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "記録なし。旧機能を撤去する時は、関連コード一式を削除する方式をとった実績がある(GAS・スプレッドシート連携、一括インポート、Gist保存、データソース機能、2026-08-22)(出典: commit e9ab15c・5bd8da7・3a1c83e)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: リポジトリ内の文書類、ai-config.json・CL-033、障害修正コミット",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "運用テスト終了基準・移行判定の記録はなし。2026-08-22の移行(スプレッドシート→JSON)は、localStorageの実データをそのまま正としてエクスポートし、同日に旧機能を撤去した(出典: commit 6730b79・e9ab15c)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "移行を別プロジェクトとして管理した記録はなし。2026-08-22に1日で「JSON追加・読み込み先切替(6730b79)→GAS連携と一括インポート撤去(e9ab15c)→Gist(5bd8da7)・データソース機能(3a1c83e)撤去」を順にmainへ反映した。2026-09-12〜13のGAS中継復活は、GASコード追加(e3eb30c)→ユーザーがデプロイ→GAS_URL設定(438ba01)→途中経過同期追加(979f86f)の順(出典: 各commit)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "移行データはdata/lessons.json(83レッスン・670問・メモ252件、ServiceNow CIS-DF全14コース+基本情報技術者試験)。その後、移行時にlessonフィールドが日付文字列に化けた78件を修正し、重複メモ73件を統合(302→229件)。文字コード統一の記録はなし(出典: commit 6730b79・6ec9092・9028066)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "記録なし(切り戻しの判断基準は定められていない。確認した範囲: git log・CLAUDE.md・tasks.json)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "記録なし(確認した範囲: git log・CLAUDE.md・tasks.json)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "旧データ(スプレッドシート)を保持するかの方針は記録なし。メモ用スプレッドシートはその後も入力用として使われ、sheet-memo-syncで手動反映している。旧方式のコードはgit履歴に残る(出典: .claude/skills/sheet-memo-sync/SKILL.md、commit e9ab15c)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "利用者は本人のみで周知・教育計画は記録なし。アプリ内の案内として、「＋新しい問題を追加」押下時に「Claudeに依頼してください」と表示する(出典: index.html requestNewContent、commit e9ab15c)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "GASのデプロイとPAT(GitHubの書き込み用の鍵)の発行・設定はユーザー、コード実装・GAS_URLの反映はClaude(出典: gas/README.md「デプロイ手順(ユーザー側の作業)」、commit 438ba01)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 2026-08-22のスプレッドシート→JSON移行コミット群と2026-09-12〜13のGAS中継復活コミット",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-SSC-001",
@@ -833,7 +1430,336 @@
       "concernReview": [],
       "approvedAt": null,
       "backfilledAt": "2026-09-27",
-      "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。"
+      "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "3層構成。①ServiceNow PDI(無料の開発者向けインスタンス): Scheduled Job(定期実行ジョブ)がREST Message経由で外部の情報源(無料RSS/API。YouTube Data API v3とAIBLだけAPIキーあり)を日次で取りに行き、u_ai_research_itemテーブルへ保存。APIキーはPDIのシステムプロパティ(暗号化型password2)に保持。②GitHub(リポジトリ+GitHub Actions): ServiceNowの設定登録・スクリプト同期・情報源URL検証・ログ確認(すべて手動実行)と、毎日09:30 JSTの全件エクスポートでdata/research-items.jsonへ保存。③表示: GitHub Pagesのビューアー(index.html)と、progress-tracker-dashboard側のdashboard.html(AI最新情報タブ)がこのJSONを読むだけ。日本語要約はClaudeがスキルで後から書き込む(出典: README.md「アーキテクチャ」・「情報源」表、data/ai-config.json ai.serviceNowResearch.pipeline、.github/workflows/*.yml、PTD-046・PTD-058・PTD-113)"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "収集・保存=servicenow/scheduled_job_ai_research_fetch.js(ServiceNow上で動く)。REST Messageの作成・更新・削除=servicenow/scripts/setup_rest_messages.mjs。APIキー設定=setup_youtube_api_key.mjs・setup_aibl_api_key.mjs。ジョブ本文の更新=sync_scheduled_job.mjs。情報源URLの生存確認=verify_source_urls.mjs。実行ログ確認=check_fetch_log.mjs。JSON出力=export_research_items.mjs+lib/score_items.mjs(おすすめ順の点数)。表示=index.html。日本語要約=research-item-curation/hackathon-winner-curationスキル、参照=research-knowledge-lookupスキル。パイプラインとは別要件のBusiness Rule作成=setup_business_rule_sc_cat_item.mjs(出典: 各ファイル冒頭コメント、.claude/skills/*/SKILL.md、PTD-049・PTD-053・PTD-058、commit 3d82807・d3cea90)"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング: 収集はServiceNow PDI、表示はGitHub Pages(deploy-pages.yml、mainへのpushで自動デプロイ)。CI/CD: GitHub Actions 5本(servicenow-setup.yml=手動実行・dry_run付き、servicenow-export-research.yml=日次cron 00:30 UTC、servicenow-check-logs.yml・servicenow-business-rules.yml=手動、deploy-pages.yml)。Node.js 22・actions/checkout・setup-node v5(commit 6cac6e7)。監視・ログ基盤: 専用のものは記録なし。ServiceNowのsyslog(gs.info/gs.errorの出力)を診断用に読むだけ。tech-stack-catalog.jsonにはPDIの懸念として『使わないと自動回収され、回収されると復旧できない』とあり、実際に2026-11に発生した(出典: .github/workflows/*.yml、data/tech-stack-catalog.json servicenow-pdi・github-pages-actions、PTD-124)"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "システム全体の結合テストとしての方針文書は記録なし。実際に行った確認は、(1)dry_run=trueで作成予定内容をログ確認→dry_run=falseで実反映、(2)ServiceNowのBackground Scripts(画面からスクリプトを1回実行する機能)で手動実行し、u_ai_research_itemに2039件(arXiv 10件・HN 20件は設定件数と一致)入ることを確認、(3)check_fetch_log.mjsで実行結果ログを確認、(4)ユーザーがServiceNow画面のスクリーンショットで挿入を確認、の組み合わせ(出典: README.md「4. 動作確認」、PTD-050 checkHistory、PTD-089 note、commit ea6f90d)"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "ServiceNow側は1ファイルのスクリプト(即時実行関数)で、情報源ごとの取得関数(fetchArxiv・fetchHackerNews・fetchAskHN・fetchBlogRss・fetchAnthropicNewsHtml・fetchDevpostHackathons・fetchYouTubeSearch・fetchYouTubeTrending・fetchAiblNews)と共通処理(insertItem・正規表現による抽出ヘルパー・日付変換)に分かれる。GitHub側はNode.jsスクリプト群+共通ライブラリlib/servicenow_client.mjs(OAuth認証・Table API呼び出し)・lib/score_items.mjs。表示は単一HTML(出典: servicenow/scheduled_job_ai_research_fetch.js、servicenow/scripts/lib/*.mjs、index.html)"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "(1)情報源→ServiceNow: RESTMessageV2でGET。検索条件はURLへ直接書き込んだ固定URL(${変数}は事前登録しないと置き換わらず空振りするため使わない)。YouTubeは実行時にsetEndpointでURLへ&key=を付ける、AIBLは公式MCPへJSON-RPCのPOST+Bearerヘッダー。(2)GitHub Actions→ServiceNow: OAuth 2.0 Client Credentials(/oauth_token.do)でトークンを取り、Table API(/api/now/table/...)を呼ぶ。認証情報はGitHub Secrets(SERVICENOW_INSTANCE_URL/CLIENT_ID/CLIENT_SECRET、YOUTUBE_API_KEY、AIBL_API_KEY)。選定方針は『公式に機械読み取り用RSS/APIがあるものだけ、スクレイピングは使わない』(例外はAnthropic Newsの生HTML)。public-apisの一覧を参照した記録はなし(出典: README.md「REST Messageの自動作成」・「YouTube Data API v3」、lib/servicenow_client.mjs createClient、concept-log CL-007・CL-008・CL-034・CL-063)"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "(1)Scheduled Job⇔テーブル: GlideRecordで直接読み書き。(2)テーブル⇔JSON: export_research_items.mjsがTable APIでFIELDS(sys_id・u_category等10列)を500件ずつ取得し、sysId単位でマージ。curated・summaryJa・pointsJa・applicableTechJa・recommended・recommendedAtは引き継ぎ、それ以外の独自項目は残らない(連番IDはprogress-tracker-dashboardのai-trends-ids.jsonへ分離)。(3)JSON⇔表示・スキル: research-items.jsonの形式がindex.html・dashboard.html・各スキル共通の取り決め。(4)REST Message名・メソッド名・URLはsetup_rest_messages.mjs・verify_source_urls.mjs・Scheduled Job(YOUTUBE_ENDPOINTS)で一致させる必要があり、各ファイルのコメントで注意している(出典: export_research_items.mjs normalizeRow・main、setup_rest_messages.mjs冒頭コメント、concept-log CL-049)"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "主テーブルはu_ai_research_item 1つ(u_category・u_title・u_summary・u_source_url・u_source_name・u_published_at・u_fetched_at・u_dedup_keyの8項目)。観点ごとに表を分けず、1テーブル+category列(1〜11)で分類する設計(1記事が複数観点にまたがり得る、重複排除を1表で完結させたいため)。重複防止キーはハッシュではなくURLを小文字化+末尾スラッシュ除去した文字列(ハッシュAPIを実機確認できなかったため)。GitHub側はdata/research-items.json(全件・2026-12-30時点14308件、curated 405件)とdata/category6-issues.json(カテゴリ6の課題抽出、793件)(出典: README.md「1. テーブル作成」、concept-log CL-005、data/research-items.json itemCount、data/category6-issues.json itemCount)"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "画面はindex.html 1枚。上部に件数(総件数/要約済み/未要約)、操作欄に『表示単位(日/週/月)』『並び順(おすすめ順/新着順)』『要約済みのみ』チェック、観点のチップ(絞り込み用の丸ボタン)、その下に日付グループごとのカード一覧(直近3グループのみ開いた状態、30件ずつ『さらに表示』)。namethatui.comを参照した記録・UI名称の候補提示の記録はなし(出典: index.html、PTD-058 detail(4)、commit d983d15)"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "ソフトウェア単位では、実機の前にローカルのモックHTTPサーバー(偽のServiceNow)で分岐を確認する方式。記録上の実績: setup_rest_messages.mjsで5パターン(トークン取得・新規作成・再実行時スキップ・DRY_RUN・認証情報未設定時のエラー終了)、sync_scheduled_job.mjsで3パターン、Business Rule作成で4パターン。ただしテストコード自体はリポジトリに残っていない(出典: PTD-048・PTD-049・PTD-053 checkHistory、リポジトリにtests/ディレクトリ無し)"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "明文化された評価基準は記録なし。実際の判断で繰り返し使われた観点は、(1)実機で確かめられない仕様に頼らず、確かめた単純な方式を選ぶ、(2)自動化は『既存レコードの一部項目の更新』までとし、間違うと動作が壊れる新規作成は人がUIで行う、(3)永久無料、の3点(出典: concept-log CL-005・CL-008・CL-009・CL-011、README.md「3. スケジュールジョブ作成」)"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "ServiceNow標準機能(Scheduled Job・REST Message・GlideRecord・システムプロパティpassword2・Table API・OAuth)とGitHub標準機能(Actions・Pages・ReleasesのAtomフィード)を土台にしている。標準外で自作した部分: 独自テーブルu_ai_research_item、XMLDocument2を使わない正規表現でのRSS/Atom解析、Anthropic Newsの生HTML解析、GitHub ActionsからのREST Message自動作成。情報源の追加・除外はユーザー承認の記録があるが、ルール31(2026-12-16追加)の形式で『標準機能だけでは不足する箇所』を明記して承認を得た記録はなし(出典: README.md、scheduled_job_ai_research_fetch.js冒頭『既知の制約』、concept-log CL-009・CL-011、PTD-071・PTD-147 note)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.mdのアーキテクチャ・セットアップ手順、ワークフロー定義、concept-log CL-005/007/008/011",
+        "backfilledAt": "2026-12-30"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "通知機能は記録なし(プッシュ・メール・LINE通知の仕組みは無い)。代わりに、(1)Scheduled Jobは失敗した情報源をgs.errorでServiceNowのsyslogへ記録する、(2)Anthropic Newsが0件のときはエラーとして記録する、(3)エクスポート失敗はGitHub Actionsの実行履歴に残る。実際には停止の発覚が日次キュレーション作業中やユーザー指摘になっていた(出典: scheduled_job_ai_research_fetch.js 末尾のgs.error・fetchAnthropicNewsHtml、PTD-058 checkHistory 2026-10-11・2026-11-02、PTD-113 note)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "要件定義#18の記録は無い(ctxの①は10項目のみ)。記録上の承認の流れは、(1)ServiceNowへの書き込みはdry_run=trueが既定でログ確認後にfalseで実行。2026-08-30時点では自動配信の依頼だったためworker-roomはfalse実行をせず本人待ちにした、(2)同日、ユーザーと『実装からGitHub Actions実行まで作業ルームで完結してよい』と合意(CL-011)、(3)情報源の追加・除外はAskUserQuestion等でユーザーが選択(例: Anthropic Blog除外、AIBLは『タイトルとURLだけ』)、(4)タスク完了はユーザー確認(ルール30)。キュレーションの書き込みはスキル手順上、確認なしでmainへ直接pushしてよいとされている。却下時の扱いは記録なし(出典: PTD-048 checkHistory 2026-08-30、PTD-049 checkHistory 2026-08-30、concept-log CL-011、PTD-147 note、.claude/skills/research-item-curation/SKILL.md 手順5)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 通知・承認の専用機能は無く、dry_runとCL-011の合意、ルール30の運用記録を根拠にした",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "ServiceNow側: insertItem(重複確認と保存)、alreadyExists(dedup_keyで存在確認)、normalizeUrl、toGlideDateTimeString(日付をServiceNow形式へ変換)、extractTag/extractAttr/splitBlocks/stripTags/decodeEntities(正規表現での抽出)、情報源ごとのfetch関数9種、parseAnthropicNewsHtml、parseMcpResponse(AIBLの応答解析)、getPublishedAfterIso。GitHub側: createClient(getToken・api・findChoiceValue・verifyFieldsExist・findByQuery)、export_research_items.mjs(fetchAllRows・redactSecrets・normalizeRow・loadExisting)、setup_rest_messages.mjs(ensureRestMessage・ensureMethod・cleanupRemovedMethods)、scoreItem(出典: servicenow/scheduled_job_ai_research_fetch.js、servicenow/scripts/*.mjs・lib/*.mjs)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "保存: 重複キー=URLを小文字化+末尾スラッシュ除去(ハッカソンだけ『#open』『#ended-winners』など状態を付けて、状態が変わるたびに別行で残す)、255文字まで。キーが空か既存ならスキップ。タイトル200字・要約4000字・URL1024字で切る。日付は一度JavaScriptのDateに通してUTCの『yyyy-MM-dd HH:mm:ss』にする。ブログのリンクは<link>本文→<link href>属性→<guid>の順に探し、<item>が無ければ<entry>を探す。Devpostはテーマ名がAI系のものだけ。YouTube『AI流行』は直近30日、AIBLは直近30日・50件。エクスポート: 500件ずつ取得→sysIdでマージ(要約欄は引き継ぎ)→ServiceNowから消えた行も残す→同じsysIdは1件に→作成日の新しい順→点数を毎回計算(キーワードの重み合計、要約済みは+1)(出典: scheduled_job_ai_research_fetch.js insertItem・fetchBlogRss・fetchDevpostHackathons・fetchYouTubeSearch・fetchAiblNews、export_research_items.mjs main、lib/score_items.mjs)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "環境変数: SN_INSTANCE(ホスト名でも完全URLでも可、normalizeInstanceで正規化)・SN_CLIENT_ID・SN_CLIENT_SECRET・DRY_RUN('true'の文字列で判定)・YOUTUBE_API_KEY・AIBL_API_KEY。OAuth: POST /oauth_token.do、Basic認証、grant_type=client_credentials→access_token。insertItemへ渡す形: {category, title, summary, sourceUrl, sourceName, publishedAt, dedupSuffix(任意)}。research-items.jsonの1件: sysId・category(数値)・title・sourceName・sourceUrl・publishedAt・fetchedAt・createdAt・rawSummary・curated・summaryJa・pointsJa(配列)・applicableTechJa・recommended・recommendedAt・score(titleJaは一部のみ)。実行ログの形式: '[AIResearchFetcher] inserted=N skipped(duplicate/empty)=N errors=[...]'(出典: lib/servicenow_client.mjs、export_research_items.mjs normalizeRow・main、scheduled_job_ai_research_fetch.js末尾、commit fac56e2)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "u_ai_research_item: u_category(Choice。値1〜11、6以降の選択肢はServiceNow Studioで手動追加)、u_title(String 200)、u_summary(String 4000)、u_source_url(String 1024)、u_source_name(String 100)、u_published_at(Date/Time)、u_fetched_at(Date/Time)、u_dedup_key(String 255、Unique制約。PTD-047でユーザーが設定)。research-items.jsonの最上位: schema・description・categories(1〜11の名称)・generatedAt・itemCount・curatedCount・items。クラス図等の図は記録なし。なおREADMEの表はu_categoryを『1〜10』と記載したまま(出典: README.md「1. テーブル作成」、PTD-047 detail、export_research_items.mjs CATEGORY_LABELS・output)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "カード1件の構成: バッジ(『要約済み』緑/『未要約』灰、『観点N』)→タイトル(日本語タイトルがあれば優先、元記事へのリンク)→要約済みなら日本語概要・ポイントの箇条書き・『活かせる技術』の枠、未要約なら元の要約先頭200字→下部に情報源名・公開日・『元記事を開く』。上部の件数枠3つ、操作欄、観点チップ(名称の先頭20字+…)。帳票(印刷物)は無し(出典: index.html cardHtml・renderStats・renderCatFilters)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "Scheduled Job: 情報源ごとにtry/catchで囲み、HTTP 200以外や例外はstats.errorsに記録して次の情報源へ進む(1つ壊れても全体は止めない)。APIキー未設定ならその情報源だけスキップしてエラー記録。Anthropic Newsが0件ならエラー記録。最後にgs.infoで集計、エラーがあればgs.error。GitHub側: 認証情報が無ければexit 1、API失敗は例外→exit 1、URL検証NGはexitCode 1(ワークフロー失敗表示)。設定スクリプトは既存設定を上書きせず警告のみ(ENDPOINT_OVERRIDESに明記した項目だけ旧値一致時に書き換え)、選択肢値が見つからなくても警告して続行。エクスポートは既存JSONが読めなければ警告して新規扱い。push失敗時はエラーの行番号を表示して失敗終了(出典: scheduled_job_ai_research_fetch.js 各fetch関数・末尾、lib/servicenow_client.mjs findChoiceValue、setup_rest_messages.mjs ENDPOINT_OVERRIDES、export_research_items.mjs loadExisting、servicenow-export-research.yml)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "単体テストのコードはリポジトリに無い(tests/ディレクトリ無し、git履歴にもテスト用ファイルの記録なし)。記録上の単体確認: Node.jsでRSS/AtomのXML断片からlink・title・pubDateを取り出す確認(CL-013)、モックHTTPサーバーでの分岐確認(PTD-048・049・053)、スタブ環境でジョブ全体を実行し実際のAIBL応答から5件登録(PTD-147)、node --checkによる構文確認(PTD-153)。一時的な診断スクリプト(tmp_*.mjs・debug_*.mjs・check_table_schema.mjs)は役目を終えると削除する運用(出典: concept-log CL-013、PTD-048・PTD-049・PTD-053・PTD-147・PTD-153 checkHistory、commit 541b0a8・b57048a・425bac4)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "記録なし(確認した範囲: README.md、concept-log.jsonのCL-005〜CL-069のうちservicenow関連、tasks.jsonの対象タスク、git log)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "AI操作の操作ログとしての設計は記録なし。結果として残っているもの: git commit(Claudeのコミットには Claude-Session の行が付く)、tasks.jsonのcheckHistory、GitHub Actionsの実行ログ、ServiceNowのsyslog。保存期間・誰がどの頻度で見直すかは記録なし(出典: git log、tasks.json PTD-048等のcheckHistory、servicenow-check-logs.yml)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: scheduled_job_ai_research_fetch.jsとservicenow/scripts配下のコードそのもの",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "index.htmlのボタンは4種: 切替ボタン(button.toggle、選択中は強調色で塗る。表示単位・並び順)、チップ(丸い絞り込みボタン、観点フィルタ)、『さらにN件表示』ボタン(more-btn)、『要約済みのみ』チェックボックス。削除などの危険な操作は無い。使い分けの方針を文書化した記録はなし(出典: index.html style・HTML部分)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "CSS変数で色を定義: 背景--bg #f4f6f8、面--surface #ffffff、文字--ink #12151c、強調色--accent #0e7c8c(ダーク時#4bd6dc)、線--line #dde2e8、要約済みバッジは緑系。文字: -apple-system・Hiragino Sans・Noto Sans JP、見出しclamp(24px,4vw,32px)、カード見出し15.5px、本文13〜13.5px。角丸8/10/12px・999px。余白は数値の直書きで、余白のトークン化はなし(出典: index.html :root・style)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "記録なし。.claude/settings.jsonでfrontend-designプラグインが有効化されている(commit c5245b7)が、このビューアーで使った記録は無い。GitHub Pagesへのデプロイ構成はStudy-Schedule/Knowledge-Dashboardと同じ型にした記録のみ(出典: .claude/settings.json、commit c5245b7、PTD-058 detail(4))"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "記録なし(確認した範囲: index.html、README.md、PTD-058・PTD-062、git log)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "viewport指定あり、本文幅は最大880px、操作欄・チップは折り返し(flex-wrap)、見出しは画面幅に応じて縮む(clamp)。ただしPC/iPhone両対応の確認(ルール8)をした記録は無く、①要件定義#4も『不明(記録なし)』。dashboard.html側の表示確認(PC幅1400px・モバイル幅390px)はprogress-tracker-dashboard側の記録で、このビューアーの記録ではない(出典: index.html meta viewport・.wrap、ctxの①#4、PTD-132 detail)"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "端末のダークモード設定(prefers-color-scheme: dark)に合わせて自動で配色を切り替える。画面内の手動切替は無い(出典: index.html @media (prefers-color-scheme: dark))"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "確認した記録なし。コードから分かる事実: フォーカス表示の独自指定は無い、日付グループの見出しはdiv要素のクリックで開閉する(キーボード操作は考慮されていない)、チップの文字は12px(出典: index.html .group-header・.chip、確認した範囲: tasks.json PTD-058・PTD-062)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "画面が1枚のため複数画面間の統一チェックは記録なし(確認した範囲: index.html、PTD-058・PTD-062)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: index.html(単一画面)のCSS・HTMLのみ。方針の記録はほぼ無い",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "要件の検証: 情報源ごとにURLを推測で決めず、実際のHTTP応答で確かめる(CL-009)。設計の検証: ServiceNowのフィールド・選択肢の実在を実行時にsys_dictionary・sys_choiceへ問い合わせる。結合の検証: servicenow-setup.ymlのverify-source-urlsジョブで25情報源のURL(HTTP 200・想定形式)を確認し、dry_run=true→falseでmainのコードを反映、Background Scriptsまたはcheck_fetch_log.mjsで実行結果を確認。YouTube・AIBL(キー必要)はURL検証の対象外。『構成管理された検証済みコードか』を明示的に確かめた記録はなし(Actionsはmainのコードで動く)(出典: verify_source_urls.mjs SOURCES(25件)、lib/servicenow_client.mjs verifyFieldsExist・findChoiceValue、servicenow-setup.yml、concept-log CL-008・CL-009)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "利用者=ユーザー本人の視点での確認: ServiceNow画面での目視(REST Message一覧、XMLエクスポートで記事内容の確認)、YouTube挿入結果のスクリーンショット確認、ダッシュボードでの見え方。実際には『AI最新情報が10/18で止まっている』『一切出てこない』などユーザーの指摘で問題が見つかった例が多い(出典: PTD-048 checkHistory 2026-08-29、PTD-050 note、PTD-089 note、PTD-113 note、PTD-125 note)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "テスト計画書は記録なし。役割分担の実績: Claude(作業ルーム)がコード・モックでの確認・GitHub Actions実行・ログ確認まで(2026-08-30合意)、ユーザーがServiceNow画面での作業(テーブル作成・OAuthアプリ・Scheduled Job新規作成・Choice追加)と最終確認。テストデータは実際の情報源の応答、テスト環境はGitHub Actionsランナーと本番兼用のPDI(別のテスト環境は無い)(出典: PTD-047・PTD-049・PTD-071・PTD-124 checkHistory、concept-log CL-011)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "品質特性ごとの観点を決めた記録はなし。記録上の確認を当てはめると、機能性=件数が設定値と一致(arXiv 10・HN 20)、信頼性=情報源ごとにエラーを分離・JSONは蓄積一方、効率性=YouTubeの利用量が無料枠の約2%、保守性=クラス名に頼らないHTML解析・既存設定を上書きしない。使用性・移植性は記録なし(出典: PTD-050 note、README.md「YouTube Data API v3」、export_research_items.mjs、concept-log CL-069)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "基本設計#4と同じ。範囲はServiceNow(REST Message→Scheduled Job→テーブル)とGitHub(エクスポート→JSON→表示)の2区間。前者はdry_run→実反映→Background Scripts/check_fetch_logで、後者はエクスポート実行後のJSON件数・dashboard表示で確認。方針として文書化した記録はなし(出典: README.md「4. 動作確認」、PTD-050・PTD-125・PTD-132 checkHistory)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "記録なし。完了判定は都度ユーザーの了承(ルール30)で行っている(例: PTD-147『完了でよい』、PTD-153・PTD-154『OK』)(出典: PTD-147・PTD-153・PTD-154 checkHistory)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "自動の回帰テストは無い。servicenow-setup.ymlを実行するたびにverify-source-urlsジョブが全情報源URLを再確認するため、情報源の劣化はここで見つかる(実例: Anthropic Newsの構造変更をPTD-090の反映時に発見)。コード変更時の回帰方針の記録はなし(出典: servicenow-setup.yml、PTD-090 checkHistory 2026-10-21、PTD-091 note)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "受入テスト計画書は記録なし。受入はユーザーの了承で完了とする運用(出典: PTD-089 note『ユーザーから完了の確認を得た(ルール30)』、PTD-147・PTD-153 checkHistory)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "正式なレビュー体制は記録なし。結果はtasks.jsonのcheckHistory、設計判断と教訓はconcept-log.json、経緯はコミットメッセージ・スクリプトのヘッダーコメントに残す。AIBLの規約・提供内容はCodexで公式ページを確認した記録がある(出典: tasks.json PTD-147 note、concept-log CL-005〜CL-069、commit aa5a9ed・541b0a8)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: tests/は無し。verify_source_urls.mjs(25件)・dry_run運用・tasks.jsonの確認記録",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "操作・運用の文書はREADME.md(セットアップ手順1〜4、GitHub Secretsの登録、既知の制約、情報源ごとの経緯)とスキル(.claude/skills/の3つ)。障害時の手順はscheduled_job_ai_research_fetch.js冒頭のコメント(テーブル再作成時は8項目すべて作る等)に一部あるだけで、専用の障害時対応マニュアルは記録なし。情報セキュリティはREADMEの『認証情報・APIキーはリポジトリに絶対にコミットしない』方針のみ(出典: README.md、scheduled_job_ai_research_fetch.js 2026-11-06追記、.claude/skills/*/SKILL.md)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "定量的な運用評価基準は記録なし。参考になる実績値: 日次の収集件数は2026-12で毎日89〜144件、YouTube APIの利用量は無料枠(1日10,000単位)の約2%(出典: PTD-159 detail、README.md「YouTube Data API v3」)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "自動監視は無い。確認手段は手動実行のcheck_fetch_log.mjs(syslog確認、読み取りのみ)と、servicenow-setup.yml実行時のURL検証。実際には日次エクスポートの失敗が14日連続(2026-09-28〜10-11)・9日連続(10-25〜11-02)続いてから気づいている(出典: servicenow-check-logs.yml、check_fetch_log.mjs、PTD-058 checkHistory 2026-10-11・2026-11-02)"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "(1)機能縮退: 1つの情報源が失敗しても他は収集を続ける。(2)データ保護: ServiceNow側のデータが消えてもresearch-items.jsonは消さない(蓄積一方、2026-11-06以降)。(3)原因調査: 一時的な診断スクリプトをGitHub Actionsで動かし、条件を1つずつ外して原因を絞り込み、終わったら削除する(CL-012)。(4)PDIが回収された場合はREADMEの手順で作り直す(PTD-124)。問題報告→修正の分析フローとして文書化した記録はなし(出典: scheduled_job_ai_research_fetch.js 各fetch関数、export_research_items.mjs staleItems、concept-log CL-012、PTD-124 detail)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "体制はユーザー+Claude(manager-roomが依頼、作業ルームが実装)。調査結果の相談用に常設ルーム『ServiceNow調査結果 相談ルーム』を2026-11-15に作成。保守文書はREADME.md・tasks.json・concept-log.json。無料のため保守契約は無い(保守計画書は記録なし)(出典: PTD-046 checkHistory 2026-11-15、CLAUDE.md、README.md)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "記録上の流れ: mainへcommit→servicenow-setup.ymlをdry_run=trueで実行しログ確認→dry_run=falseで反映→Scheduled Jobを実行→check_fetch_log.mjsや画面で結果確認→ユーザー了承で完了。例: YouTubeのキー付与修正(PTD-089)、Mozの差し替え(PTD-154、模擬データ確認→run 46272682293・46272830456)(出典: PTD-089 note・checkHistory、PTD-154 checkHistory、commit 775deb9・ca373ac)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "バックアップの専用の仕組みは無いが、research-items.jsonをgitで管理しているため履歴から戻せる(実例: 2026-11-06にcommit 6ef1546の状態から復元)。PDI側はREADMEで『90日以上経過かつ10日間ログインが無いと自動回収されるので定期的にログインする』と注意しているが、定期点検の予定・サービス休止の計画は記録なし。なおREADMEの『エクスポートの自動化までは実装していない』は日次エクスポート(PTD-058)追加前の記述のまま(出典: README.md「既知の制約」、commit aa5a9ed、PTD-124 note)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "システム全体の終了方針は記録なし。情報源単位では、使わなくなったものをREMOVED_METHODSに書いて自動削除する(anthropic=2026-08-29、epi=2026-11-29、更新停止と目的に合わないことが理由)。新旧並行運用の記録はなし(出典: setup_rest_messages.mjs REMOVED_METHODS、PTD-154 detail、commit c25fc8f・13b35dc)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README既知の制約、check_fetch_log、PTD-058/124の障害対応記録",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "運用テスト終了基準・共同レビューの記録はなし。実績ではdry_run=trueのログ確認後、ユーザーの指示でdry_run=falseの実反映を判断した(2026-09-01 run #12)(出典: PTD-048 checkHistory 2026-09-01、commit 8000684)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "移行に当たるのはPDI回収後の作り直し(2026-11-04〜07、PTD-124・PTD-125)。別プロジェクトにはせずタスクとして管理し、手作業(テーブル・OAuthアプリ・Scheduled Job作成・Secrets更新)はユーザー、自動化部分(GitHub Actions)はClaudeと分担した(出典: PTD-124 detail・checkHistory、PTD-125 detail)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "作り直しでServiceNow側の旧データは消えたため、research-items.jsonを回収前最後の正常な状態(commit 6ef1546、10/24時点、5622件・キュレーション済み184件)から復元し、旧sysIdのまま残した。連番ID(ai-trends-ids.json)は別ファイルに分けていたため壊れなかった。sysIdの重複10組は2026-11-21に1件へまとめた。文字コード統一の記録はなし(出典: commit aa5a9ed・48a742f、concept-log CL-049 2026-11-06追記、PTD-148)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "切り戻しの判断基準は記録なし(旧PDIは回収済みで戻せない)。作り直し後に起きた問題への対応: テーブルの7項目が無く空データが入っていた→ユーザーが項目を追加して再確認(PTD-125)。接続自体の失敗(fetch failed)は既存課題ISS-045で管理(出典: PTD-125 detail、PTD-124 detail、scheduled_job_ai_research_fetch.js 2026-11-06追記)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "明文化した基準は記録なし。実績では、エクスポート成功(run#70・71)でも中身が1件・空欄だったため正常とは判断せず、修正後に2657件が正常に挿入されたことを確かめて解決とした(出典: PTD-058 checkHistory 2026-11-06、PTD-125 checkHistory 2026-11-07)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "research-items.jsonは『ServiceNow側に無い行も切り捨てない』蓄積一方の設計にし、旧PDIのデータをこのファイル側で持ち続ける。git履歴も残る(出典: export_research_items.mjs staleItemsのコメント、commit aa5a9ed)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "利用者はユーザー本人のみ。周知・教育計画は記録なし。使い方はREADMEとスキル(research-knowledge-lookup等)にまとめている(出典: README.md、.claude/skills/*/SKILL.md、確認した範囲: tasks.json対象タスク)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "ServiceNow画面での作業(PDI取得・テーブル作成・OAuthアプリ・Scheduled Job新規作成・Choice追加)はユーザー、コード実装からGitHub Actionsでの実反映・ログ確認まではClaude(2026-08-30にユーザーと合意)(出典: concept-log CL-011、PTD-049 checkHistory 2026-08-30、PTD-161 checkHistory 2026-12-19)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: PDI回収後の作り直し(PTD-124/125)とresearch-items.json復元(aa5a9ed)を移行として記載",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-ELR-001",
@@ -958,7 +1884,336 @@
       "backfilledAt": "2026-09-27",
       "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。",
       "issueLog": [],
-      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。"
+      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "3つの部品で構成。①Chrome拡張機能(Manifest V3。サイドパネル=sidepanel.html、対象ページに入り込むスクリプト=content.js、裏で動く常駐処理=background.js)がclaude.ai/gemini.google.comのページを直接操作 ②Google Apps Script(GAS)のWebアプリが書き込みの中継役となり、GitHub APIでこのリポジトリのdata/*.jsonへ保存(書き込み用の鍵=PATはGAS側だけに保存しブラウザには持たせない) ③GitHub Pagesでモバイル向けWeb版(webapp/index.html)を公開。サーバー・DBは持たず、データはchrome.storage.local(ブラウザ内)とGitHub上のJSON。ほかにprogress-tracker-dashboardのrequirements.json・tasks.jsonをraw.githubusercontent.comから読み取り専用で取得、PROMPT-MANAGERの公開ページをiframe表示、週次要約はClaude Code RemoteのRoutineが担当(出典: README.md、manifest.json、gas/README.md、gas/code.gs冒頭コメント、sidepanel.html(prompt-widget-frame)、commit 1c1801d・fc84037)"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "音声入出力・自動送信=sidepanel.js(Web Speech APIの認識・SpeechSynthesisの読み上げ)+content.js(入力欄検出・送信・応答待ち) / ルームタスク抽出(現在は画面非表示)=sidepanel.js(parseAuditResponse・handleAuditResponse)+tracker-store.js(データ保持)+widget-tasks.html(表示) / 全発言ログ=room-log-store.js+background.js(1日1回GitHub送信) / GitHub書き込み=gas/code.gs(saveTracker・saveKnowledge・saveRoomLog・saveJournalの4アクション) / 定例文・スキル文言=widget-phrases.html・widget-skill-phrases.html・widget-phrase-buttons.js / 基本設計ビューアー=widget-design.html・js / ジャーナル面談=widget-journal.html・js / 計画のタスク読み込み=content.js(extractPlanItems)+sidepanel.js(sortPlanItems等) / tasks.jsonの未完了表示=sidepanel.js(loadPtdTasks) / スマホ版=webapp/index.html 1ファイル(出典: 各ファイルの関数一覧、gas/code.gs doPost、tasks.json CVB-003・CVB-004・CVB-006・CVB-007)"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング: 拡張機能は「パッケージ化されていない拡張機能」としてユーザーのChromeへ手動読み込み(ストア公開の記録なし)。スマホ版はGitHub Pages(.github/workflows/deploy-pages.yml、mainへのwebapp/**・data/**変更のpushで自動デプロイ、Pages未有効化対策としてenablement: trueを指定)。GASはユーザーがApps Scriptエディタで手動デプロイ。CI: デプロイ用workflowのみで、テスト用workflowは無い。監視・ログ基盤: 専用のものは無く、ブラウザのDevTools Console([cvb:claude]・[cvb-panel]・[cvb-bg]ログ)とGASの「実行数」画面で確認する運用。tech-stack-catalog.jsonにはGitHub Pages+Actions・GASの使用実績として本repoが登録済み(出典: README.md「インストール方法」「モバイル向けWeb版」「うまく動かないとき」、gas/README.md「動作確認」、deploy-pages.yml、tech-stack-catalog.json github-pages-actions・google-apps-script-sheets)"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "記録なし(システム全体を通した結合テストの方針を定めた文書・テストコードは無い。実績としては、GAS中継の実機押下がGitHubへcommitされることを操作時刻とcommit時刻の一致で確認した事例のみ)(確認した範囲: README.md・gas/README.md・.github/workflows/・git log全履歴・tasks.json CVB-001 completedItems 2026-09-19)"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "画面(sidepanel.html+sidepanel.js、約1,400行)を司令塔とし、表示部品を単体ページ(widget-*.html)に切り出してiframeで呼び出す構成(2026-09-27〜)。データ層はtracker-store.js(TrackerStore)・room-log-store.js(RoomLogStore)に分離し、画面は描画だけにする方針。ページ操作はcontent.js、定期処理はbackground.js、書き込み中継はgas/code.gs。共通処理はwidget-common.js・widget-common.css。フレームワークは使わず素のJavaScript。排他制御(pendingAuditRequest)が絡む処理はiframe側に出さず本体に残す、という分け方を決めている(出典: README.md「ウィジェット構成」、tracker-store.js冒頭コメント、concept-log CL-029、commit 8c2cb05・2d6a6ba)"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "①claude.ai・Geminiのページ: 公開APIは使わず、content.jsが画面の部品(入力欄・送信ボタン・応答)を直接探して操作。claude.ai/codeは応答本文のdata-alluvium=\"true\"属性を最優先で使い、見つからないサイト(Gemini等)は推測ロジックで代用。自動検出が外れた時は手動セレクタ(CSSの指定)で補正 ②GAS Webアプリ: fetchでPOST、body={action, …}、応答{status:\"ok\"|\"error\"} ③GitHub REST API(Contents API): GASからのみ呼ぶ。409競合時は最大3回再試行(withRetry_) ④raw.githubusercontent.com: 読み込み専用(tracker.json・templates.json・requirements.json・tasks.json) ⑤Web Speech API・SpeechSynthesis(ブラウザ標準、無料) ⑥Gemini Live+Gems(ジャーナル面談はアプリの外で実施し、文字起こしを手で貼り付ける)。public-apis一覧を参照した記録はなし(出典: README.md「うまく動かないとき」「ジャーナル面談」、content.js findMessageBlocks・setComposerText、gas/code.gs ghPut_・withRetry_・doPost、sidepanel.js loadTrackerJsonAndTemplates・loadPtdTasks、widget-design.js、tasks.json CVB-002 detail)"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "拡張機能内のメッセージ(chrome.tabs.sendMessage/chrome.runtime): cvb-send-text(送信)・cvb-insert-text(入力欄へ挿入のみ)・cvb-extract-room-text・cvb-extract-plan-items・cvb-scroll-to-occurrence・cvb-scroll-to-quote・cvb-get-selectors・cvb-set-selector(画面→content.js)、cvb-response-ready・cvb-passive-message(content.js→画面)。iframeとの間はchrome.storage.onChangedで状態を同期し、高さはpostMessage(cvb-widget-resize)で親へ通知。background.jsとsidepanel.jsは実行環境が別のためGASのURL定数(CVB_GAS_URL)を両方に重複して持つ(出典: content.js・sidepanel.jsのメッセージtype、widget-common.js reportHeightToParent、background.js冒頭コメント、concept-log CL-029)"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "GitHub上のJSON(このrepoのdata/): tracker.json(未解決タスク一覧、items[]、毎回丸ごと置き換え)・knowledge-log.json(抽出時の生ログ、entries[]、1件ずつ追記)・room-log.json(全発言の生ログ、entries[]、1日1回差分追記)・weekly-digest.json(週次AI要約、digests[]+lastProcessedTs)・templates.json(定例文・スキル文言の正本、templates[])・journal.json(面談の文字起こし、entries[])。ブラウザ内(chrome.storage.local)にはcvb_tracker・cvb_room_log・cvb_templates等の設定・状態を保存(出典: gas/code.gs定数、data/*.jsonの実ファイル、concept-log CL-024、ai-config.json jsonDataIndex)"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "サイドパネル最上位タブ[⌨️ コマンド一覧][📋 AI開発情報一覧][📓 ジャーナル面談](下線スタイル、Knowledge-Dashboardと同じ見た目)。AI開発情報一覧の下に2段目タブ(🎙️ボイス・📐基本設計・✨プロンプト生成。📋一覧タブは2026-11-21から非表示)。読み物はℹ️ボタンのモーダルへ、操作するものは画面内に置く。スマホ版は[📋 AI開発情報一覧][🗂 未完了タスク][📓 ジャーナル面談]の3タブ。namethatui.comを参照した記録はなし(出典: sidepanel.html top-tab-btn・panel-tab、webapp/index.html tab-btn、README.md「使用方法・管理方法モーダル」、tasks.json CVB-003・CVB-007)"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "記録なし(ソフトウェア単位の結合テスト要件の定めは無い。実績として、Playwrightでchrome.* APIを模擬してウィジェットの表示・iframe自動リサイズ・ボタンの状態遷移を確かめた記録はあるが、テストコードはリポジトリに残っていない)(確認した範囲: git log全履歴(テスト関連ファイルの追加歴なし)・tasks.json CVB-001 completedItems 2026-09-27・CVB-003〜007 checkHistory)"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "記録なし(方式の評価基準を明文化した記録は無い。判断の実例として、Gemini API自前実装よりGeminiアプリ純正のLive機能を選んだ理由=永久無料・開発量(CL-030)、ボタン統合で処理まで1つにしない方針(CL-027)が残っている)(確認した範囲: README.md・concept-log CL-027・CL-030・tasks.json CVB-002 detail)"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "標準機能ベースの部分: 音声認識・読み上げはブラウザ標準(Web Speech API・SpeechSynthesis)、面談はGeminiアプリ純正のLive+Gems、ホスティングはGitHub Pages標準。カスタマイズ部分: claude.ai/Geminiの画面を外から操作する仕組み(画面構成は非公開・変化しうる)全体が独自実装。これらについて着手前にユーザー承認を得た記録は、個別の機能指示(ユーザー指示に基づく実装)以外には無い(出典: README.md「できること・できないこと」「既知の制約」、tasks.json CVB-002 detail、concept-log CL-030)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.md・gas/README.md・各ソースファイルの構成と関数、concept-log CL-024/027/029/030、tech-stack-catalog.json",
+        "backfilledAt": "2026-12-30"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "通知機能なし(プッシュ・メール・LINE通知の実装記録は無い)。画面内の処理ログ(#status)に結果やエラーを表示するだけ。週次要約Routineの結果もdata/weekly-digest.jsonへの追記のみで、通知はしない(出典: sidepanel.js setStatus、README.md「週次ログ要約Routine」、gas/code.gs)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "AIが操作する場面ごとの承認の形: ①音声で話した内容はユーザーの発話をきっかけに自動送信(送信前の確認画面なし) ②定例文・スキル文言・計画のタスク・tasks.jsonの未完了は「入力欄へ入れるだけで送信しない」=ユーザーが自分で送信ボタンを押すことが承認 ③GitHubへの書き込み(☁️同期・📥読込)はユーザーがボタンを押した時だけ(ルームログの1日1回送信のみ自動) ④抽出→同期→読込はボタンを1つずつ押す方式で、次を押すタイミングはユーザーが判断(自動連続実行は2026-09-27に廃止)。承認されなかった場合の処理は、押さなければ何も起きないだけで、却下の仕組み・記録は無い(出典: README.md「定例文ボタン」「検出方式」4.、gas/README.md、tasks.json CVB-004 detail・CVB-001 completedItems 2026-09-27、commit 58907eb・82d40db)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.md(定例文・検出方式)とsidepanel.js、CVB-001/004の記録",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "content.js: 入力欄・送信ボタン・応答ブロックの検出(findComposerInput・findSendButton・findMessageBlocks)、入力・送信(setComposerText・submitComposer)、応答待ち(waitForResponse)、計画欄の読み取り(extractPlanItems)、別タブの常時監視(passiveCheckAndSend) / sidepanel.js: 音声認識・読み上げ(listenForKeyword・listenOnce・speak)、ページへの送信(sendTextToPage)、抽出結果の解析(parseAuditResponse)、GitHub同期・読込(syncTrackerToGithub・loadTrackerJsonAndTemplates)、計画のタスク並べ替え(parsePlanSubject・sortPlanItems)、tasks.json未完了(extractOpenTasks・loadPtdTasks)、HUD演出(drawRadar) / tracker-store.js・room-log-store.js: データ保持 / background.js: 1日1回送信(syncRoomLogToGithub) / gas/code.gs: GitHub読み書き(ghGetJson_・ghPut_)と4アクション(出典: 各ファイルの関数定義)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "応答完了判定: 新しい応答ブロックの出現を最大15秒待ち→画面の変化が700ms止まったら完了(最大30秒で打ち切り)。送信は入力後150ms待ってからボタンを押す(送信ボタンの有効化待ち)。送信ボタンが複数候補ある時は入力欄に一番近いものを採用。重複ブロックは「同じ文字かつ画面上ほぼ同じ位置(2px未満)」の時だけ除外。抽出結果の解析は引用符ではなく区切り記号「|」の位置で項目を分ける。同期直後の読込が0件なら2・4・6秒の間隔で最大3回再取得。送信中は2重送信を拒否(sendInFlight)。計画のタスクは【ステータス】の決まった順→タスクID順(未採番は最後)(出典: content.js waitForResponse・findSendButton・findMessageBlocks、sidepanel.js parseAuditResponse・loadTrackerJsonAndTemplates・sortPlanItems、commit 76d981b・c8d531c・0e2f99c・766e532・3f33c32・dc9586d・21995e9)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "GAS POST: {action:\"saveTracker\",tracker} / {action:\"saveKnowledge\",entry} / {action:\"saveRoomLog\",entries:[…]} / {action:\"saveJournal\",entry}、応答は{status:\"ok\"}または{status:\"error\",message}(未知のactionは\"unknown action\")。同じidの再送はknowledge・journalでは上書き、room-logでは無視。content.jsへのcvb-send-textは{ok:true}か{ok:false, reason:\"busy\"等}を返す。抽出結果の形式は[ROOM-TASK-AUDIT-START]〜[END]の間に「種別|担当|リポジトリ|内容|引用|不確実」を並べたもの(担当・リポジトリが無い旧形式も読める)(出典: gas/code.gs doPost・saveKnowledge_・saveRoomLog_、sidepanel.js sendTextToPage・parseAuditResponse、README.md「検出方式」「表の項目」)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "tracker.json items: id・kind(相談/未完了作業)・repo・summary・quote・uncertain・status(active/done)・source{mode,title,url}・taskIdMarker・createdAt。room-log.json entries: id・ts・mode・source・title・url・text。knowledge-log.json entries: id・ts・room・text。journal.json entries: id・date・rawTranscript・createdAt・analyzed(将来の分析用、現在false)。weekly-digest.json: lastProcessedTs+digests[periodFrom・periodTo・generatedAt・summary・sourceCount]。templates.json: templates[label・text・(type:\"skill\")]。クラス図等の図は無い(出典: data/*.jsonの実データ、tracker-store.js冒頭コメント、tasks.json CVB-002 completedItems)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "記録なし(具体的なレイアウト・項目を定めたデザイン資料は無い。実装上の画面要素はsidepanel.html・webapp/index.htmlに直接書かれている。例: 更新操作3ボタンは#action-row-wrapのラベル付きカード、オーブ=canvas#radar 240×240)(確認した範囲: README.md・sidepanel.html・webapp/index.html・git log)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "方針の明文化は無いが、実装上は「エラーを画面の処理ログに日本語で出し、次にやることを案内する」形で統一: タブ未選択→「タブを開いてアクティブに」、content.js未注入→「タブをリロード(F5)」、入力欄なし→「手動セレクタ設定を確認」、送信中→エラー扱いせず「少し待って再度」、マイク拒否(not-allowed)→許可専用ページを開くボタン、GASは例外をstatus:errorで返す、GitHub競合(409)は再試行。音声認識が中断した時は500ms空けて再開(出典: sidepanel.js sendTextToPage・handlePermissionError・scheduleRestart、gas/code.gs withRetry_・doPost、commit 5fd86db・275f8f7)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "記録なし(単体テストの方針・テストコードは無い。実績としては、PTD-078でparseAuditResponse()を編集後ファイルから取り出しNode.jsで4パターン(直線/曲線引用符・改行なし・旧形式)を確認、CVB-007でnode --check(構文チェック)を実施)(確認した範囲: git log全履歴・tasks.json PTD-078 detail・CVB-007 checkHistory)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json CVB-001〜007・concept-log.json)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "AIの操作として記録されているもの: ①AIとの会話内容(音声ターン・常時監視・抽出時)をroom-log.json・knowledge-log.jsonに全文保存 ②週次RoutineがAIの判断結果をweekly-digest.jsonに追記(commitメッセージに対象件数・lastProcessedTsを記載) ③GitHubへの書き込みは全てcommit履歴として残る。保存期間の定め・誰がどの頻度で見直すかの記録はなし(出典: README.md「その他のデータ層」、gas/code.gs、git log(週次ログ要約commit))"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: content.js・sidepanel.js・gas/code.gsの関数とfix系commit、data/*.jsonの実データ",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "記録なし(プライマリ/セカンダリ等の使い分けを定めた記録は無い。分かっているのは、モード切替タブ(ピル形+枠線)と実行ボタン(角丸6px・塗りつぶし)の見た目を分けたことのみ)(出典: README.md「使用方法・管理方法モーダル、更新操作ボタンのカード化」、commit 5561241)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "配色はCSS変数で定義: サイドパネル・ウィジェットは--bg #05080c・--surface #0d1620・--ink #d8f3ff・--accent #29e6ff・--error #ff5468等、状態色(待ち受け=シアン・聞き取り=緑#2ee6a0・読み上げ=青#4da8ff・エラー=赤)、AI色(Claude=#d97757・Gemini=#8ab4f8)。スマホ版は別の配色(--bg #0b1418・--accent #35e0c0・--danger #ff7a7a等)。文字サイズは9〜13px程度を個別に指定し、文字サイズ・余白の変数(トークン)は無い(出典: sidepanel.html :root、widget-common.css :root、webapp/index.html :root、README.md「近未来HUD演出」)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "手動で揃えている。widget-common.cssは「色・変数・クラス名をsidepanel.htmlと合わせる」方針で作成、タブはKnowledge-Dashboardの下線スタイルを移植、基本設計ビューアーはKnowledge-Dashboardの表示ロジックを移植。Claude Designを使った記録はなし(出典: widget-common.css冒頭コメント、README.md「📐 基本設計」タブ・「ジャーナル面談」、sidepanel.html 454行付近のコメント)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "記録なし(UI要素名称集を参照した記録は無い)(確認した範囲: README.md・git log・tasks.json CVB-001〜007)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "PC=サイドパネル(拡張機能)、iPhone=GitHub Pagesのスマホ版を別ファイルで用意する方式。スマホ版はviewport指定あり。拡張機能専用の機能(タスクIDクリックで該当箇所へ移動、入力欄への反映)はスマホ版では「コピー」に置き換え。@mediaによる画面幅の切り替えは無い(出典: README.md「モバイル(iPhone等)向けWeb版」、webapp/index.html meta viewport、tasks.json CVB-007)"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "ダーク配色のみ(PC・スマホとも暗い背景色を固定)。明るい配色や端末設定(prefers-color-scheme)への追従は無い(出典: sidepanel.html・widget-common.css・webapp/index.htmlの:root)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "記録なし(コントラスト比・タップ領域の確認記録は無い。実装上はオーブ(canvas)にrole=\"button\"・tabindex・aria-label・:focus-visibleがあり、スマホ版タブにrole=\"tab\"・aria-selectedがある程度)(出典: sidepanel.html #radar、webapp/index.html tab-btn)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "確認の仕組みは無いが、揃える作業の実例はある: 表示名を4ファイルで統一(3b90a57)、タブの見た目をKnowledge-Dashboardと統一、基本設計表示をKnowledge-Dashboard・PC版・スマホ版の3箇所で同じ見た目に、Gemの面談官プロンプトはPC版・スマホ版の2ファイルを同時に更新するルール(出典: README.md「📐 基本設計」タブ・「ジャーナル面談」、tasks.json CVB-001 completedItems 2026-09-26)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: sidepanel.html・widget-common.css・webapp/index.htmlのCSS変数とREADMEのUI改修記録",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "要件の検証は、ユーザー指示ごとに会話で確認(AskUserQuestionでの範囲確認の記録あり)。設計の検証の記録はなし。結合の検証はClaudeの作業セッションでのPlaywright確認(テストコードは保存せず)と、ユーザーの実機確認(拡張機能を再読み込みして操作)の2段。CIでの自動テストは無い(.github/workflowsはデプロイ用1件のみ)(出典: tasks.json CVB-001 checkHistory・CVB-003 note・CVB-004・CVB-007、.github/workflows/deploy-pages.yml)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "ユーザー本人が実際のChrome・スマホで使って「確認済み、問題なし」「できた」「見れたから完了で問題なし」と報告した時点で妥当と判断している(出典: tasks.json CVB-001 checkHistory 2026-09-29、CVB-004 checkHistory、CVB-005、CVB-007 note)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "テスト計画書・テストケース表・テストデータの記録は無い。進め方の実例: Claudeがその場でPlaywright(chrome.* APIを模擬)やNode.jsで確認→ユーザーが実機確認。役割分担は、確認コードの作成・実行=Claude、実機での最終確認・完了の了承=ユーザー。GASの再デプロイ・拡張機能の再読み込みはユーザー作業(出典: tasks.json CVB-001 completedItems 2026-09-27、PTD-078 detail、CVB-002 checkHistory、gas/README.md)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "機能性: 抽出結果の解析4パターン(PTD-078)、計画タスクの並び順(CVB-006)、116件・17グループの表示(CVB-007)。使用性: ボタンの状態遷移・タブの区別(CVB-001 2026-09-27)。信頼性: 2重送信防止・同期直後の空読込の再試行(実装のみ、テストの記録なし)。効率性・保守性・移植性の観点でのテスト記録はなし(移植性についてはGeminiは「claude.aiほど実機検証を重ねていない」とREADMEに記載)(出典: tasks.json PTD-078・CVB-006・CVB-007・CVB-001、README.md「既知の制約」)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "記録なし(結合テストの範囲・方針の定めは無い。実績は、GAS経由の書き込みがGitHubにcommitされることの実機確認(2026-09-19)、ジャーナル保存のGAS実機確認(2026-10-04))(確認した範囲: tasks.json CVB-001 completedItems・CVB-002 checkHistory・git log)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json CVB-001〜007・requirements.json REQ-CVB-001)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "記録なし(回帰テストの仕組みは無い。テストコードが保存されていないため、修正のたびに毎回その場で確認している。過去の再発例: 応答の誤検出が別原因で3回起きた)(確認した範囲: git log全履歴(テストファイルの追加歴なし)・README.md「うまく動かないとき」)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "記録なし(受入テスト計画は無く、ユーザーの実機確認と完了了承がその役割。完了前の確認はCLAUDE.mdルール30に沿ってユーザーへ確認)(確認した範囲: tasks.json CVB-001〜007のcheckHistory・note)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "テスト結果はtasks.jsonのcheckHistoryに日付付きで記録し、重要な判断はconcept-log.json(CL-023・024・025・027・028・029・030・038)に残す。別のAIによるダブルチェックの記録はなし(出典: tasks.json CVB-001〜007 checkHistory、concept-log.json)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: テストファイル0件・CIはデプロイ用workflow 1件のみ。確認実績はtasks.jsonのcheckHistory(Playwright・Node.js・実機確認)",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "システム操作マニュアル=README.md(インストール・使い方・手動セレクタ設定・マイク許可エラー時の対処・既知の制約)と画面内のℹ️モーダル(使用方法・JSON管理方法)。GASの運用手順=gas/README.md(デプロイ・動作確認・再デプロイ)。障害時対応はREADMEの「うまく動かないとき」「マイク使用時に…」が該当。業務運用規定・情報セキュリティ規約としての独立した文書はなし(セキュリティ面はgas/README.mdに、PATはGAS側だけに保存・このrepo専用の最小権限で発行、と記載)(出典: README.md、gas/README.md、sidepanel.html #info-modal-overlay)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "記録なし(稼働率・作業量の削減率などの定量的な評価基準は無い)(確認した範囲: README.md・tasks.json CVB-001〜007・requirements.json REQ-CVB-001)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "監視ツールは無い。自動化: background.jsが1日1回、全発言ログをGitHubへ送信(chrome.alarms)。週次ログ要約Routine(Claude Code Remote、毎週日本時間日曜0時、常駐セッションに紐付け)がroom-log.jsonの新着分をAIで要約し、あわせて各repoのスキルの起動フレーズのtemplates.json登録漏れを確認(手順B)。常駐セッションのコンテキスト使用率が70%を超えたら、CLAUDE.md定期確認Routineが新しいセッションへ切り替える(出典: background.js、README.md「週次ログ要約Routine」、tasks.json CVB-001 completedItems 2026-09-25、concept-log CL-025)"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "回避策がREADMEに記載されている: 自動検出が外れたら手動セレクタで指定、拡張機能更新後はタブも再読み込み、同期直後に空なら数秒待って再読込、マイク許可は許可専用ページで。原因の切り分けはDevToolsのConsoleログ、GASの「実行数」、GitHub上のtracker.jsonにtaskIdMarkerが保存されているか、で行う。問題報告は、ユーザーが会話で報告→Claudeが原因を調べて修正→tasks.jsonに記録、の流れ(出典: README.md「うまく動かないとき」「既知の制約」「マイク使用時に…」、gas/README.md、tasks.json CVB-001 checkHistory)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "保守体制はユーザー本人+Claude Code(作業セッション)。保守文書はREADME.md・gas/README.md・tasks.jsonのCVB-*・concept-log.json。保守契約は無い(個人開発)(出典: README.md、tasks.json CVB-001〜007)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "実例の流れ: ユーザーが不具合・要望を報告→Claudeが原因調査・修正→mainへ直接push→Playwright等で確認→ユーザーが拡張機能とタブを再読み込みして実機確認→完了の了承。GASを変えた時はユーザーがApps Scriptで再デプロイ(忘れると保存が失敗する)(出典: tasks.json CVB-001 checkHistory、CVB-002 checkHistory 2026-10-04、CVB-004、README.md「コード更新後は必ず拡張機能とタブの両方を再読み込み」)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "データの正本はGitHub上のJSONで、commit履歴がそのままバックアップの役割。ブラウザ内(chrome.storage.local)の全発言ログ自体はGitHubへ全量は送らない(1日1回の差分送信分のみ)。定期点検: 週次Routine(要約・登録漏れ確認)。サービス休止の計画は無い(出典: README.md「その他のデータ層」限界の項、background.js、gas/code.gs)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "廃止の判断基準の記録はなし。機能単位では、役目を終えたタスク抽出を2026-11-21に画面から外し、処理コードは今後の参考として残した(新旧の並行運用ではなく、代わりの仕組み=Claude Codeの計画欄+tasks.jsonの夜間一括記録へ移行)(出典: tasks.json CVB-003 note・detail、commit 0edfc33)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.md・gas/README.md・background.js・週次Routineの記録(CVB-001、CL-025)、CVB-003",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "記録なし(運用テストの終了基準・移行判定の手順は無い。実際は機能ごとにユーザーの実機確認と了承で使い始めている)(確認した範囲: README.md・tasks.json CVB-001〜007)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "別プロジェクトとして管理した移行は無い。方式の切り替えは全てmainへの直接pushで反映し、ユーザーが拡張機能を再読み込みして切り替わる。GASは手動再デプロイ、週次Routineの切り替えはClaudeがRoutine設定(update_trigger等)で実施(出典: tasks.json CVB-001 completedItems 2026-09-19・2026-09-25、gas/README.md)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "移行の記録: ①2026-09-13 マーカー検出方式→AI直接確認方式(tracker-store.jsのデータ形式をitems配列へ変更) ②2026-09-19 週次要約の対象を「直近7日」→lastProcessedTs(前回の処理位置)方式へ ③2026-09-25 タスクIDの形式を連番→【タスクID:回答MM/DD HH:MM:SS-N】へ(taskIdMarkerが無い旧データは連番で表示する後方互換あり) ④2026-09-29 担当フィールド追加(無い旧形式は種別から推定)。データの整合性修復・文字コード統一の記録はなし(出典: README.md「検出方式」「表の項目」、commit a1f1858・edb310f・6558b74・4ab298d)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "切り戻しの判断の実例: 2026-09-27、抽出→同期→読込の自動連続実行(前日導入)が応答の途中で進んでしまう不具合が出たため、1つずつ押す方式へ差し戻した。週次Routineは新規セッション方式でpushが失敗したため、常駐セッション方式へ切り替えた。事前に定めた判断基準はなし(出典: README.md「検出方式」4.、commit 58907eb、concept-log CL-025)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "記録なし(新旧を比べて切り替えを判断する基準は無い。切り替え後にユーザーの実機確認で問題がなければ使い続ける運用)(確認した範囲: tasks.json CVB-001〜007・README.md)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "旧方式のコードは消さずに残す例がある: タスク抽出は画面から隠したが処理コード・widget-tasks.html・data/tracker.jsonは残した(CVB-003)。数珠つなぎ化の時もボタンのDOMは残して個別に呼べる状態を保った(CL-027)。旧データはgit履歴に残る(出典: tasks.json CVB-003 detail、concept-log CL-027)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "利用者はユーザー本人のみ。周知はREADME.mdと画面内のℹ️モーダル(使用方法)、各機能の注意文言(例:「タスクの回答が来たらボタンを押してください」)で行う。教育計画はなし(出典: README.md、sidepanel.html #info-modal-overlay)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "Claude=コード実装・commit・push・GitHub Pagesの自動デプロイ設定・Routine設定。ユーザー=拡張機能のChromeへの読み込み・再読み込み、GASのデプロイと再デプロイ、PAT(鍵)の発行と登録、Geminiアプリ側でのGem作成、実機確認(出典: README.md「インストール方法」、gas/README.md「デプロイ手順」、tasks.json CVB-002 note)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 方式切り替えのcommit(a1f1858・edb310f・6558b74・58907eb)とCVB-003、CL-025/027",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-MJ-001",
@@ -2467,5 +3722,5 @@
       }
     ]
   },
-  "updatedAt": "2026-11-21"
+  "updatedAt": "2026-12-30"
 }
