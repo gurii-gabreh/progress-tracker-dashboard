@@ -9074,7 +9074,25 @@
           "summary": "実装・テスト完了しmainへ反映(8c62ef1)。GAS再デプロイと公開画面での確認はユーザー待ち。"
         }
       ]
+    },
+    {
+      "id": "PTD-179",
+      "repo": "progress-tracker-dashboard",
+      "category": "docs",
+      "priority": "中",
+      "status": "対応中",
+      "goal": "今後の改修時に、各アプリの設計・課題・やってはいけないことを開発仕様書(②基本設計〜⑦リリース)と課題管理表で確認できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-30",
+      "title": "開発仕様書②〜⑦・課題管理表を実装記録から後埋め",
+      "task": "requirements.jsonの各アプリの②basicDesign〜⑦releaseと、tasks.jsonの各タスクのissues(課題管理表)を、各リポジトリのREADME・tasks.json・concept-log.json・git log・error-log.json等を根拠に後埋めする。根拠のない項目は「記録なし」。approvedAtは空、backfilledAtを付ける(2026-09-27の①要件定義後埋めと同じ方式)。",
+      "note": "2026-12-30、マネージャールーム経由のユーザー指示「開発仕様書があると思うんだけど、今までの実装記録から、各アプリの内容を埋めてほしいんだけどできる？課題管理表も含めてやってほしい。可能だったら別のルーム作ってそこで更新してほしい」。決定済み: 目的=今後の改修の参考/動いている主要アプリから順に/根拠なしは「記録なし」/作業場所=専用ルーム(都度記録)。12/30 21時台のユーザー選択: 1回目=主要4アプリ(progress-tracker-dashboard③〜⑦・servicenow-sub-agent・study-app・claude-voice-bridge)/mirai-journalは別ルームが記入済みの②〜④に触らず⑤〜⑦だけ埋める/2回目以降=Knowledge-Dashboard・English-Speaking-App・kizashi→supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction→廃止・未着手(ai-research-radar・usage-tracker・English-LevelUp-Reader)。対象外: ai-lab(記入済み)・sn-check-knowledge(構想ルーム作業中)。",
+      "detail": "",
+      "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/dashboard.html",
+      "nextAction": "1回目(主要4アプリ)をresearchサブエージェントで並列調査中。"
     }
   ],
-  "updatedAt": "2026-12-11"
+  "updatedAt": "2026-12-30"
 }
