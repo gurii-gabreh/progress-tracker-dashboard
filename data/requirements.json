@@ -213,7 +213,336 @@
       "backfilledAt": "2026-09-27",
       "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。",
       "issueLog": [],
-      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。"
+      "issueLogMigrated": "2026-11-22: 課題はdata/tasks.jsonの各タスクのissuesへ一本化した(claude-core-rules.md ルール34)。ここには新しく書かない。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "1つのCloudflare Worker(サーバーレスの実行環境)が「画面ファイルの配信」と「API」を兼ねる構成。データはCloudflare D1(SQLite互換のDB)、AI相談はCloudflare Workers AI、毎日の自動削除はCron Trigger(定時実行)。画面はWorkerのassets配信で、Cloudflare Pagesは使っていない。地図はLeaflet.js(cdnjs.cloudflare.comから読み込み)+自作のサンプル背景SVG+同梱のGeoJSON(東京都建設局河川部データ)。本番URLは https://kizashi-app.yui-gurii.workers.dev(2026-08-14、ハッカソン事務局から付与されたアカウントtokyo_odh_260へデプロイ)。気象庁XMLの取り込みは計画図(企画整理.md 7章)にはあるが未実装(出典: kizashi-app/src/wrangler.toml、src/worker/index.js、src/README.md、docs/企画整理.md 7章、コミットa76cef2・f84c76a、tasks.json KIZ-027・KIZ-007・KIZ-023)"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "現場ルーム=worker/routes/incidents.js+lib/roomAuth.js(画面はapp.js)/事前問診=routes/intake.js+lib/crypto.js(画面はapp.js・音声はvoiceIntake.js)/間取り手書き=routes/floorplans.js(画面はfloorplan.js・app.js)/前兆現象共有=routes/precursors.js+lib/precursorLabels.js(画面はapp.js、15秒ごとの取得)/AI相談=routes/chat.js+lib/crisisDetection.js+lib/crisisResponse.js(画面はchat.js)/30日自動削除=scheduled/purgeExpiredIncidents.js/危険エリア地図=app.jsのinitMap()+public/data/tokyo_23wards_sabo_zones.geojson(出典: src/README.md「ディレクトリ構成」、src/worker/index.js、src/public/app.js)"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング: Cloudflare Workers(D1・Workers AI・Cron込み)。ハッカソン事務局の「Paidプラン相当」付与アカウントを使用(KIZ-023)。tech-stack-catalog.jsonには「招待された組織アカウントではBilling(請求)権限が無く、請求状況を自分で確認できないことがある(2026-11-01確認)」と懸念が記録されている。CI/CD: 無し(.github/workflowsが存在しない)。デプロイはユーザー自身がwrangler login→d1作成→マイグレーション→wrangler deployを手動実行。監視・ログ基盤: 記録なし(コード上はconsole.log/console.errorのみ)(出典: リポジトリのファイル一覧、src/wrangler.toml、tasks.json KIZ-023・KIZ-027、data/tech-stack-catalog.json cloudflare-workers-d1-pages)"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "システム全体の結合テスト方針として書かれた記録なし。実際に行ったことは、ローカル環境(wrangler dev+ローカルD1)でcurlによるAPI確認とPlaywright(ブラウザ自動操作)による画面の通し確認(2026-07-25・08-01)、本番デプロイ後はユーザーの実機確認(2026-08-14、Mac)(出典: src/README.md「検証状況」、コミットa76cef2・2246e66、tasks.json KIZ-015・KIZ-029)"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "サーバー側: worker/index.js(URLで処理を振り分けるルーター+定時処理の入口)、routes/(機能ごとのAPI 5ファイル)、lib/(ルーム認証・暗号化・DB補助・JSON応答・前兆ラベル・危機検知・危機時応答)、scheduled/(自動削除)。画面側: public/index.html+app.js(全体制御)・floorplan.js・voiceIntake.js・chat.js。フレームワークは使わずバニラJS(素のJavaScript)(出典: src/README.md「ディレクトリ構成」、src/worker/、src/public/)"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "実装済みの外部連携: ①Workers AI(env.AI.runで@cf/meta/llama-3.1-8b-instructを呼ぶ) ②Leaflet.jsのCDN読み込み ③外部サイトへのリンク(首相官邸の前兆現象ページ、東京都の警戒区域等マップ等)。建設局サイト・土砂キキクルは埋め込み(iframe)不可と確認しリンク提示に変更(KIZ-008・KIZ-009)、キキクルの無料生データAPIは見つからなかった。気象庁防災情報XMLはPoC(tools/jma-xml-poc)のみで本体未実装。LINE・Web Pushは未実装。public-apis一覧の参照は記録なし(出典: src/worker/routes/chat.js、src/public/index.html、tools/jma-xml-poc/README.md、tasks.json KIZ-007・KIZ-008・KIZ-009)"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "画面→サーバーは /api/rooms/:code/〜 へのJSONのやりとり(fetch)。worker/index.jsが正規表現でURLを判定して各routesの関数を呼ぶ。全routesは最初にlib/roomAuth.jsのresolveRoom()でルームコードを検証し、応答はlib/json.jsのjsonResponse/errorResponseで統一。画面側はapp.jsのapiUrl()でルームコード付きURLを組み立てる(出典: src/worker/index.js、src/worker/lib/roomAuth.js・json.js、src/public/app.js apiUrl())"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "D1の4テーブル: incidents(現場ルーム。room_code・closed_at・expires_at)、family_intake(事前問診。暗号化した1つのかたまりで保存)、floor_plans(間取り画像をbase64文字列で保存)、precursor_signs(前兆報告。後からreporter_nameを追加)。当初案にあったreports(確認記録)は2026-07-25に優先度を下げてスキーマから外した(出典: src/migrations/0001_init.sql・0002_add_reporter_name.sql、docs/企画整理.md 7章、コミット3a9c76d・e1383f3)"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "入口画面(ルーム作成/6桁コードで参加)→本体画面。本体は画面下のタブ4つ(地図/事前問診・間取り/前兆報告/AI相談)で切り替える。間取りは2026-07-25に別タブから事前問診タブへ統合、AI相談タブは2026-08-01追加(当初名「そっと話す」、2026-08-14に「AI相談」へ改名)。スマホ前提で画面幅は最大520px固定。namethatui.comの参照は記録なし(出典: src/public/index.html、src/README.md、コミットe1383f3・2246e66・3fb7251、tasks.json KIZ-029・KIZ-038)"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "要件として定めた記録なし。実績として、ローカルでPlaywrightによりルーム作成→別クライアントで参加→地図→問診の保存と再読込→間取りの共有→前兆報告がポーリングで他端末に届く→無効コードのエラー表示、を確認(テストコード自体はリポジトリに保存されていない)(出典: src/README.md「検証状況(2026-07-25)」、コミットa76cef2、git ls-files)"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "方式設計の評価基準として明文化された記録なし。実際の判断では、①無料枠に収まるか(D1・LINEの上限調査、KIZ-010・KIZ-011) ②法令・規約に触れないか(気象業務法、CC BYの出典表示、国土地理院タイルの利用区分→タイル不使用に変更) ③「絶対にやらないこと」(生存確率の提示・独自予測等)に当たらないか、が使われた(出典: docs/企画整理.md 5章・9章、tasks.json KIZ-010・KIZ-011・KIZ-019、コミットe1383f3)"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "標準機能ベースの確認をした記録なし。実装上は標準機能を使っている: Web Crypto API(暗号化・乱数)、Web Speech API(音声認識・読み上げ)、Pointer Events(手書き)、D1マイグレーション、Cron Triggers。標準で足りずに自前で補った箇所: D1では外部キーのON DELETE CASCADE(親を消すと子も消える仕組み)が自動で効かないためbatch()で明示的に順番に削除、Geolocation(位置情報)のtimeoutが守られない環境向けに自前の3秒タイムアウト。これらのカスタマイズについてユーザー承認を得た記録なし(出典: src/worker/lib/crypto.js、src/worker/scheduled/purgeExpiredIncidents.js、src/public/app.js getGeolocation()、voiceIntake.js、コミットa76cef2)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: src/README.md・wrangler.toml・worker/public構成・企画整理.md 7章と主要コミット",
+        "backfilledAt": "2026-12-30"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "計画上はあり: 第一候補ブラウザのWeb Push通知、補助にLINE Messaging API(無料枠が月200通・アカウント全体のため、希望者だけのオプトイン+multicast送信に限定、2026-07-23決定)。ただし実装は無い(src/worker・src/publicにNotification・Push・LINEの呼び出しが無い)。代わりに画面内で、前兆報告を15秒ごとに取得し「〇〇さんの近くで報告」という呼びかけ形式と3分以内の報告の点滅表示で知らせている。なおdata/tech-stack-catalog.jsonのLINE Messaging APIの項に「kizashiのcrisisResponse.js・chat.jsで使用」とあるが、コード上は電話(tel:)リンクのみでLINEの使用は確認できなかった(出典: docs/企画整理.md 7章「通知機能」・6-1-5、src/public/app.js PRECURSOR_POLL_INTERVAL_MS・precursorCallout()、コミットbad1c48・e1383f3、tasks.json KIZ-011)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "要件定義#18(AIに許す操作と承認の要否)への回答は記録なし(①要件定義は10項目で、#18が無い)。アプリ内のAIは「AI相談」の傾聴チャットのみで、返事の文章を作るだけでデータの変更や外部への操作はしない(routes/chat.jsはenv.AI.runの結果を返すだけ)。そのため承認フローの対象になる操作はコード上に無い。安全策は承認ではなく仕組みで担保: 危機キーワードを検知したらAIを呼ばず固定の相談窓口を返す、システムプロンプトで生存確率・助言を禁止。開発側では、本番デプロイとsecret設定はユーザー自身が実行(KIZ-027・KIZ-031)、デモ録画用のAI台本応答はmainに入れない別ブランチ(demo/chat-mock-responses)で扱った(KIZ-037・KIZ-045)。承認されなかった場合の扱いは記録なし(出典: src/worker/routes/chat.js、src/worker/lib/crisisDetection.js、ctx-kizashi.json requirement_answers_stage1、tasks.json KIZ-027・KIZ-031・KIZ-037・KIZ-045)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 企画整理.md 7章の通知計画とsrc配下の実装有無",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "routes/incidents.js(ルーム作成・コード検証・クローズ)、routes/intake.js(問診の保存・取得、警察の行方不明者届の標準項目10個+写真に限定)、routes/floorplans.js(間取りの追加・一覧・修正)、routes/precursors.js(前兆報告の追加・一覧)、routes/chat.js(傾聴チャット)、lib/roomAuth.js(コード検証)、lib/crypto.js(AES-GCM暗号化/復号)、lib/db.js(ID・ルームコード生成、日時形式の統一)、lib/json.js(応答の形)、lib/precursorLabels.js(公式8項目)、lib/crisisDetection.js・crisisResponse.js(危機検知と固定応答)、scheduled/purgeExpiredIncidents.js(期限切れ削除)。画面側はapp.js(入口・タブ・地図・各フォーム)、floorplan.js(手書きキャンバス)、voiceIntake.js(音声問診)、chat.js(チャット欄)(出典: src/worker/配下各ファイル冒頭コメント、src/public/配下)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "ルームコード: crypto.getRandomValues()で6桁を作り、重複したら最大10回作り直す(当初Math.randomだったが2026-07-26に変更)。コード検証: 6桁の数字かを確認し、期限切れでないものだけ返す(存在しない・期限切れは区別せず両方404)。暗号化: 毎回新しい12バイトの乱数IVを作り「IV+暗号文」を保存、鍵は初回読み込み後に使い回す。問診は1ルーム1件で、あれば上書き。前兆報告はラベルを公式8項目と照合し、報告者名は40文字まで。間取り画像は「PNG/JPEG/WebPのbase64」だけを厳密な正規表現で許可。チャット: 危機キーワード判定(NFKC正規化して部分一致)→AIが無ければスタブ応答→AI呼び出し、履歴は直近8往復・1件2000文字まで。削除: expires_at(クローズ+30日)を過ぎたルームの子データ→ルームの順にbatch削除。画面: 前兆15秒ポーリング、位置情報は3秒で打ち切り、音声問診は書き起こしをそのまま使いタップ確認(2026-08-14から文字修正も可)(出典: src/worker/lib/db.js・roomAuth.js・crypto.js、routes/intake.js・precursors.js・floorplans.js・chat.js、scheduled/purgeExpiredIncidents.js、src/public/app.js・voiceIntake.js、コミット33b1fc6・11a4738)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "POST /api/rooms→{incident_id, room_code}(201)/GET /api/rooms/:code/verify→{valid, created_at, closed_at}、無効なら{valid:false}(404)/POST /close→{closed_at, expires_at}/POST /intake {name, age, gender, lastSeen, heightBuild, hair, glasses, clothing, medicationAllergy, mobility, photo}→{id}、GET /intake→{id, created_at, …各項目}(無ければnullで404)/POST /floorplans {image_data, note}→{id}(201)、GET→{floorplans:[{id,image_data,note,created_at}]}、PUT /floorplans/:id→{id}(他ルームのidは404)/POST /precursors {sign_label, latitude, longitude, reporter_name}→{id, reported_at}、GET(?sinceで差分取得可)→{precursors:[…]}/POST /chat {message, history}→{reply, crisis, source, hotlines?}。エラーは{error:メッセージ}で400/404/405/500(出典: src/README.md「APIエンドポイント」、src/worker/index.js、src/worker/routes/*.js、src/worker/lib/json.js)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "incidents(id UUID主キー、room_code UNIQUE、created_at、closed_at、expires_at)/family_intake(id、incident_id、encrypted_payload BLOB、photo_ref、created_at)/floor_plans(id、incident_id、image_data TEXT「data:image/png;base64,…」、note、created_at)/precursor_signs(id、incident_id、sign_label、latitude、longitude、reported_at、reporter_name)。各子テーブルにincident_idの索引あり。日時は「YYYY-MM-DD HH:MM:SS」(UTC)に統一して文字列比較できるようにしている。photo_ref列はあるが、実際は写真も暗号化ペイロードの中にbase64で入れる方式(R2は使わない)。間取りは要配慮個人情報ではないとして暗号化しない(出典: src/migrations/0001_init.sql・0002_add_reporter_name.sql、src/worker/lib/db.js toSqliteDatetime()、コミットa76cef2)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "入口画面: アプリ名、ルーム作成ボタン、6桁コード入力+「このコードで参加する」。本体ヘッダー: ルームコード表示と「別のルームに切り替える」。地図タブ: 危険区域の色分け地図・凡例・区域情報・出典とCC BYの改変表示・サンプル背景である旨の注記・「過去の災害の記録(参考情報)」カード。事前問診・間取りタブ: 「音声で入力を始める」ボタン、問診項目と写真、手書きキャンバス(元に戻す/消す/共有、修正中は「編集をやめる」)、共有済み一覧(「この間取りを修正する」)。前兆報告タブ: 8項目のタップ選択、報告者名、赤い「この内容を現場全員に共有」ボタン、報告一覧。AI相談タブ: 吹き出し形式のチャット、危機時は相談窓口の電話リンク(出典: src/public/index.html、src/public/app.js、src/README.md「画面構成の補足」、コミット1feadc3・3fb7251)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "サーバー: index.jsで全体をtry/catchし、想定外は500「Internal error」。入力不正は400、ルーム無しは404(期限切れも同じ404)、未対応メソッドは405、いずれも{error}のJSON。暗号鍵INTAKE_ENC_KEYが無い場合は明示的に例外を出す(本番で未設定だったため問診保存が失敗した、KIZ-031)。AI呼び出しが失敗したらスタブ応答(source: stub-error)に切り替える。画面: 保存・共有の失敗はalert()で表示、ルーム作成失敗は入口画面にメッセージ、地図データの読み込み失敗時はサンプルデータに切り替え、チャット失敗時は「エラーが発生しました」の吹き出し。エラーを記録するerror-log.jsonは無い(出典: src/worker/index.js、src/worker/lib/crypto.js getKey()、src/worker/routes/chat.js、src/public/app.js・chat.js、tasks.json KIZ-031)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "単体テスト(関数ごとの自動テスト)の方針・テストコードは記録なし(リポジトリにtests/もテストファイルも無い)。代わりに、curlでのAPI確認(暗号化されているかをhexダンプで確認、ルーム間でデータが混ざらない、前兆ラベル以外を拒否、期限切れルームだけが削除される)を手作業で実施した記録がある(出典: git ls-files、src/README.md「検証状況」、コミットa76cef2・33b1fc6)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "詳細設計の評価基準として明文化された記録なし。セキュリティ面はsecurity-reviewスキルでブランチを点検し、問題(間取りのstored XSS、ルームコードの乱数)を直した記録がある(出典: コミット33b1fc6、tasks.json KIZ-015 checkHistory 2026-07-26)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "AI操作の操作ログは無い。傾聴チャットの会話はD1にもlocalStorage(ブラウザ保存)にも保存しない設計で、D1にチャット用のテーブルが無いことも確認済み(2026-08-01)。サーバーに残るのはAI呼び出し失敗時のconsole.errorのみ。保存期間・誰がどの頻度で見直すかは記録なし(出典: src/README.md「傾聴AIチャット」「検証状況(2026-08-01)」、src/worker/routes/chat.js、src/public/chat.js)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: worker/routes・lib・migrationsのコードとsrc/README.md",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "使い分けの方針として書かれた記録なし。実装上は3種類: .big-btn(緑系の塗り、主な操作。保存・共有等)、.big-btn.outline(白地に枠線、補助操作。参加・元に戻す・消す・編集をやめる等)、.big-btn.danger-btn(赤、前兆報告の「この内容を現場全員に共有」)(出典: src/public/index.html .big-btn定義・各ボタン)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "配色はCSS変数で定義: --ink #1c2126(文字)、--paper #f4f5f3(背景)、--panel #ffffff、--line #dcdfdc、--action #1f4e4a(操作色)、--danger #b3352a、--warn #c98a1f、--safe #2f6b52(各-bgの薄色あり)、--radius 14px。文字は\"Noto Sans JP\"ほかシステムフォント指定。文字サイズ・余白のトークン(共通の基準値)は無く、各所に直接数値で書かれている(出典: src/public/index.html :root・body・各クラス)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "一貫性確保の方法を決めた記録なし(Claude Designの使用記録も無い)。前兆現象の8項目は、画面試作(prototype)のdata-labelとサーバーのPRECURSOR_LABELSを一致させる、というコメントがある(出典: src/worker/lib/precursorLabels.js、コミット履歴)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "UI要素名称集を使った記録なし。名称変更の例として、タブ名「そっと話す」→「AI相談」をindex.html・README.mdで揃え、提出資料(presentation.pptx)にも反映した(出典: コミット3fb7251、tasks.json KIZ-029・KIZ-036)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "スマホ前提(モバイルファースト)で、.appを最大幅520pxに固定し中央寄せ。@media(画面幅による切り替え)は無い。PCで開いても横に広がらないため、提出用の1600×900pxスクショは背景に画面を中央配置して合成した(KIZ-038)。PWA化は将来方針(出典: src/public/index.html .app・nav.tabs、docs/企画整理.md 7章「フロントエンド」、tasks.json KIZ-038)"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "ダークモード対応は無し(prefers-color-scheme等の指定が無い)。方針の記録なし(出典: src/public/index.html)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "アクセシビリティの点検記録なし。コード上、:focusのスタイルやaria属性は見当たらない。配慮の例として、手が震えて入力できない状況向けの音声問診(Web Speech API非対応ブラウザではボタン自体を非表示)、押しやすい大きなボタン(padding 16px・幅100%)がある。コントラスト比の確認は記録なし(出典: src/public/index.html、src/public/voiceIntake.js、src/README.md「画面構成の補足」)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "画面間の一貫性チェックの記録なし。関連する実績として、アプリ名を「きざし」→「結(ゆい)」に変えた際、ユーザーに見える全箇所(タイトル・入口・ヘッダー・文書)を更新しPlaywrightで表示を確認した(リポジトリ名・内部ID kizashi-app は据え置き)(出典: コミットc7b0caa)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: src/public/index.html のCSS定義(デザイン設計の記録自体は無い)",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "リポジトリに自動テストは0件(tests/ディレクトリ・テストファイル無し、.github/workflowsも無くCIは無い)。検証は都度の手作業: ローカルのwrangler dev+curl(API)とPlaywright(画面)で確認し、結果をsrc/README.md「検証状況」に記録。気象庁XMLは手作りのサンプルXMLでパーサーだけ検証(tools/jma-xml-poc)。構成管理の面では、作業が未マージのブランチに約3週間留まっていた(2026-08-08にmainへ反映)(出典: git ls-files、src/README.md「検証状況」、tools/jma-xml-poc/README.md、tasks.json KIZ-005・KIZ-015)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "本番デプロイ後にユーザーが実機(Mac、Safariと推定)で確認し、ヘッダーの埋もれ・タブ切替時のスクロール位置を発見(2026-08-14)。ユーザーの要望から、音声の誤認識を文字で直せる機能(KIZ-030)、共有済み間取りの修正機能(KIZ-033)を追加。修正後はユーザーが本番で確認(KIZ-032・KIZ-033)(出典: tasks.json KIZ-029・KIZ-030・KIZ-032・KIZ-033、コミット3fb7251・11a4738・901ea5d・1feadc3)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "計画書は記録なし。実際の分担: Claudeがテスト手順を作りPlaywrightを実行(音声APIはスタブ注入、Leaflet CDNが届かない環境ではスタブ注入またはnpm版を使用、AI相談は[ai]設定を一時的に外してスタブ応答)。テストデータは期限を過去にしたルーム(自動削除確認)、手作り気象庁XML。ユーザーは本番デプロイ・実機確認を担当(出典: src/README.md「検証状況」、src/wrangler.toml [ai]コメント、tasks.json KIZ-033・KIZ-037)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "6特性で整理した記録なし。記録から分かる観点: 機能性=ルーム間のデータ分離・前兆ラベルの許可リスト・暗号化の往復/信頼性=位置情報が返らない環境でも止まらない、地図データ失敗時のサンプル表示、AI失敗時のスタブ応答/使用性=実機でのヘッダー・スクロール不具合、音声誤認識の修正/効率性=GeoJSONを約17MB→約880KBに縮小/移植性=Safariのsticky不具合、音声API非対応ブラウザでのボタン非表示/保守性=記録なし。セキュリティ=stored XSSの修正確認(出典: src/README.md、コミット7af016e・33b1fc6・3fb7251、tasks.json KIZ-006・KIZ-029)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "方針の記録なし。実施済みはローカルでの画面+API+D1の通し確認(2つのブラウザでの参加・ポーリング反映を含む)。未確認のまま: 実際のWorkers AIの応答の質(ローカルではスタブ)、実機での音声認識の精度、気象庁XMLの実取得(未実装)(出典: src/README.md「検証状況(2026-07-25)」「(2026-08-01)」、tasks.json KIZ-007・KIZ-014)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "アプリとしての適格性確認テストの記録なし。提出物については、公式の提出要件(16:9、スクショ1〜3点・1600×900px、オープンデータのURL+タイトル)と突き合わせて確認した(KIZ-035)(出典: tasks.json KIZ-035・KIZ-038)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "自動の回帰テストは無い。機能追加・修正のたびに、既存機能(ルーム作成/参加・地図・問診・間取り・前兆)をPlaywrightで再確認した記録がある(XSS修正後、音声問診・AIチャット追加後)。テストスクリプトは保存されていないため毎回作り直しになる(出典: コミット33b1fc6・2246e66、src/README.md「検証状況(2026-08-01)」、git ls-files)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "受入テスト計画は記録なし。実際は、修正を本番に反映した後にユーザー本人が確認して完了とした(KIZ-031・KIZ-032・KIZ-033)(出典: tasks.json KIZ-031・KIZ-032・KIZ-033)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "品質保証の体制として書かれた記録なし。2026-07-26にsecurity-reviewスキルでコードを点検し、stored XSSとルームコードの乱数を修正した。別のAIによるダブルチェックの記録は無い(出典: コミット33b1fc6、tasks.json KIZ-015 checkHistory)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: tests/・CIが無いため、src/README.mdの検証記録と各タスクの確認記録",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "運用マニュアル等は作られていない(記録なし)。代わりにkizashi-app/README.md(概要・ローカル起動)、src/README.md(構成・API・暗号化・自動削除・要確認事項)、wrangler.tomlのコメント、.dev.vars.example(鍵の作り方)に運用情報がある。運用体制は提出資料に構想として「現場指揮官がルームコードを発行して家族に伝える」と記載(出典: kizashi-app/README.md、src/README.md、src/.dev.vars.example、submission/entry-form-draft.md ⑦、コミットbdf8419)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "稼働率等の定量目標は記録なし。費用は無料枠内(費用発生なし)で、D1無料枠(5GB/日500万読み取り/日10万書き込み)で十分と判断(2026-08-08、二次情報で確認)。安全面の基準は「絶対にやらないこと」と、要配慮個人情報の暗号化・30日削除・コードでのアクセス制限(出典: tasks.json KIZ-010、docs/企画整理.md 9章、kizashi-app/README.md「絶対にやらないこと」)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "監視ツールは無し(記録なし)。運用の自動化は、毎日19:00 UTC(日本時間4:00)のCronで期限切れ事案を削除し、削除件数をconsole.logに出すことのみ(出典: src/wrangler.toml [triggers]、src/worker/index.js scheduled())"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "障害時の手順書は記録なし。コード上の縮退動作(一部が壊れても止まらない作り): AIが使えない/失敗→スタブ応答、危機的な発言はAIを使わず固定の相談窓口を返す、地図データ失敗→サンプル表示、位置情報が取れない→位置なしで共有。実際の不具合対応の流れは、ユーザーが本番で見つける→Claudeが原因を調べて修正→ユーザーがデプロイして確認(出典: src/worker/routes/chat.js、src/public/app.js initMap()・getGeolocation()、tasks.json KIZ-029・KIZ-032・KIZ-034)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "保守体制・契約の記録なし(個人開発、ユーザー+Claude Code)。保守で必要と明記された点: ①相談窓口の電話番号は変わり得るので定期的に公式サイトで再確認(誤番号は実害につながる) ②危機キーワードは初期案で、家族の言葉づかいに合わせて見直す前提 ③AIモデルIDの継続確認(出典: src/README.md「傾聴AIチャット」、src/worker/lib/crisisResponse.js・crisisDetection.js冒頭コメント、tasks.json KIZ-034)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "実際の流れ: Claudeが修正しローカル(wrangler dev+Playwright)で確認→mainへcommit/push→ユーザーがgit pullとwrangler deployで本番反映→ユーザーが本番で確認(出典: tasks.json KIZ-032・KIZ-033・KIZ-034)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "バックアップ・定期点検の記録なし。D1のバックアップ設定の記録も無い。データはルームをクローズしてから30日で自動削除される設計だが、画面にクローズ操作は無く(app.jsに/closeの呼び出しが無い)、APIを直接呼ばない限り削除の期限が設定されない(出典: src/worker/routes/incidents.js handleCloseRoom()、src/public/app.js、src/worker/scheduled/purgeExpiredIncidents.js)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "終了・廃棄の方針は記録なし。ハッカソンは2026-09-18に一次審査不通過の報告を受けて応募プロセス終了。その後のコミットはCLAUDE.mdの自動同期・設定のみ(最終2026-10-11)。本番Workerを停止したか、いつまで動かすかは記録なし(出典: tasks.json KIZ-046、git log)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: src/README.md・wrangler.toml・提出資料⑦・本番後の不具合対応タスク",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "移行判定の基準は記録なし。実際は、ローカルで検証を優先し本番は急がない方針(公式要項でデモURLは任意と確認、2026-07-25)→事務局からPaidプラン相当を付与(2026-08-08)→ユーザーが本番デプロイ(2026-08-14)→実機確認で見つかった不具合を修正→提出(2026-08-15)、という順(出典: コミット4346bfe、tasks.json KIZ-023・KIZ-027・KIZ-029・KIZ-028)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "別プロジェクト化はしていない。本番公開の手順はユーザー自身が実施: wrangler loginでtokyo_odh_260アカウントにログイン→D1(kizashi-app-local)作成→マイグレーション適用→wrangler deploy。この手順に鍵の設定(wrangler secret put INTAKE_ENC_KEY)が抜けていて問診保存が失敗し、翌日追加した。リポジトリのwrangler.tomlのdatabase_idはプレースホルダ(0000…)のままで、本番のIDは反映されていない(出典: tasks.json KIZ-027・KIZ-031、src/wrangler.toml)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "利用者データの移行は無い(新規アプリ)。地図データの差し替えの記録はある: 国土数値情報A33(全国版、令和4年度)→東京都建設局河川部データ(CC BY 4.0、2026-07-16更新)。Shapefile→GeoJSON変換、23区への絞り込み、座標の簡略化(許容誤差0.00005)、和暦の告示日を西暦へ変換、1,811件。あわせて国土地理院タイル→自作サンプル背景SVGに置き換え(出典: コミット20ca9a3・f84c76a、tasks.json KIZ-026・KIZ-019)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "計画の記録なし。切り戻し(元に戻す)の判断基準も記録なし(確認した範囲: README.md・src/README.md・tasks.json KIZ-027・KIZ-031・git log)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "地図データ差し替え時は、旧データと件数(1,818→1,811)・区分の分布・警戒/特別警戒の比率が同程度であること、全形状の妥当性、座標範囲の確認で変換が正しいと判断した。実ブラウザでの表示確認はできていない。それ以外の切替基準は記録なし(出典: コミット20ca9a3、tasks.json KIZ-026)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "旧データの保持方針の記録なし。旧データ(国土数値情報版GeoJSON)は同じファイル名で上書きされ、git履歴(コミット7af016e)にのみ残る。企画書の原本もリポジトリから削除済みで、git履歴(b4ffa9e)に残る(出典: git log、kizashi-app/prototype/data・src/public/data、tasks.json KIZ-001)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "利用者向けの周知・教育計画は記録なし。アプリ内に説明文(サンプル背景である旨、参考情報である旨、出典)を表示。対外発信はハッカソン向けのプレゼン資料・デモ動画・2分プレゼン台本・収録(出典: src/public/index.html、docs/pitch-script.md、tasks.json KIZ-018・KIZ-040)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "ユーザー: Cloudflareへのログイン・D1作成・デプロイ・鍵の設定、ハッカソンの各フォーム提出・収録予約。Claude: 実装・検証・文書・提出資料の作成(Cloudflareの認証情報が必要な作業はClaudeのセッションでは実行できないため)(出典: tasks.json KIZ-027・KIZ-031・KIZ-028・KIZ-021・KIZ-040、data/tech-stack-catalog.json setupNeeded)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: KIZ-027・KIZ-031の本番デプロイ記録と地図データ差し替えのコミット",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-SPT-001",
@@ -915,7 +1244,336 @@
       "concernReview": [],
       "approvedAt": null,
       "backfilledAt": "2026-09-27",
-      "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。"
+      "note": "2026-09-27、ユーザー指示により既存アプリの要件定義シートを遡及的に作成(新規相談での聞き取りではなく、各リポジトリのREADME/tasks.json/CLAUDE.md/git logを根拠に記入)。approvedAtはnull(実際のインタビュー承認を経ていないため)。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "GitHub Pages(静的サイト、無料)で dashboard.html を公開。データはリポジトリ内のJSON(data/spreadsheets.json・knowledge-index.json・spreadsheet-labels.json・app-knowledge-links.json)。外部の仕組みは3つ: ①Google Apps Script(GAS、Googleの無料スクリプト実行環境)が専用Driveフォルダを毎日読み、GitHubへ直接コミット ②GitHub Actionsが毎日 progress-tracker-dashboard の tasks.json/requirements.json を読み knowledge-index.json を生成 ③「📐アプリ基本設計」タブだけはブラウザから progress-tracker-dashboard の requirements.json を直接読む。サーバー・DBは無い(出典: README.md「構成」、gas/update-spreadsheets.gs、scripts/generate-knowledge-index.js、.github/workflows/*.yml、dashboard.html loadDesign、commit f2c2ba6)"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "📊ナレッジデータ一覧=data/spreadsheets.json(GAS生成)+app-knowledge-links.json(手動)を合流表示。🧠実装ナレッジ=knowledge-index.json(Actions生成)。📱アプリ一覧=spreadsheets.json と spreadsheet-labels.json(手動のアプリ名・概要)をIDで突き合わせ。📐アプリ基本設計=requirements.json を直接取得。表示の非表示/手動追加はブラウザのlocalStorage(端末内保存)が担う(出典: dashboard.html TAB_DEFS・appsRows・loadAppKnowledgeLinks・STORAGE_KEY、commit 520051a・013b70c・5bc8601)"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング: GitHub Pages。2026-08-13にブランチ配信から GitHub Actions 配信(deploy-pages.yml、mainへのpushで自動公開)へ切替。定期処理: update-knowledge-index.yml(毎日21:00 UTC=06:00 JST)、GASの時間主導トリガー(毎日06:00 JST頃)。監視・ログ基盤は記録なし(GASのLogger.logとActionsの実行ログのみ)。tech-stack-catalog.jsonに本アプリの記載は確認できなかった(出典: .github/workflows/deploy-pages.yml・update-knowledge-index.yml、gas/update-spreadsheets.gs setupDailyTrigger、commit ce288b8、tasks.json KND-008)"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "記録なし。システム全体の結合テスト方針は定められていない。実例として、Pages配信切替後にworkflow_dispatch(手動実行)でデプロイ成功を確認、404報告を受けてジョブログを確認した記録はある(確認した範囲: README.md・git log・tasks.json KND-008 checkHistory)"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "静的ページ1枚(dashboard.html、約1,870行、HTML/CSS/JSを1ファイルに同居)+生成スクリプト1本(scripts/generate-knowledge-index.js、Node.js)+GAS 1本(gas/update-spreadsheets.gs)+ワークフロー2本。dashboard.html内はタブごとに描画関数を分けている(ナレッジデータ一覧: renderGroups等、実装ナレッジ: renderK*、アプリ一覧: renderAppsTable、基本設計: renderDesign*)(出典: git ls-tree origin/main、dashboard.html)"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "①GitHub Contents API(GASから data/spreadsheets.json を読み書き、認証はスクリプトプロパティのGITHUB_TOKEN)②Google Drive API v3(GASの拡張サービス。ショートカットの参照先IDを解決)③raw.githubusercontent.com(認証不要の公開ファイル取得。Actionsとブラウザが progress-tracker-dashboard の tasks.json/requirements.json を読む)④他アプリからの利用: progress-tracker-dashboard がiframe(埋め込み表示)で /dashboard.html を表示、他のClaudeセッションが knowledge-index.json の raw URL を直接読む想定。新規の外部API選定の記録は無い(出典: gas/update-spreadsheets.gs fetchExistingFile_・commitToGithub_・resolveShortcutTarget_、scripts/generate-knowledge-index.js、README.md、commit 93c3cc0、progress-tracker-dashboard dashboard.html 3914行付近)"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "ファイル(JSON)を介した受け渡しのみ。GAS→data/spreadsheets.json→dashboard.html、Actions→data/knowledge-index.json→dashboard.html。手動データ(spreadsheet-labels.json・app-knowledge-links.json)は自動生成ファイルが全件上書きされるため別ファイルに分け、表示時にIDで結合する(出典: commit a5aa657・013b70c、dashboard.html loadLabelsData・appsRows)"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "DBは無く、JSONファイル4つ: spreadsheets.json(items: id・title・url・category・folderPath・owner・shared・createdTime・modifiedTime)、knowledge-index.json(generatedAt・source・knownRepos・counts・items。itemsのtypeはtask/requirement/userPattern)、spreadsheet-labels.json(labels: Drive file idをキーにappName・description)、app-knowledge-links.json(items。spreadsheets.jsonと同形+description)。ほかにブラウザ側の kd_dashboard_state_v1(非表示ID・手動追加分)(出典: data/*.json、scripts/generate-knowledge-index.js main、dashboard.html STORAGE_KEY)"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "1画面・上部タブ切替(📊ナレッジデータ一覧/🧠実装ナレッジ/📱アプリ一覧/📐アプリ基本設計)。各タブは統計タイル→検索・並び替えのツールバー→一覧(表またはカード)の並び。640px以下ではタブ列・絞り込みチップをトグルボタン押下時のみ出すドロップダウンにする。namethatui.comを参照した記録はなし(出典: dashboard.html TAB_DEFS・tabToggleBtn・@media(max-width:640px)、commit 033804b)"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "記録なし(確認した範囲: README.md・git log・tests/ディレクトリ無し・.github/workflows)"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "記録なし。明文化された評価基準は無い。判断の実例として、knowledge-index生成はGASを新設せず認証不要のraw取得+Actionsで完結させる(書き込み不要のため)、spreadsheets.jsonはDrive認証が要るためGAS(本人権限)で解決する、という選び方をしている(確認した範囲: tasks.json KND-005 detail・KND-007 note、README.md)"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "概ね標準機能ベース: GitHub Pages・GitHub Actions(公式のdeploy-pages等)・GASの時間主導トリガーと拡張サービスDrive API・Driveの「ショートカット」機能を組み合わせている。ショートカット参照先の解決はDriveAppでは取れないため拡張サービスを追加した。カスタマイズについて事前承認を得た記録は無いが、GAS・ショートカット方式はユーザー提案の方式(出典: README.md「仕組み」、gas/update-spreadsheets.gs冒頭コメント、tasks.json KND-007 note)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。README.md構成・dashboard.html・GAS・生成スクリプト・ワークフロー2本・tasks.json KND-005/007/008",
+        "backfilledAt": "2026-12-30"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "通知機能は無い。コード内にメール・プッシュ・LINE等の送信処理は見当たらない(GASはLogger.logで実行ログを残すのみ)(出典: gas/update-spreadsheets.gs、dashboard.html、scripts/generate-knowledge-index.js をMailApp/Notification/webhook等で検索)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "アプリ本体にAI(LLM)を呼ぶ機能は無い。要件定義#18への回答は記録なし(REQ-KND-001のanswersは10項目まで)。自動で書き込む処理は2つで、どちらも人の承認なしでmainへ直接コミットする: GASの spreadsheets.json 更新、Actions(github-actions[bot])の knowledge-index.json 更新。開発作業での承認の流れは、PR #2・#3をマネージャールームが内容確認してマージした記録がある(出典: requirements.json REQ-KND-001 answers、gas/update-spreadsheets.gs commitToGithub_、update-knowledge-index.yml、tasks.json KND-007 checkHistory)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。コード内の送信処理・AI呼び出しの有無とrequirements.json REQ-KND-001",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "dashboard.html: 共通(loadState/saveState・escapeHtml・fmtDate・showTab)、ナレッジデータ一覧(loadSpreadsheetsData・renderGroups・設定モーダル)、アプリ一覧(loadLabelsData・appsRows・renderAppsTable)、実装ナレッジ(loadKnowledge・renderKChips・renderKList・renderKCard)、基本設計(loadDesign・renderDesignDetail・renderConcernCard)。generate-knowledge-index.js: fetchJson・flattenTasks・extractRequirements・extractUserPatterns・main。update-spreadsheets.gs: updateSpreadsheetsJson・collectSpreadsheetItems_・resolveShortcutTarget_・fetchSpreadsheetMeta_・resolveFolderPath_・buildCategory_・fetchExistingFile_・commitToGithub_・githubHeaders_・setupDailyTrigger(出典: 各ファイルの関数定義)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "①knowledge-index: tasks.jsonをsubtasksまで再帰的に平坦化し、detail/issuesのどちらかが空でないタスクだけ採用(repoは親から引き継ぐ)。requirements配列は元の項目をそのまま通す汎用抽出、userProfile.patternsはconfirmedByUser:trueのみ。内容が前回と同じならgeneratedAtを据え置き無駄なコミットを防ぐ。②GAS: フォルダ直下のショートカット(直置きのスプレッドシートも可)を列挙→参照先IDを解決→重複IDを除外→メタデータ取得(ゴミ箱・非スプレッドシートは除外)→親フォルダを最大6階層たどってパンくずとカテゴリを作る→更新日時の新しい順に並べ、itemsが同じならコミットを省略(出典: scripts/generate-knowledge-index.js hasKnowledge・flattenTasks・main、gas/update-spreadsheets.gs updateSpreadsheetsJson・resolveFolderPath_・buildCategory_)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "GAS→GitHub Contents API: GETで現在のsha(版の識別子)と内容を取得、PUTで{message, content(base64), branch:'main', sha}を送る。ヘッダーはBearerトークン・X-GitHub-Api-Version 2022-11-28。ブラウザ側は相対パス ./data/*.json を cache:'no-store' でfetch、基本設計タブは requirements.json の raw URLに ?t=時刻 を付けて毎回取得(出典: gas/update-spreadsheets.gs fetchExistingFile_・commitToGithub_・githubHeaders_、dashboard.html loadSpreadsheetsData・loadDesign)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "基本設計#8のJSON項目が物理設計そのもの(テーブル定義相当)。補足: spreadsheet-labels.jsonはDrive file idをキーにしたオブジェクト、knowledge-index.jsonのcountsはtasks/requirements/userPatterns/total。localStorageの kd_dashboard_state_v1 は非表示IDの配列(hidden)と手動追加(custom)を持つ。クラス図等は記録なし(出典: data/*.json、dashboard.html loadState・allItems・isHidden)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "ナレッジデータ一覧: 表(タイトル・概要・カテゴリ・最終更新・所有者等)、行ごとの×で非表示、設定モーダル(手動追加フォーム・全表示/全非表示)。2026-08-13にフォルダ単位のグループ表示とカテゴリ絞り込みチップを廃止しフラット表示へ。アプリ一覧: 6列(対象アプリ名・概要・カテゴリ・スプレッドシート・最終更新・所有者)、未登録は「不明」。実装ナレッジ: カード形式(展開表示)、リポジトリ別・種別チップ。基本設計: アプリ選択ドロップダウン、標準10項目のQ&A、該当懸念点、懸念点マスタ。スマホ幅では所有者列を隠し、表は横スクロール(出典: dashboard.html、commit d629f5b・7e78cc0・520051a・f2c2ba6・033804b)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "ブラウザ側: fetch失敗時はconsole.errorに出し、ナレッジデータ一覧は「ローカルファイルを直接開くとfetchがブロックされる、Pages経由で開いて」と画面に表示。他タブは空データとして描画(エラー文言は出さない)。localStorageが使えない場合は無視。GAS: ショートカット解決・メタデータ取得の失敗は該当1件をスキップ、GitHub APIの失敗・トークン未設定は例外で処理を止める。生成スクリプト: 取得失敗で終了コード1(Actionsが失敗扱い)。エラーログの保存先(error-log.json等)は無い(出典: dashboard.html loadSpreadsheetsData・loadKnowledge・loadDesign・saveState、gas/update-spreadsheets.gs、scripts/generate-knowledge-index.js main().catch)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "記録なし。ユニットテストは存在しない(確認した範囲: tests/ディレクトリ無し、package.json無し、.github/workflows)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "記録なし(確認した範囲: README.md・git log・tasks.json KND-001〜008)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "AI操作ログは無い。記録として残るのはgitのコミット履歴のみ(GASは『chore: update spreadsheets.json (N items) via Apps Script』、Actionsはgithub-actions[bot]名義)と、作業完了報告のstatus.json(2026-08-09の1件)。見直しの頻度・保存期間の定めは記録なし(出典: gas/update-spreadsheets.gs commitToGithub_、update-knowledge-index.yml、status.json、git log)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。dashboard.html・generate-knowledge-index.js・update-spreadsheets.gsの関数単位",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "記録なし。実装上は、タブボタン(.tab-btn、選択中はactive)、アイコンボタン(.icon-btn、設定・トグル)、文字リンク型ボタン(.link-btn、全表示/全非表示)、行の×(row-hide)、手動追加分の「削除」(mi-delete)を使い分けているが、方針として定めた記録は無い(確認した範囲: dashboard.html、git log)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "CSS変数で定義済み: 色(--bg・--surface・--border・--text・--text-muted・--text-faint・--accent #0f7a6c・--warn等)、角丸--radius 10px、影--shadow、書体(--sans・--mono・--serif)。文字サイズ・余白のトークンは無く、各所で直接指定(11〜30px)(出典: dashboard.html :root、commit e61b89d)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "手動で整理。Claude Designを使った記録は無い。基本設計タブはClaude Artifactのモックアップを元に実装。他アプリ(claude-voice-bridge)がこのアプリのタブの見た目・基本設計表示を移植した記録がある(出典: commit f2c2ba6、requirements.json claude-voice-bridgeのdesignSpec n=3)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "記録なし(確認した範囲: dashboard.html、git log、README.md)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "両対応。viewportメタタグあり、ブレークポイントは640px。スマホ幅ではタブ列・絞り込みチップをトグルで開閉するドロップダウン、統計タイル2列、所有者列を非表示、表は横スクロール。2026-12-28の変更はPC幅・iPhoneで表示確認(出典: dashboard.html @media(max-width:640px)、commit 033804b・013b70c)"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "OSの設定に追従(prefers-color-scheme)。:root[data-theme=dark/light] の上書き用CSSも用意されているが、それを切り替える処理(ボタン等)はコード内に見当たらない(出典: dashboard.html 28〜56行、commit e61b89d)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "一部対応: タイトルリンクに:focus-visibleの枠線、タブにrole=tab・aria-selected、トグルにaria-expanded/aria-controls、モーダルにrole=dialog・aria-modal・閉じるボタンのaria-label。コントラスト比・タップ領域の大きさを確認した記録は無い(出典: dashboard.html 296行・836〜840行・977〜980行)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "記録なし。確認の仕組みは無い。タブ切替を2値分岐から全タブ共通のTAB_DEFSに置き換えた、統計タイル・ツールバーの並びを各タブで共通にしている、という実装上の共通化のみ(出典: commit 520051a、dashboard.html TAB_DEFS)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。dashboard.htmlのCSS変数・@media・aria属性とcommit 033804b/f2c2ba6",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "記録なし(方針としては)。実績: 実装時にPlaywright(ブラウザ自動操作ツール)で動作確認した記録が3件(2026-08-09 実装ナレッジタブ、2026-09-12 375px幅の表示、2026-09-27 基本設計タブを実データ12アプリ分で確認)。ただしテストコードはリポジトリに残っておらず、CIのテストも無い(出典: status.json、commit 033804b・f2c2ba6、tests/ディレクトリ無し)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "記録なし(方針としては)。実例: ユーザーの指摘(Drive全件が出ている、404、携帯で崩れる、グループ表示が見づらい)を受けて修正し、ユーザーに確認してもらう流れ(出典: tasks.json KND-008 note・checkHistory、commit 033804b・d629f5b・7e78cc0)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "記録なし。テスト計画・テストデータ・テスト環境の定めは無い(確認した範囲: README.md、tests/ディレクトリ無し、.github/workflows は deploy-pages.yml・update-knowledge-index.yml の2本のみ)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "記録なし(確認した範囲: README.md・git log・tasks.json KND-001〜008)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "記録なし。結合部分(GAS→GitHub、Actions→JSON→画面、Pages配信)はデプロイ後の実物確認で見ている(GAS実行結果のJSON件数、workflow_dispatchでの再デプロイ成功)(出典: tasks.json KND-007・KND-008 checkHistory)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "記録なし(確認した範囲: README.md・git log・tasks.json)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "記録なし。自動の回帰テストは無い。2026-08-13にデプロイ方式変更で /dashboard.html が404になる回帰が起き、手動で発見・修正した(出典: tasks.json KND-008 checkHistory、commit 93c3cc0)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "記録なし。受入れはマネージャールームがstatus.json・実物を確認して完了とする運用(出典: tasks.json KND-001・KND-005・KND-006 checkHistory)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "記録なし(体制としては)。作業ルームが実装・PR作成→マネージャールームが内容確認しマージ、という分担の記録はある(出典: tasks.json KND-007 checkHistory、PR #2・#3)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。テストコード0件・テスト用CI0本。Playwright手動確認の記録(status.json・commit 033804b/f2c2ba6)のみ",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "README.mdに構成・更新方法・GASのデプロイ手順(初回のみユーザーが手動で行う5手順)をまとめている。障害時対応・セキュリティ規約の文書は記録なし(出典: README.md「一覧の更新方法」「デプロイ手順」、gas/update-spreadsheets.gs冒頭コメント)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json・ai-config.json)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "自動化: GASの日次トリガー、Actionsの日次生成、push時の自動デプロイ。監視は記録なし(失敗を通知する仕組みは無い)。画面には「最終取得/最終生成」の日時を表示しており、これが更新状況の目安になる(出典: gas/update-spreadsheets.gs setupDailyTrigger、update-knowledge-index.yml、deploy-pages.yml、dashboard.html genNote・kGenNote)"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "方針の記録なし。実例: ①データ取得に失敗しても画面は空表示で動く(縮退)②GASは1件の失敗をスキップして残りを処理 ③404・表示不一致はユーザー報告→原因調査(ジョブログ確認)→修正の流れで対応(出典: dashboard.html loadSpreadsheetsData、gas/update-spreadsheets.gs、tasks.json KND-008 checkHistory)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "ユーザー本人+Claude(マネージャールームが確認・振り分け、作業ルームが実装)。保守文書は README.md と progress-tracker-dashboard の tasks.json(KND-001〜008)。契約は無し(出典: tasks.json KND-005 note・KND-007 checkHistory、CLAUDE.md)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "作業ルームが作業ブランチで実装→PR→マネージャールームが確認してマージ(PR #2・#3)。2026-09以降はmainへ直接コミット(033804b・f2c2ba6・013b70c)。GASの変更はGitHubへのpushでは反映されず、Apps Scriptへの貼り直しが必要(出典: git log origin/main、tasks.json KND-007、README.md「デプロイ手順」)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "バックアップはgitの履歴のみ(JSONの自動更新もすべてコミットとして残る)。localStorageの表示設定は端末内だけでバックアップ無し。定期点検は記録なし(出典: git log、dashboard.html STORAGE_KEY・genNote文言「表示設定はこのブラウザに保存されます」)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json・git log)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。README.mdの更新方法・デプロイ手順、定期実行の設定、tasks.json KND-007/008",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "記録なし(移行判定の手順としては)。各改修の完了判断は、作業ルームの完了報告(status.json)やPRをマネージャールームが確認して行った(出典: tasks.json KND-005・KND-006・KND-007 checkHistory)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "大きな移行プロジェクトは無い。移行に当たる変更は本番(main→Pages)へ直接反映。配信方式の切替(ブランチ配信→Actions配信)は、ワークフロー追加をClaude、Settings > Pages > Source の切替をユーザーが行った(出典: commit ce288b8、tasks.json KND-008)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "実際の移行記録: ①スプレッドシート一覧のデータ元を「Drive全体を一度検索した44件」から「専用フォルダのショートカットのみ」に変更(44件→1件→9件→10件と絞り込み)②HTML埋め込みデータ(const DATA)を廃止し data/spreadsheets.json を実行時に読む方式へ ③手動情報はGASの全件上書きで消えないよう別ファイル(spreadsheet-labels.json、app-knowledge-links.json)へ分離。文字コード等の変換は記録なし(出典: commit 573bc61・a5aa657・013b70c、tasks.json KND-007・KND-008)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "記録なし(計画としては)。実例: 配信方式切替後の404(回帰)は、ワークフローを直して index.html と dashboard.html の両方を公開することで解消し、旧方式へは戻していない(出典: tasks.json KND-008 checkHistory、commit 93c3cc0)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "記録なし(基準としては)。実例: GAS切替後、spreadsheets.jsonの件数が正しく絞り込まれたこと・実行が全て成功したこと、Pages切替後はworkflow_dispatchでデプロイ成功を確認した(出典: tasks.json KND-007・KND-008 checkHistory)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "旧データの保存の決まりは記録なし。旧データはgit履歴に残る(例: 44件版のspreadsheets.json、埋め込みDATA入りのdashboard.html)。旧方式の古いブランチ claude/spreadsheet-list-dashboard-te7yvs も残っており、リポジトリの既定ブランチのまま(出典: git log、git branch -a、tasks.json ISS-014)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "記録なし。利用者はユーザー本人のみ。画面上部の説明文とREADME.mdが使い方の説明を兼ねる(確認した範囲: README.md・dashboard.html TAB_DEFS subtitle)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "コード・ワークフローはClaude、GASのApps Scriptへの貼り付け・Drive API追加・GITHUB_TOKEN設定・トリガー作成、およびGitHubの設定画面(Pages Source)の切替はユーザー本人(出典: README.md「デプロイ手順」、tasks.json KND-007 nextAction・KND-008 note)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 根拠ブランチ: origin/main(最新013b70c、2026-12-28)。実際の移行(埋め込み→fetch、Drive全件→ショートカット、ブランチ配信→Actions配信)の記録",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-STU-001",
@@ -2409,6 +3067,199 @@
         ],
         "status": "対応中",
         "note": "実装後の遡及記録(2026-12-30、ジャーナル専用ルームで実装内容から記録。ユーザー指示「今までの内容をすべて開発仕様書に反映して」。根拠: mirai-journalのコミット 738e78e〜8768f6f、README.md、docs/tomorrow-tasks-setup.md)"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "主ボタン(.btn-primary、濃紺の塗り)=「保存」「この端末に記憶」など確定する操作。副ボタン(.btn-secondary、枠線付きの薄い色)=「カレンダーに更新」「読み込み直す」「編集」「やめる」「設定」「元に戻す」など補助の操作。切り替えボタン(.flt-btn・.per-btn、選んだものが青になる)=「完了以外/完了/削除/全部」「週/月」。危険操作専用の見た目(赤いボタン等)は無く、「削除」も副ボタンの見た目で、押すと確認ダイアログ(confirm)を出して誤操作を防いでいる。使い分けの方針を文書で決めた記録はなし(コードから確認した現状)。(出典: css/style.cssの「ボタン」節、pages/tasks.html、js/tasks.jsのrowHtml・onRowClick、js/routine.js、コミット264d0b4)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "共通の値はcss/style.cssの:rootのCSS変数(色や角丸をまとめて決める仕組み)で管理: 背景--bg-base #f4f2ee・カード#ffffff・サイドバー#1a1a2e、文字--text-primary #1a1a2e/--text-secondary/--text-muted、アクセント緑#0f9e6e・青#2563eb・紫#7c3aed・琥珀#d97706(各薄色あり)、角丸12px/8px、影2種。フォントは本文Noto Sans JP・見出し飾りDM Serif Display、基本の文字サイズ14px。余白(スペーシング)の変数は無く、各ページで直接数値を書いている。ルーティン集計のグラフは1系列のため単色(アクセント青)・凡例なし・値を棒の横に直接表示(2026-12-30)。(出典: css/style.css :root、pages/routine-stats.htmlのstyle、コミット3922319・8768f6f)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "手動で整理。Claude Design等でデザインシステムを作った記録はなし。新しい画面は既存のcss/style.cssの変数・部品を流用し、ページ固有の見た目は各HTMLの<style>に書く方式。例: タスク入力の月カレンダーはジャーナル一覧(MJ-003)と同じブロック型、MJ-003は既存の900pxの崩し方を再利用し新しい区切り幅を追加しなかった。ルーティンの読み込み・設定モーダルはjs/routine.jsに、タスクの行はrowHtml関数にまとめて画面間で共通化。ただし.btn-secondaryはpages/tasks.html・pages/journal-input.htmlの<style>で上書き定義されており、共通CSSと文字色・余白が少し異なる。(出典: tasks.json MJ-003 detail、コミット25c53c9・f2790bc・8768f6f、pages/tasks.html・pages/journal-input.htmlのstyle)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "namethatui.com・「UI要素名称集」を使った記録はなし。画面上の呼び名の統一はユーザー依頼で行った記録がある: 「明日やること」→「タスク入力」、「ジャーナル履歴」→「ジャーナル一覧」(2026-12-29、ファイル名journal.htmlは変えず)、「いつもやること」→「ルーティン」(2026-12-30)。(出典: コミット25c53c9・8768f6f、README.md)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "PC・iPhone両対応。区切り幅は900px(2列・3列を1列に)と640px(サイドバーを隠してメニューボタンで開く、余白を狭める)。タスク表は640px以下で見出し行を隠し、1行ずつカード表示(各項目に「日付:」等のラベル)にして横スクロールを出さない。確認はPlaywright(画面を自動操作するテスト)でPC 1280px・iPhone 13の2種類。(出典: css/style.cssの「レスポンシブ」節、pages/tasks.htmlの@media、ctxの基本設計#9・#10、コミット25c53c9・8768f6f)"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "記録なし(コード上もprefers-color-scheme等のダークモード対応は無く、明るい背景+濃紺のサイドバーの1種類のみ)。(確認した範囲: css/style.css・pages/*.htmlのstyle・README.md・git log・tasks.json MJ-001〜005)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "実装されているもの: 前後ボタン・メニューボタンにaria-label(読み上げ用の名前)、設定モーダルにrole=dialog・aria-modal、達成率の棒にrole=img+読み上げ文、日ごとの棒にtabindex(キーボードで選べる)+aria-label、グラフの「表で見る」、チェック欄18px。入力欄はフォーカス時に枠線を青にする方式(outline:noneにしている)で、:focus-visible(キーボード操作時の枠線)の指定は無い。コントラスト比・タップ領域の大きさを測った記録はなし。(出典: pages/tasks.html・pages/routine-stats.html、js/routine.js・js/routine-stats.js・js/tasks.js、css/style.css)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "全ページのメニュー(左のサイドバー)の順番と、ページエラー0件をPlaywrightで毎回確認している(例: 全12ページのメニュー順とエラー0件、2026-12-30)。同じ部品を共通化: タスク入力の日ごとの表とタスク一覧は同じrowHtml、ルーティンのチェック欄・設定モーダルはタスク入力とジャーナル入力で同じjs/routine.js、「設定」はどちらもヘッダー右。月カレンダーはジャーナル一覧とタスク入力で同じブロック型。見た目の一貫性を一覧で点検した記録はなし。(出典: コミット25c53c9・aa4a41c・f2790bc・8768f6f)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: css/style.cssと各ページのstyle・JSのコード、コミット25c53c9・8768f6f・264d0b4。デザイン方針の相談記録は無く、コードから読み取った現状が中心 2026-12-30、②〜④は別ルーム(ジャーナル専用ルーム)が同日記入済みのため触らず、デザイン設計〜⑦のみ記入(ユーザー選択)。",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "要件の検証: 各タスクの着手前にユーザーとAskUserQuestion等で仕様を決めて記録(MJ-003の4点確認、MJ-005の12/19決定など)。設計・結合の検証: verify-first(先に完成条件を書いた確認スクリプトを実装前に走らせて失敗を確かめ、実装後に成功を確かめる)。MJ-004は7項目(実装前7件失敗→全成功)、MJ-005は6項目(静的チェックNG13件→全OK)。確認はmainにpushする前の作業コードに対して行い、合格後にcommit・push。CI(自動で走る仕組み)で構成管理されたコードを検証する仕組みは無い。(出典: tasks.json MJ-003 note・MJ-004/MJ-005 checkHistory、concept-log CL-071、コミット962e724・738e78e)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "本物の環境で、ユーザーが実際に使って確認: 2026-12-29にユーザーがGASを準備・公開し、画面から保存→カレンダー登録・✅の付け外しをユーザーの目視とGitHubの履歴で確認。2026-12-30の「カレンダーに出ない」報告は、修正後にユーザーが確認し「OK治った」。ルーティンのチェック、削除の本物での確認はユーザー操作待ち。(出典: tasks.json MJ-005 checkHistory 2026-12-29・2026-12-30)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "役割: ジャーナル専用ルームのClaudeが完成条件・確認スクリプト(GASのモック=偽物の部品で動かすテスト、Playwright画面テスト)を作って実行。テストデータはモック。確認スクリプトはルームの作業用フォルダにあり、リポジトリには入れていない。ユーザーはGASの準備・貼り直し・TEST_KEYの設定と、本物での目視確認を担当。正式なテスト計画書は記録なし。(出典: ctxの基本設計#10、docs/tomorrow-tasks-setup.md、コミット9b97b0b、tasks.json MJ-005 checkHistory)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "機能性: GASモックテスト(タスク約30項目・ジャーナル/ルーティン約20項目)、画面テスト。信頼性: 書き込みの衝突(409)時に作った予定を消す・名前と日時を戻す、カレンダー側で削除された予定の見分け(本物のカレンダーでの自動テストselfTest 8項目)。使用性: PC 1280px・iPhone 13の画面確認、「この端末に記憶」の結果表示。効率性: GASの応答時間(1回目iPhoneで6秒超えNG→再実行で1.1〜1.6秒)、反映0件の同期では書き込まない。移植性: ブラウザはPlaywrightのPC/iPhone 13のみ。保守性の観点のテストは記録なし。(出典: ctxの詳細設計#7、コミット738e78e・cb8775d・9b97b0b・264d0b4)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "範囲: 画面⇄GAS⇄GitHub・Googleカレンダー。方針: ①モックのGASでの画面テスト ②本物のGASに対するPlaywright接続テスト(PC/iPhone 各9項目、データ読み込み・ルーティン・集計) ③selfTest(本物のカレンダーにテスト予定を作り、時間変更・終日・✅・削除を確かめて必ず消す。GitHubのデータは触らない) ④calendarCheck(読み取りだけで予定が本当にあるか確認)。(出典: docs/tomorrow-tasks-setup.md「確認用の機能と自動テスト」、gas/Code.gsのselfTest_・calendarCheck_、コミット1809660・9b97b0b・8768f6f・264d0b4)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "タスクごとに決めた完成条件(verify-first)を全部満たすこと+本物での確認+ユーザーの確認。例: MJ-004=7項目(指示文・ひな形・schemaのsource・既存エントリのsource・説明ページ・README・履歴ページの記録元表示)、MJ-005=6項目(項目の内訳は記録なし)。MJ-004の「専用ルームでの実際の記録」は未試験のまま。(出典: concept-log CL-071、tasks.json MJ-004・MJ-005 checkHistory)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "変更のたびに既存画面も確認している記録: 「画面の回帰テスト」(9b97b0b)、「ジャーナル・集計の回帰」(264d0b4)、全ページのメニュー順とエラー0件(25c53c9・aa4a41c・8768f6f)。ただしテストはリポジトリに無く(tests/は0件)、GitHub Actionsのworkflowも0件のため、pushごとに自動で回る回帰テストは無い。(出典: リポジトリのファイル一覧(tests/・.github/workflows/なし)、コミット25c53c9・aa4a41c・9b97b0b・8768f6f・264d0b4)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "受入テスト計画書は記録なし。運用上は、ユーザーの本物での目視確認と、タスクの完了はユーザーの確認後(ルール30)。MJ-002・MJ-004はユーザーの完了確認待ちのまま(対応中)。(出典: tasks.json MJ-002〜005のstatus・checkHistory、manager-room-log.json 2026-10-21・12-09分)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "テスト結果はコミットメッセージの「確認:」とtasks.jsonのcheckHistoryに毎回記録。ジャーナルの分析はCodex→Claude確認の2段。実装やテスト結果を別のAIにダブルチェックしてもらった記録はなし。(出典: コミット738e78e〜264d0b4の本文、tasks.json MJ-001・MJ-004 detail、ai-config.jsonのCodex委任の例(2026-10-04 mirai-journal))"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: コミットメッセージの「確認:」とtasks.json MJ-004/MJ-005のcheckHistory、CL-071。tests/・CIは0件 2026-12-30、②〜④は別ルーム(ジャーナル専用ルーム)が同日記入済みのため触らず、デザイン設計〜⑦のみ記入(ユーザー選択)。",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "フォーマルなマニュアルは無く、次の文書で代わりにしている: README.md(概要・記録フロー・データ構成・書き込みの方針)、pages/settings.html「このアプリについて」(アプリ内の使い方)、docs/tomorrow-tasks-setup.md(GAS・トークンの準備手順、ルームからの記録手順、削除の扱い、確認用機能)、docs/chatgpt-project-journal.md(ChatGPT面談の指示文)、docs/manual-entry-template.md(手入力ひな形)。セキュリティの決まり: 合言葉・GitHubトークンはGASのスクリプトプロパティだけに置き、リポジトリやチャットに書かない、トークンはmirai-journalだけ・Contents読み書きだけ。障害時対応マニュアルは記録なし。(出典: README.md、docs/tomorrow-tasks-setup.md、pages/settings.html)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "稼働率などの数値目標は記録なし。評価の目安として基本設計#11に「費用0円、鍵はGASのみ、保存ごとにコミットが残り戻せる、日本語が化けない(CL-053)、複数端末で上書きしない(CL-072)」がある。参照規格は記録なし。(出典: ctxの基本設計#11、README.md)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "監視: GASの「実行数」画面とGitHubのコミット履歴(保存ごとに1コミット)、GASの例外ログ(appsscript.jsonのexceptionLogging=STACKDRIVER)。確認用にcalendarCheck(予定が本当にあるか)とselfTest(本物のカレンダーでの自動テスト)をいつでも呼べる。定期実行(時間で動くトリガー)は遅延があるため不採用で、ルームはpush直後に同期を呼ぶ。このアプリ用の定期処理(ai-config.json)・GitHub Actionsは記録なし。(出典: ctxの基本設計#3、gas/appsscript.json、concept-log CL-075、docs/tomorrow-tasks-setup.md、ai-config.json(mirai-journalはJSONファイル一覧・JSON分割原則・Codex委任例のみ))"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "画面: 合言葉違い・衝突(他の端末で先に更新)・接続失敗を表示し、衝突時は最新を表示し直して再操作を案内。GAS: 書き込みが衝突したら作った予定を消し、変えた名前・日時を戻す。ジャーナルは保存できたがタスク登録に失敗したらその旨を表示し、作った予定は消す。不具合報告は原因を調べてから直す流れで、2026-12-30の「カレンダーに出ない」は確認用の読み取り(calendarCheck)を先に追加して原因を特定してから修正した。(出典: gas/Code.gsのdoPost・addJournal_、ctxの詳細設計#6、コミット1809660・9b97b0b、tasks.json MJ-005 checkHistory 2026-12-30)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "体制: ユーザー+Claude Code。実装・記録はジャーナル専用ルーム(Claude Code、MJ-004で作成)、状況把握・振り分けはマネージャールーム。保守文書はREADME.md・docs/と、progress-tracker-dashboardのdata/tasks.json(MJ-001〜005)・data/requirements.json(REQ-MJ-001)・data/concept-log.json(CL-074・CL-075等)。契約は無し(個人開発・費用0円)。(出典: tasks.json MJ-004 detail・MJ-005 checkHistory、README.md、concept-log.json)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "サイクル: 完成条件を決めて実装前の失敗を確認→実装→GASモックテスト・Playwright(PC/iPhone 13)→commit・push(コミットに「確認:」を記録)→Code.gsを変えたときはユーザーがGASに貼り直して「新バージョン」で更新→本物での確認→ユーザー確認。(出典: docs/tomorrow-tasks-setup.md「5.」の注記、コミット738e78e〜264d0b4の本文、tasks.json MJ-005 checkHistory、concept-log CL-071)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "バックアップ: データはGitHubのJSONが正本で、保存1回ごとに1コミットが残るため、過去の状態に戻せる。定期点検・サービス休止の計画は記録なし。(出典: README.md、ctxの基本設計#3・#11、git log(「明日やること: setStatus(画面から)」等の保存コミット))"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "記録なし。(確認した範囲: README.md・docs/・git log・tasks.json MJ-001〜005・manager-room-log.json・ai-config.json)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.md・docs/tomorrow-tasks-setup.md・gas/Code.gs・appsscript.json、CL-075 2026-12-30、②〜④は別ルーム(ジャーナル専用ルーム)が同日記入済みのため触らず、デザイン設計〜⑦のみ記入(ユーザー選択)。",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "運用テスト終了基準・移行判定の会議は記録なし。実際には、GASを使う機能はモックテスト合格でpushし(738e78e、GAS実機は未確認)、ユーザーがGASを準備・公開した後に本物で確認する流れだった(2026-12-29)。(出典: コミット738e78e、tasks.json MJ-005 checkHistory 2026-12-27・12-29)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "別プロジェクトとしての移行管理は記録なし。2026-10-04の全面改修(localStorage+API直接呼び出し→JSON正本+閲覧専用)は1回のコミット(410ac92)でmainへ反映し、GitHub Pagesでそのまま公開。体制はマネージャールームのClaude Code+ユーザー。(出典: コミット410ac92、README.md、tasks.json MJ-001)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "実際のデータの移し替えの記録: ①2026-10-19 既存の1件にdailyReport:null・habitsを後から追加 ②2026-12-09 既存の1件にsource=geminiを設定 ③2026-12-30 routine-log.json(新規)をjournals.jsonの既存habitsから初期値を作成 ④2026-12-30 tomorrow-tasks.jsonにdeletedBy・deletedAt・statusBeforeDeleteを追加。旧構成のlocalStorage内のデータをJSONへ移したという記録はなし(現在のjournals.jsonは2026-10-04の1件のみ)。文字コードはGASの読み書き3か所でUTF-8を明示(CL-053)。(出典: tasks.json MJ-002 detail、コミット697d685・962e724・738e78e・8768f6f・264d0b4、data/journals.json)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "記録なし。なお、データは保存ごとにコミットが残るため、問題のあるコミットを戻すことはできる構成(戻した実績の記録はなし)。(確認した範囲: git log・README.md・tasks.json MJ-001〜005)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "記録なし。(確認した範囲: git log・README.md・tasks.json MJ-001〜005・manager-room-log.json)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "旧構成のファイル(js/storage.js・js/gemini.js・js/openrouter.js・js/sheets.js・js/journal.js)は410ac92で削除し、Gitの履歴にだけ残る。旧localStorageのデータの保持方針は記録なし。タスクの削除は「削除」状態でデータに残し、「元に戻す」で削除前の状態(statusBeforeDelete)に戻せる(2026-12-30)。(出典: README.md「旧構成からの変更点」、コミット410ac92・264d0b4、docs/tomorrow-tasks-setup.md「削除の扱い」)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "アプリ内の「このアプリについて」(pages/settings.html)とREADME.mdに記録フロー・書き込みの方針を記載し、構成が変わるたびに更新。GASの準備はdocs/tomorrow-tasks-setup.mdに手順をまとめた。2026-12-09には使い方を手順で説明し、ユーザー「わかった」。(出典: README.md、pages/settings.html、docs/tomorrow-tasks-setup.md、manager-room-log.json 2026-12-09分、コミット25c53c9・aa4a41c)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "ユーザー: GitHubトークンの作成、GASのプロジェクト作成・コードの貼り付け・スクリプトプロパティ(合言葉・トークン・TEST_KEY)の設定・許可・公開、Code.gsを変えたときの貼り直し、端末ごとの接続設定。Claude(ジャーナル専用ルーム): コードの実装・テスト・mainへのpush・手順書の作成。(出典: docs/tomorrow-tasks-setup.md「最初の準備(ユーザー作業、1回だけ)」、tasks.json MJ-005 checkHistory 2026-12-29)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: コミット410ac92(全面改修)とデータ構造を変えたコミット、docs/tomorrow-tasks-setup.mdの準備手順 2026-12-30、②〜④は別ルーム(ジャーナル専用ルーム)が同日記入済みのため触らず、デザイン設計〜⑦のみ記入(ユーザー選択)。",
+        "backfilledAt": "2026-12-30"
       }
     },
     {
@@ -2471,7 +3322,336 @@
       "concernReview": [],
       "approvedAt": null,
       "backfilledAt": "2026-10-05",
-      "note": "2026-10-05、ユーザーからの新規依頼に基づく実装。実装着手前にAskUserQuestionで4点(対応方向PC/iPhone/両対応・ページ内容の範囲・レッスンブックファイルの扱い・URL構成)を確認しユーザーの明示的な回答を得たが、これはdata/policy.jsonの標準10項目チェックリスト全体をなぞったものではないため、他の答えは依頼内容・添付ファイル・既存リポジトリの構造から記入した遡及的な整理という位置づけ。approvedAtはnull(標準10項目としての明示承認は得ていないため)。内容に誤り・補足があればご指摘ください。"
+      "note": "2026-10-05、ユーザーからの新規依頼に基づく実装。実装着手前にAskUserQuestionで4点(対応方向PC/iPhone/両対応・ページ内容の範囲・レッスンブックファイルの扱い・URL構成)を確認しユーザーの明示的な回答を得たが、これはdata/policy.jsonの標準10項目チェックリスト全体をなぞったものではないため、他の答えは依頼内容・添付ファイル・既存リポジトリの構造から記入した遡及的な整理という位置づけ。approvedAtはnull(標準10項目としての明示承認は得ていないため)。内容に誤り・補足があればご指摘ください。",
+      "basicDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
+            "answer": "GitHub Pagesで公開する静的サイト(サーバー・DBなし)。公開URLは https://gurii-gabreh.github.io/English-Speaking-App/ (PTD-086に記録)。構成はHTML4ページ(index/app/chatgpt/lessons)+data/lessons.json。外部サービスは、(1)Groq API(app.htmlだけがブラウザから直接呼ぶ。キーは利用者本人のもの)、(2)ブラウザ標準の音声認識・読み上げ(Web Speech API)、(3)Google Fonts。ChatGPTはサイトの外で使う(このサイトからChatGPTのAPIは呼ばない)。レッスン記録はユーザーがChatGPTの出力をClaude Codeへ貼り付け、Claudeがdata/lessons.jsonへcommitする。progress-tracker-dashboardの英語タブにiframe(他ページの埋め込み表示)で表示されている。Pagesの公開方式(ブランチから公開かActions経由か)は記録なし(出典: README.md、app.html GROQ_ENDPOINT、chatgpt.html、lessons.html、tasks.json ESA-001/ESA-002/PTD-086、commit 4bc4085・7c3ef52)"
+          },
+          {
+            "n": 2,
+            "question": "機能のシステム要素への割当(どの機能をどのサブシステム/モジュールが担うか)",
+            "answer": "index.html=トップの振り分け(自作アプリ/ChatGPTの2枚のカード)。app.html=自作の練習アプリ本体(「📝発音練習」「💬英会話」「🔁復習」の3タブ、Groqでの発音/ニュアンス判定、履歴・テンプレートの保存と書き出し、マイク選択)。chatgpt.html=ChatGPT利用ガイド(①使い方の手順1〜6、②レッスンブックA〜Fの構成表、③よく使う言い方(進行コマンド)の早見表、④プロンプト全文とコピーボタン)。lessons.html=レッスン記録の閲覧専用ページ。data/lessons.json=レッスン記録の正本(書き込みはClaude Codeのみ)(出典: README.md、index.html、app.html switchTab・tab-bar、chatgpt.html h2見出し、lessons.html、tasks.json ESA-001/ESA-002)"
+          },
+          {
+            "n": 3,
+            "question": "インフラ・基盤要件(ホスティング先、CI/CD、監視・ログ基盤等)(ホスティング・バックエンド選定時は、data/tech-stack-catalog.json(App-Development-Infoの使用システム一覧ページでも閲覧可)を参照し、過去に実際に使った実績・条件・懸念箇所を踏まえて選ぶ。2026-11-02追加、ユーザー指示)",
+            "answer": "ホスティング: GitHub Pages(PTD-086のURL)。反映はmainへの直接push(tasks.json ESA-001〜003の記録)。CI/CD: リポジトリに.github/workflows/は無い。監視・ログ基盤: 記録なし。tech-stack-catalog.jsonのGitHub Pages項目のusedInにEnglish-Speaking-Appは載っていない。ホスティング選定時の検討記録は記録なし(元のアプリは2026-04〜05にユーザーが手動アップロードで作成したもので、経緯のコミットメッセージは無い)(出典: リポジトリ構成、git log ad68435〜e320090「Add files via upload」、tasks.json ESA-001/PTD-086、tech-stack-catalog.json github-pages-actions)"
+          },
+          {
+            "n": 4,
+            "question": "システム結合テストの方針(システム全体としての結合テスト要件)",
+            "answer": "方針として定めた記録なし。実施実績としては、実装のたびにClaudeがローカルの静的サーバー+Playwright(ブラウザ自動操作ツール)でページ間の遷移・表示を確認している(ESA-001: 3ページをPC 1280x800・iPhone相当390x844で確認、JSエラー0件。ESA-002: chatgpt.html→lessons.htmlの遷移を確認)(出典: tasks.json ESA-001/ESA-002のdetail)"
+          },
+          {
+            "n": 5,
+            "question": "ソフトウェア構造・コンポーネント分割(モジュール/クラス/サービスの大枠)",
+            "answer": "フレームワーク無し。各ページが1つのHTMLファイルにCSSとJavaScriptを全部持つ単一ファイル構成(app.htmlは約2,070行)。ページ間で共通のCSS/JSファイルは無く、配色の変数は各ファイルにコピーして揃えている(出典: app.html・index.html・chatgpt.html・lessons.htmlの:root、要件定義#8、tasks.json ESA-001)"
+          },
+          {
+            "n": 6,
+            "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
+            "answer": "(1)Groq API: OpenAI互換のChat Completions(POST https://api.groq.com/openai/v1/chat/completions)、Authorizationヘッダーに利用者のAPIキー。モデルはllama-3.3-70b-versatile→llama3-70b-8192→llama3-8b-8192の順に試す。(2)ブラウザ標準のSpeechRecognition/webkitSpeechRecognition(音声→文字)とspeechSynthesis(読み上げ)。(3)ChatGPTとは手作業のコピー&ペーストのみ(プロンプトをコピーしてChatGPTのプロジェクトに貼る、レポートをコピーしてClaude Codeへ貼る)。public-apis一覧の参照は記録なし(出典: app.html GROQ_ENDPOINT・GROQ_MODELS・groqReq・SpeechRecognition使用箇所、chatgpt.html手順6、commit 7c3ef52)"
+          },
+          {
+            "n": 7,
+            "question": "内部(コンポーネント間)インタフェース設計",
+            "answer": "ページ間は通常のリンクだけ(index→app/chatgpt、chatgpt⇔lessons、各ページ→index)。lessons.htmlはfetchでdata/lessons.jsonを読む(キャッシュ回避のため?t=時刻を付け、cache:no-store)。app.htmlの中は画面ごとの関数とlocalStorage(ブラウザ内の保存領域)でデータを持ち、他ページとはデータを受け渡さない(出典: index.html、chatgpt.html .back-btn、lessons.html DATA_URL・fetch、app.html localStorage使用箇所)"
+          },
+          {
+            "n": 8,
+            "question": "データベース/データ構造の最上位設計(主要テーブル・エンティティ)",
+            "answer": "DBは無い。(1)data/lessons.json: schemaVersion(1)/description/entrySchema/entriesの4項目。entriesの1件=1レッスンで、id/date/courseMaterial/expressions/corrections/homework/rawReport/recordedAt。2026-12-30時点で11件。(2)app.htmlのlocalStorage: eng_v5(練習履歴)、eng_groq_key(APIキー)、eng_mic_pref(マイク選択)、eng_correction_hist_v1(修正履歴=復習データ)、eng_practice_templates_v1(練習テンプレート)(出典: data/lessons.json、app.html STORAGE_KEY・API_KEY_STORE・MIC_PREF_KEY・CORRECTION_HIST_KEY・TMPL_KEY、commit 7c3ef52)"
+          },
+          {
+            "n": 9,
+            "question": "画面・UI設計方針(画面遷移・レイアウトの大枠)(UI要素の名称を統一したい場合はnamethatui.com(無料枠の範囲のみ参照、Pro限定の項目は有料契約せず自作のサンプル図で代替する)を参考にし、候補をサンプル図付きで提示してユーザーに選んでもらう。2026-11-01追加、ユーザー指示)",
+            "answer": "トップ(index.html)で2択のカード→各ページへ。chatgpt.html・lessons.htmlは「戻る」ボタン・見出し・説明文を画面上部に固定し(position:sticky)、本文だけスクロールする(2026-10-18ユーザー指示「スクロールしても動かないように、アプリ側も全て同じ設定に」)。app.htmlはヘッダー固定+3タブ切り替え。namethatui.comの参照は記録なし(出典: index.html、chatgpt.html・lessons.html .sticky-head、app.html .hdr、commit 0b4eabf)"
+          },
+          {
+            "n": 10,
+            "question": "結合テスト要件(ソフトウェア単位)",
+            "answer": "要件としての定義は記録なし。実績として、ESA-002でサンプルデータをdata/lessons.jsonへ一時投入してカード表示・原文の折りたたみを確認し、確認後に空(entries: [])へ戻している(出典: tasks.json ESA-002のdetail【検証】)"
+          },
+          {
+            "n": 11,
+            "question": "方式設計の評価基準(システム要件を実現できるか、運用・保守が可能かの見極め方)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json ESA-001〜003・requirements.json REQ-ESA-001・concept-log.json・git log全件)"
+          },
+          {
+            "n": 12,
+            "question": "標準機能ベースの設計方針の確認(使用する機能/ツールの標準機能をベースにしているか。要望を満たすために標準機能だけでは不足しカスタマイズが必要な部分があれば、その箇所を明記し、着手前にユーザーの承認を得る。2026-11-01追加、出典: claude-core-rules.md ルール31)",
+            "answer": "使っているのは標準の仕組み: ブラウザ標準のWeb Speech API・Clipboard API(コピー)・fetch、GitHub Pages、ChatGPTのプロジェクト機能(指示欄・ファイルのアップロード)。カスタマイズ箇所を明記してユーザー承認を得た記録はなし(ESA-001では着手前にPC/iPhone対応・ページ範囲・レッスンブックの扱い・URL構成の4点をAskUserQuestionで確認し合意した記録はある)(出典: app.html、chatgpt.html copy-prompt-btnの処理、tasks.json ESA-001のnote)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.md・各HTMLのコード・tasks.json ESA-001/002とPTD-086(公開URL)",
+        "backfilledAt": "2026-12-30"
+      },
+      "functionalRequirements": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "通知機能の有無(プッシュ通知・メール通知・LINE通知等の有無と、ある場合はその方式)(2026-10-25追加、ユーザー指示。要件定義・基本設計のどちらにも該当項目が無いため機能要件側で新規に確認する)",
+            "answer": "通知機能なし(プッシュ通知・メール・LINE等の処理はコードに無い。Notification APIやService Workerの使用も無い)。方針として決めた記録もなし(出典: index.html・app.html・chatgpt.html・lessons.htmlの検索結果、requirements.json REQ-ESA-001)"
+          },
+          {
+            "n": 2,
+            "question": "AI操作の承認フロー(要件定義#18で「人が確認」「人の承認後に実行」とした操作について、誰が・どの画面で・どう承認/却下するか、承認されなかった場合どうするか)(2026-11-21追加、ユーザー承認。要件定義#18の詳細化)",
+            "answer": "要件定義#18への回答は記録なし(REQ-ESA-001の①要件定義は10項目のみで、#18は無い)。実際のAIの動きは次のとおり: (1)app.htmlのGroq AIは判定・翻訳・会話の返答を画面に表示するだけで、外部へデータを書き込まない。(2)ChatGPTはユーザー本人がChatGPTの画面で操作する。(3)Claude Codeのdata/lessons.jsonへの書き込みは、ユーザーがレポートを貼り付けて「記録して」と依頼したときだけ行う(承認用の専用画面は無く、チャットでの依頼が承認の代わり)。レポート上の日付と実施日が違ったときは、ユーザーに確認してから修正した。却下された場合の扱いは記録なし(出典: requirements.json REQ-ESA-001、app.html groqCall、chatgpt.html手順6、commit 38d5a25・f3da200)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 各HTMLのコード検索とrequirements.json REQ-ESA-001(#18は無い)、記録コミット",
+        "backfilledAt": "2026-12-30"
+      },
+      "detailedDesign": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ソフトウェアユニット(モジュール)への分割とユニットごとの責務定義(基本設計#5のソフトウェア構造・コンポーネント分割を、ユニットレベルまで詳細化)",
+            "answer": "app.htmlの主な関数のまとまり: APIキー(onKeyInput/saveKey/changeKey)、Groq呼び出し(groqReq/groqCall/groqTranslate)、AI判定(analyzePron=発音、analyzeNuance=ニュアンス)、英会話(initScens/selScen/startChat/buildDScenSys/addAIBubble等)、発音練習(nextS/retryP/endSess/showFin)、履歴(getHist/saveSess/renderHist/clrHist)、復習(renderReviewMode/startRevPractice/revStartRec等)、テンプレート(getTmpls/saveTmpls/loadTmpl/deleteTmpl)、書き出し(dlFile/exportPracHist/exportCorrHist/exportTemplates)、マイク(loadMicDevices/onMicChange/activateMicDevice)。lessons.html: esc(文字の無害化)とrenderEntry(1件分のカード作成)。chatgpt.html: コピーボタンの処理のみ。各関数の責務を文書化した記録はなし(出典: app.html・lessons.html・chatgpt.htmlの関数定義)"
+          },
+          {
+            "n": 2,
+            "question": "ユニット内部のアルゴリズム・処理ロジック設計",
+            "answer": "(1)groqCall: モデル3種を順に、各最大3回試す。429/500/503のときは800ミリ秒×2のn乗待って再試行、401/403(キー無効)はすぐエラー、全部失敗で「APIエラー」。(2)analyzePron等: AIの返答から```json記号を除き、最初の{〜最後の}を切り出してJSONとして読む。読めなければnull。(3)lessons.html: entriesを日付の新しい順に並べて表示。(4)ChatGPT側のレッスン進行はプロンプトで決める: 全教材共通で1回15分(トピック約10分+フリートーク約5分)、区切りのよいブロックで止めて残りは次回、受講生が「終わり」と言うまで終わらない(2026-11-22変更)(出典: app.html groqCall・analyzePron、lessons.html、chatgpt.html プロンプト■3、commit cdbe98d、tasks.json ESA-003)"
+          },
+          {
+            "n": 3,
+            "question": "ユニット間・外部との詳細インタフェース設計(引数・戻り値・データ形式。基本設計#6・#7の外部/内部インタフェース設計を詳細化)",
+            "answer": "groqReq(model, msgs, maxTokens): 送信内容は{model, messages, max_tokens, temperature:0.8}、戻り値はchoices[0].message.content(無ければnull)。groqCall(msgs, maxTokens=400)、groqTranslate(text, toLang)。ChatGPT→Claudeの受け渡し: レポート本文+縦線「|」区切り9項目(日付/コース・教材/表現1〜5/訂正/宿題)の1行をコードブロックで出させ、Claudeがentryの形式に変換する(出典: app.html groqReq・groqCall・groqTranslate、chatgpt.html プロンプト■6、commit 7c3ef52)"
+          },
+          {
+            "n": 4,
+            "question": "データベース/データ構造の詳細設計(物理設計・テーブル定義・クラス図等。基本設計#8のデータベース最上位設計を詳細化)",
+            "answer": "data/lessons.jsonの1件: id(例 lesson-2026-10-10-01)、date(YYYY-MM-DD)、courseMaterial(コース・教材)、expressions([{en, ja}]、最大5件)、corrections([{said, fixed}]、最大5件)、homework(1件、無ければ「なし」)、rawReport(ChatGPTの原文そのまま)、recordedAt(ISO8601の記録日時。多くはUTC表記、2026-12-28分は+09:00表記)。app.htmlのlocalStorageの各キーの中身の項目定義は記録なし(出典: data/lessons.json entrySchema・entries、commit 5e1300c)"
+          },
+          {
+            "n": 5,
+            "question": "画面・帳票の詳細デザイン(基本設計#9の画面・UI設計方針を、具体的なレイアウト・項目まで詳細化)",
+            "answer": "index.html: ロゴ・説明文・カード2枚(アイコン/タイトル/説明/タグ「このサイト内で完結」「ChatGPT側で実施」)。chatgpt.html: 固定ヘッダー(「← トップへ戻る」「📖 レッスン記録を見る →」ボタン・見出し・説明)、①使い方の手順(手順1〜6、「なぜ2段階にするのか」補足、デイリーニュース(F)専用の紫色ブロック)、②レッスンブックA〜F表、③進行コマンド早見表、④プロンプト全文(textarea)+コピーボタン。lessons.html: 1件ごとに日付・教材・「今日使えるようになった表現」・「訂正された文」・「次回までの宿題」・元のレポート全文(折りたたみ)。app.html: ヘッダー(トップへ戻る)、APIキー入力画面、シナリオ選択、会話画面、テンプレート保存のモーダル(重ねて出す小窓)(出典: index.html、chatgpt.html、lessons.html renderEntry、app.html dv-key・dv-scen・dv-chat・tmpl-modal、commit 4b25190・08523dc・0b4eabf)"
+          },
+          {
+            "n": 6,
+            "question": "エラー処理・例外処理の設計方針",
+            "answer": "文書化された方針は記録なし。実装上の処理: lessons.htmlは読み込み失敗時に「読み込みに失敗しました: (理由)」、0件なら空の案内を表示。chatgpt.htmlはコピー失敗時に「コピーに失敗しました」。app.htmlは音声認識が使えないブラウザでalert「Chrome推奨」、APIキー無効(401/403)ならキーを消して「APIキーが無効です。」と入力画面へ戻す、翻訳失敗は「翻訳エラー」表示、削除操作の前にconfirm(確認ダイアログ)。表示する文字はesc関数でHTMLとして解釈されないよう無害化している(出典: lessons.html fetch().catch・esc、chatgpt.html script、app.html SpeechRecognition判定・key-err・groqTranslate・clrHist・clearCorrHist)"
+          },
+          {
+            "n": 7,
+            "question": "単体テスト要件(ユニットテストの方針・観点。基本設計#10の結合テスト要件のユニットレベル版)",
+            "answer": "記録なし(テストコード・tests/フォルダは無い)(確認した範囲: リポジトリ構成・git log全件・tasks.json ESA-001〜003)"
+          },
+          {
+            "n": 8,
+            "question": "詳細設計の評価基準(ユニット分割・詳細設計が要件定義・基本設計を実現できるかの見極め方。基本設計#11の方式設計評価基準を踏襲)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json ESA-001〜003・concept-log.json・requirements.json REQ-ESA-001)"
+          },
+          {
+            "n": 9,
+            "question": "AI操作の操作ログ設計(AIが行った操作の記録項目・保存先・保存期間・誰がどの頻度で見直すか)(2026-11-21追加、ユーザー承認。要件定義#18・機能要件の承認フローの詳細化。IPAガイダンスPDF由来ではなく、総務省・経産省「AI事業者ガイドライン第1.2版」(2026-03-31)でAIエージェントの操作履歴の定期確認等が追記されたとの情報による。同ガイドラインの該当箇所は未確認)",
+            "answer": "専用のAI操作ログの設計は記録なし。参考になる事実: Claudeによるdata/lessons.jsonの書き込みはすべてgitのcommitとして残り、コミットメッセージにユーザーの依頼文・選定理由が書かれている(例: 訂正が上限5件を超えたときの選び方)。app.htmlのAI判定の結果は修正履歴(eng_correction_hist_v1)としてブラウザ内に保存され、JSON等で書き出せるが、これは学習用の記録でありAI操作ログではない。保存期間・見直しの頻度は記録なし(出典: git log 1c4a683〜5e1300c、app.html CORRECTION_HIST_KEY・exportCorrHist)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: app.html・lessons.html・chatgpt.htmlの関数とdata/lessons.jsonのentrySchema",
+        "backfilledAt": "2026-12-30"
+      },
+      "designSpec": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "ボタンの種類と使い分け方針(プライマリ/セカンダリ/危険操作用等、どの場面でどれを使うか)",
+            "answer": "使い分けの方針は記録なし。実装では、chatgpt.html・lessons.htmlの戻るリンクを枠付きボタン(.back-btn)にした(2026-10-18ユーザー指示「ボタン形式にして」)。app.htmlは「接続して始める」ボタン(入力が10文字未満なら押せない)、ヘッダーの「← トップへ戻る」ボタン。削除系は確認ダイアログを出すが、見た目で危険操作を区別する方針は記録なし(出典: commit 0b4eabf、chatgpt.html .back-btn、app.html key-save-btn・hdr-home-btn・clrHist)"
+          },
+          {
+            "n": 2,
+            "question": "カラー・タイポグラフィ・スペーシングのトークン(配色・文字サイズ・余白の基準)",
+            "answer": "CSS変数(全ページ共通の値): 背景--bg #fdf8f0、カード--card #fffefb、メイン色--teal #1b5080、強調--orange #e8651a、ChatGPT系タグ--purple #6d28d9、枠線--border #e2d9cc、文字--t1 #1a2a3a/--t2 #5a6a7a/--t3 #8a9aaa。フォントは本文Nunito・見出しLora(Google Fonts)。文字サイズ・余白の基準値は記録なし(出典: index.html・lessons.html・app.htmlの:root、要件定義#8)"
+          },
+          {
+            "n": 3,
+            "question": "既存コードベースとの一貫性確保の方法(Claude Designでデザインシステムを自動構築するか、手動で整理するか)",
+            "answer": "手動で揃えている。新しいページ(index/chatgpt/lessons)は既存アプリ(app.html)の配色・フォントをコピーして踏襲した。Claude Designの使用は記録なし(出典: tasks.json ESA-001・ESA-002のdetail、要件定義#8)"
+          },
+          {
+            "n": 4,
+            "question": "UI要素名称の統一(開発資料タブ「🔤 UI要素名称集」namethatui.com参照を使い、設計書・実装で同じ名称を使う)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json ESA-001〜003・各HTML)"
+          },
+          {
+            "n": 5,
+            "question": "レスポンシブ/PC・iPhone両対応の見た目の方針(claude-core-rules.mdルール8との関連)",
+            "answer": "両対応(要件定義#4)。画面幅で並びを変える: index.htmlは620px以下でカード1列、chatgpt.htmlは560px以下でコマンド表1列、app.htmlは720px以下で縦並び。確認はPC(1280x800/1400px)とiPhone相当(390px)で実施(出典: index.html・chatgpt.html・app.htmlの@media、tasks.json ESA-001、commit cdbe98d・e72778e)"
+          },
+          {
+            "n": 6,
+            "question": "ダークモード対応方針",
+            "answer": "対応なし(prefers-color-scheme=端末のダーク設定の検出はコードに無い)。方針の記録もなし(出典: 全HTMLの検索結果)"
+          },
+          {
+            "n": 7,
+            "question": "アクセシビリティの基本確認(コントラスト比、フォーカス表示、タップ領域の大きさ等)",
+            "answer": "確認した記録なし。実装上は入力欄のフォーカス時に枠の色が変わる程度で、aria属性(読み上げソフト向けの情報)は無い(出典: app.html :focus指定、全HTMLの検索結果)"
+          },
+          {
+            "n": 8,
+            "question": "画面間の一貫性チェック(同じ操作・同じ種類の要素が複数画面で統一された見た目になっているか)",
+            "answer": "2026-10-18に全ページで「戻る」をボタン化し、タイトル・説明文の固定表示をそろえた(ユーザー指示「アプリ側も全て同じ設定にして」。app.htmlは元々ヘッダー固定済みだったのでボタン追加のみ)。配色・フォントも全ページ同じ値。定期的なチェックの記録はなし(出典: commit 0b4eabf)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: 各HTMLのCSS(:root・@media)とcommit 0b4eabf",
+        "backfilledAt": "2026-12-30"
+      },
+      "test": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "検証(Verification)の実施方針(要件の検証・設計の検証・結合の検証。共通フレーム4.3「検証プロセス」より。結合の検証では正規に構成管理された検証済みのコードで構成されているかも確認する)",
+            "answer": "自動テスト・CIは無い(tests/フォルダ0件、.github/workflows/0件)。検証は実装のたびにClaudeがローカルの静的サーバー+Playwrightで手動実施: ESA-001(3ページ×PC/iPhone相当、JSエラー0件、プロンプト全文の文字数照合と&のエスケープ確認)、ESA-002(空状態・遷移・サンプル表示)、0b4eabf(スクロール後もヘッダー固定)、cdbe98d(PC 1400px/モバイル390pxで表示・エラー0)、記録追加時のlessons.html表示確認(e72778e・f3da200・5e1300c)。構成管理されたコードかの確認は記録なし(出典: リポジトリ構成、tasks.json ESA-001/ESA-002/ESA-003、commit 0b4eabf・cdbe98d・e72778e・f3da200)"
+          },
+          {
+            "n": 2,
+            "question": "妥当性確認(Validation)の実施方針(意図された用途=利用者視点に対応しているかの確認。共通フレーム4.4「妥当性確認プロセス」より)",
+            "answer": "ユーザー本人が実際にChatGPTでレッスンを受け、出た要望をプロンプトへ反映する形で確認している(2026-11-22のレポートの要望5点→ESA-003でプロンプト変更)。ESA-003は「新しい指示文をChatGPTに貼り直して試し、完了でよいか確認」がユーザー作業として残っている。ESA-001ではユーザーの指摘で「レッスンの始め方」の説明漏れを追記した(出典: tasks.json ESA-001/ESA-003、data/lessons.json lesson-2026-11-22-01のrawReport「5. レッスンの進め方についての要望」、commit 4b25190・cdbe98d)"
+          },
+          {
+            "n": 3,
+            "question": "テスト計画・テスト設計・テストケース/テストデータ作成・テスト環境構築の進め方と役割分担(共通フレーム2.2.4.1の活動列挙「テスト計画，テスト設計，テストケース作成，テストデータ作成，環境作成，テスト実施，テスト評価」より)",
+            "answer": "テスト計画書・テストケースの記録なし。実績上の分担は、Claudeがテスト環境(ローカル静的サーバー)の用意と確認を行い、ユーザーが実際の利用で確認する形。テストデータはESA-002でサンプルを一時投入し、確認後に空へ戻した(出典: tasks.json ESA-001/ESA-002のdetail【検証】)"
+          },
+          {
+            "n": 4,
+            "question": "品質特性に基づくテスト観点(JIS X 0129-1/ISO・IEC 9126-1の6特性: 機能性・信頼性・使用性・効率性・保守性・移植性。共通フレーム2.2「機能要件」記述内の品質要件引用より)",
+            "answer": "6特性での観点整理は記録なし。確認実績があるのは、機能性(ページ遷移・表示・コピー)、移植性(PC/モバイル幅)、文字の欠落・文字化けがないこと(プロンプト全文)のみ(出典: tasks.json ESA-001/ESA-002)"
+          },
+          {
+            "n": 5,
+            "question": "結合テストの範囲と方針(ソフトウェア結合プロセス2.4.6/システム結合プロセス2.3.5)",
+            "answer": "方針の記録なし。実績はページ間遷移の確認(トップ→app/chatgpt、chatgpt→トップ、chatgpt→lessons)(出典: tasks.json ESA-001/ESA-002のdetail)"
+          },
+          {
+            "n": 6,
+            "question": "適格性確認テストの範囲と方針(ソフトウェア適格性確認テストプロセス2.4.7/システム適格性確認テストプロセス2.3.6)",
+            "answer": "記録なし(確認した範囲: tasks.json ESA-001〜003・README.md・git log全件)"
+          },
+          {
+            "n": 7,
+            "question": "回帰テストの方針(共通フレーム2.4.6の注記「成果g）回帰戦略はリグレッション戦略と同意である」より)",
+            "answer": "回帰テストの仕組みは無い(自動テストなし)。レッスン記録を追加するたびにlessons.htmlの表示とJSエラー0件を確認している実績はある(出典: commit e72778e・f3da200、manager-room-log.json 2026-12-28)"
+          },
+          {
+            "n": 8,
+            "question": "受入テスト計画(受入れテストの内容・体制・スケジュール等を明確にした受入れテスト計画書。共通フレーム1.1.1.9(b)より)",
+            "answer": "正式な受入テスト計画は記録なし。実際は、statusを「完了」にする前にユーザーへ確認する運用(ESA-003はユーザー確認待ちで「対応中」)(出典: tasks.json ESA-003のnextAction、manager-room-log.json 2026-11-22〜12-28のunresolvedCarriedOver)"
+          },
+          {
+            "n": 9,
+            "question": "品質保証・共同レビューとの連携(テスト結果の報告・レビュー体制。共通フレーム4.2品質保証プロセス・4.5共同レビュープロセスより)",
+            "answer": "記録なし(Codex等による別AIのダブルチェックの記録も無い)(確認した範囲: tasks.json ESA-001〜003・manager-room-log.json・git log全件)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: tasks.json各タスクの【検証】記述とコミットメッセージ(自動テスト・CIは0件)",
+        "backfilledAt": "2026-12-30"
+      },
+      "ops": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用マニュアル・関連文書の整備方針(システム操作マニュアル・システム運用マニュアル・業務運用規定・障害時対応マニュアル・情報セキュリティ規約。共通フレーム3.1.1.8より)",
+            "answer": "README.md(ページ構成・データの扱い・経緯)と、chatgpt.html自体(利用者向けの使い方手順1〜6)がある。運用マニュアル・障害時対応マニュアル・セキュリティ規約は記録なし(出典: README.md、chatgpt.html ①使い方の手順)"
+          },
+          {
+            "n": 2,
+            "question": "運用評価基準(稼働率・利用者の作業量軽減比率等の定量評価、安全性・セキュリティの参照規格。共通フレーム3.1.1.6・3.1.7.1より)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json ESA-001〜003・requirements.json REQ-ESA-001・ai-config.json)"
+          },
+          {
+            "n": 3,
+            "question": "監視・運用自動化の方針(監視ツール・運用支援ツール、継続的な運用改善活動。共通フレーム3.1.4.1より)",
+            "answer": "監視・自動化は無い。ai-config.jsonにこのリポジトリ向けの定期処理は無い(言及はseciModelの説明のみ)。レッスン記録はユーザーの依頼のたびにClaudeが手作業で追記している(出典: ai-config.json seciModel、リポジトリ構成、manager-room-log.json 2026-10-19〜12-28)"
+          },
+          {
+            "n": 4,
+            "question": "障害時の対応方針(発生時の回避策=運用制限・機能縮退運転・代替ハードウェア利用、問題報告・修正依頼の分析フロー。共通フレーム3.1.6.4・2.6.2より)",
+            "answer": "方針の記録なし。実装上は、Groqの一時エラー(429/500/503)は自動で再試行し、別のモデルへ自動で切り替える。APIキー無効時は入力画面へ戻す(出典: app.html groqCall・key-err処理)"
+          },
+          {
+            "n": 5,
+            "question": "保守計画(保守の体制・保守文書・保守契約の考え方。共通フレーム2.6・2.6.1より)",
+            "answer": "保守文書はREADME.mdとprogress-tracker-dashboardのtasks.json(ESA-001〜003)。体制はユーザー本人+Claude Code(記録はマネージャールームのセッションで実施した記録がある)。保守契約は無い(個人利用、有料サービスなし)。保守計画としての文書は記録なし(出典: README.md、tasks.json、manager-room-log.json 2026-10-29・11-10、要件定義#5)"
+          },
+          {
+            "n": 6,
+            "question": "修正実施・保守レビューの進め方(修正の実施→テスト→受入れ確認のサイクル。共通フレーム2.6.3・2.6.4より)",
+            "answer": "実績上の流れ: ユーザーの要望→(必要ならAskUserQuestionで確認)→Claudeが実装→Playwrightで確認→mainへ直接push→ユーザーが実際に使って完了を判断(例: ESA-003は11/22の要望→同日cdbe98dで反映→ユーザーの貼り直し・確認待ち)(出典: tasks.json ESA-001/ESA-002/ESA-003、commit cdbe98d)"
+          },
+          {
+            "n": 7,
+            "question": "バックアップ・定期点検の方針(サービス休止が必要な時間の計画。共通フレーム3.1.1.6(f)・3.1.7.1(f)より)",
+            "answer": "バックアップ・定期点検の方針は記録なし。data/lessons.jsonはGitHubでcommit管理されているため過去の版はgit履歴に残り、ChatGPTの原文もrawReportに保存している。app.htmlのブラウザ内データ(練習履歴・修正履歴・テンプレート)は書き出し機能(ファイルとしてダウンロード)がある(出典: data/lessons.json entrySchema rawReport、app.html exportPracHist・exportCorrHist・exportTemplates・dlFile)"
+          },
+          {
+            "n": 8,
+            "question": "廃棄・終了時の方針(製品寿命に達した場合の判断基準、切替え失敗に備えた新旧並行運用。共通フレーム3.2.2より)",
+            "answer": "記録なし(確認した範囲: README.md・tasks.json ESA-001〜003・requirements.json REQ-ESA-001)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README.md・app.htmlのエラー処理/書き出し機能・manager-room-log.jsonの記録運用",
+        "backfilledAt": "2026-12-30"
+      },
+      "release": {
+        "answers": [
+          {
+            "n": 1,
+            "question": "運用テスト→移行判定の進め方(運用テスト終了基準を満たした後、共同レビューで移行可否を判断する。共通フレーム3.1.2.3より)",
+            "answer": "移行判定の手順は記録なし。実際は各変更をPlaywrightで確認した後にmainへ直接pushして反映している(出典: tasks.json ESA-001/ESA-002/ESA-003)"
+          },
+          {
+            "n": 2,
+            "question": "本番移行の進め方・体制(影響範囲が大きい場合は移行自体を別プロジェクトとして管理するか。共通フレーム3.1.3-1より)",
+            "answer": "別プロジェクトとしての移行管理はしていない。mainへの直接pushで反映(GitHub Pagesで公開)。体制はユーザー本人+Claude Code(出典: tasks.json ESA-001〜003のcheckHistory、PTD-086)"
+          },
+          {
+            "n": 3,
+            "question": "移行対象・移行データの整理方針(取捨選択・整合性修復・文字コード統一等の複雑な取り扱い。共通フレーム3.1.3.2(c)(d)より)",
+            "answer": "実際の移行は2件: (1)2026-10-05、旧index.html(自作アプリ本体)をapp.htmlへ改名し、新しいindex.htmlをトップの振り分けページにした(内部にindex.htmlへの自己参照リンクが無かったので影響なしと確認)。(2)同日、レポートの記録先を個人用スプレッドシート「レポート帳」からdata/lessons.jsonへ一本化(縦線区切り9項目の構造はそのまま)。ただし、スプレッドシートにあった過去のデータをlessons.jsonへ移した記録は無い(lessons.jsonは空から始まり、最初の記録は2026-10-10)。文字コード等の整理は記録なし(出典: tasks.json ESA-001/ESA-002のdetail、commit 4bc4085・7c3ef52・de277a4)"
+          },
+          {
+            "n": 4,
+            "question": "移行時の障害対応計画(やり直しや旧運用への切り戻しを選ぶ判断基準。共通フレーム3.1.3.2(i)より)",
+            "answer": "記録なし(確認した範囲: tasks.json ESA-001〜003・README.md・git log全件)"
+          },
+          {
+            "n": 5,
+            "question": "新旧運用の切替判断基準(新運用が移行後の運用要件に合致しているかの確認。共通フレーム3.1.3.2(j)より)",
+            "answer": "記録なし(確認した範囲: tasks.json ESA-001〜003・README.md・manager-room-log.json)"
+          },
+          {
+            "n": 6,
+            "question": "旧運用データの保持方針(新旧比較や旧運用への復帰に備えたデータ保持。共通フレーム3.1.3.7より)",
+            "answer": "旧index.htmlの中身はapp.htmlとしてそのまま残し、git履歴にも残っている。廃止した「レポート帳」スプレッドシート自体を残すか消すかは記録なし(出典: tasks.json ESA-001/ESA-002、commit 4bc4085)"
+          },
+          {
+            "n": 7,
+            "question": "利用者への周知・教育計画(新システムの操作方法・業務手続きの教育内容。共通フレーム3.1.5.1〜3.1.5.3より)",
+            "answer": "利用者はユーザー本人のみ。使い方はchatgpt.htmlの手順1〜6(プロジェクト作成→レッスンブックのアップロード→プロンプトの貼り付け→始め方の2段階→レポートの記録)で案内。プロンプトを変えたときは、ChatGPTのプロジェクトへの貼り直しをユーザー作業として伝えている(ESA-003)(出典: chatgpt.html、tasks.json ESA-003のnextAction、manager-room-log.json 2026-11-22)"
+          },
+          {
+            "n": 8,
+            "question": "システム導入の責任分担(取得者・供給者どちらが導入作業の主体か。共通フレーム2.3.7・システム導入プロセスより)",
+            "answer": "Claude Code=実装・確認・commit/push・レッスン記録の書き込み。ユーザー=ChatGPT側の準備(プロジェクト作成、レッスンブック本体の用意とアップロード、プロンプトの貼り付け・設定値の書き換え)、Groq APIキーの取得と入力、レポートの貼り付け依頼、完了の判断。GitHub Pagesの有効化を誰が行ったかは記録なし(出典: chatgpt.html ①使い方の手順、app.html APIキー入力画面、tasks.json ESA-001〜003)"
+          }
+        ],
+        "status": "対応中",
+        "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: tasks.json ESA-001/002の改名・スプレッドシート廃止の記録",
+        "backfilledAt": "2026-12-30"
+      }
     },
     {
       "id": "REQ-PMG-001",
