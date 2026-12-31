@@ -1616,6 +1616,18 @@
           "recording": "self-reserve",
           "createdAt": "2026-11-15",
           "lastRecordedAt": null
+        },
+        {
+          "name": "報告・説明の練習ルーム",
+          "sessionId": "session_011sXeDk11oeSEduQFpE7ReC",
+          "purpose": "報告・説明の練習(RPR-001)の構築と、練習レポートの記録",
+          "repos": [
+            "report-practice",
+            "progress-tracker-dashboard"
+          ],
+          "recording": "on-the-spot",
+          "createdAt": "2026-12-31",
+          "lastRecordedAt": "2026-12-31"
         }
       ],
       "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。"

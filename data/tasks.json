@@ -17,7 +17,8 @@
     "English-Speaking-App",
     "PROMPT-MANAGER",
     "ai-lab",
-    "sn-check-knowledge"
+    "sn-check-knowledge",
+    "report-practice"
   ],
   "tasks": [
     {
@@ -12976,6 +12977,45 @@
           "summary": "夜の追加分: 同じ検索例の出力51,007→11,572バイト(絞り込みで5,725)。意味検索はこの環境で動作(約6.5秒、上位5件で約1.5KB。別ルームが通信許可を追加済み)。ダッシュボードの②〜⑦・課題管理表の件数変化なし、過去事例との比較タブにPTD2件、AI基本設定タブに反映、ページエラー0。sn-check-knowledge(PTD-177/178)の文字列形式の課題5件は、構想ルームの作業と重なるため未変換。"
         }
       ]
+    },
+    {
+      "id": "RPR-001",
+      "title": "報告・説明の練習(ChatGPT上司役)の仕組みを新規作成",
+      "task": "上司への報告・人への説明が伝わらない困りごとに対し、ChatGPTの音声会話で上司役に聞き返し・5観点講評・PREP法のお手本をしてもらい、レポートを記録・一覧で振り返る仕組みを作る",
+      "repo": "report-practice",
+      "category": "feature",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-284",
+          "title": "このルームからGitHubのリポジトリ作成が拒否された",
+          "content": "2026-12-31、gh api user/repos(非公開指定)でreport-practiceを作成しようとしたが、HTTP 403「Resource not accessible by integration」で拒否された。このセッションの GitHub 連携(アプリ)のトークンにリポジトリ作成の権限が無いことを示すメッセージ",
+          "createdAt": "2026-12-31",
+          "status": "未対応",
+          "resolution": "別の方法での再試行はしていない。ユーザーにGitHubでreport-practice(公開)を作成してもらい、その後このルームでpushする",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "auth-secret"
+          ]
+        }
+      ],
+      "nextAction": "ユーザー作業: GitHubでpublicリポジトリ report-practice を作成(空のまま)→このルームでpush・GitHub Pages有効化→ChatGPTのプロジェクトに指示文を貼って1回練習し、レポートを貼って記録→完了でよいか確認。",
+      "note": "マネージャールーム依頼(2026-12-31、ユーザー指示)。困りごと原文「コミュニケーション能力向上としてやりたい、上司に報告時や他の人に説明するときなどの話し方の練習、私の説明だと伝わらないことが多くて困っている」。【相談12/31 20:41:04】でユーザー選択: この案で進める/公開+伏せ字/report-practiceをClaude作成/両対応。",
+      "detail": "English-Speaking-Appの流れ(ChatGPT音声→レポート→JSON→一覧)を最小限でまねて、report-practiceの初版を作成(ローカルcommit e3291d6、未push)。index.html=使い方とChatGPT指示文(上司役は話し終わるまで口を挟まない・聞き返しは1回1つ最大3回・何度も確認しない・5観点各1〜3で講評・良かった点/直す点は各最大3件・PREP法のお手本で言い直し・レポートは固有名詞を伏せ字)、sessions.html=記録一覧と観点ごとの平均・1点の多い観点の集計、data/sessions.json=entrySchemaのみ(記録0件)、README.md。公開リポジトリのため伏せ字で記録し、記録前にClaudeが固有名詞を確認する方針。",
+      "output": "report-practice: index.html、sessions.html、data/sessions.json、README.md",
+      "checkHistory": [
+        {
+          "date": "2026-12-31",
+          "summary": "確認スクリプト(必須項目・指示文の要素・ファイルの有無)で実装前にNGを確認→実装後OK。PlaywrightでPC(1280px)とiPhone 13で、使い方ページのコピーボタン・記録一覧(0件の空表示/テスト用2件でカード2枚・平均点の集計)・横はみ出し無し・コンソールエラー0件を確認。rawReport内の<script>がエスケープされることも確認。GitHub Pages上の表示と実際の練習記録は未確認(リポジトリ未作成のため)"
+        }
+      ],
+      "updated": "2026-12-31"
     }
   ],
   "updatedAt": "2026-12-31"

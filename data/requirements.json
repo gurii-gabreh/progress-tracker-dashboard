@@ -6153,6 +6153,167 @@
         "status": "対応中",
         "note": "2026-12-19、構想ルームでdetailed-design-kickoffの手順で1〜4問を聞き取り確定。ユーザー要望「この土日で仮でもいいから作って動かしたい」を受け、5〜9問はClaude案で仮決め(ユーザー了承)。仮版(見るだけ版→保存版)を動かした後に5〜9問・デザイン設計・⑤テストを見直す。"
       }
+    },
+    {
+      "id": "REQ-RPR-001",
+      "repo": "report-practice",
+      "title": "報告・説明の練習(ChatGPT上司役)",
+      "status": "構築中",
+      "answers": [
+        {
+          "n": 1,
+          "question": "アプリ名(仮)",
+          "answer": "報告・説明の練習(リポジトリ report-practice、公開・GitHub Pages)"
+        },
+        {
+          "n": 2,
+          "question": "困っていること",
+          "answer": "上司への報告や他の人への説明が伝わらないことが多い(滑舌ではなく報告・説明の伝え方)"
+        },
+        {
+          "n": 3,
+          "question": "やり方",
+          "answer": "English-Speaking-Appと同じ流れ。ChatGPT音声で上司役→聞き返し→5観点(結論が先/理由/具体例・数字/言い直し/長さ)講評→PREP法のお手本→レポート→Claude Codeが記録→一覧で振り返り"
+        },
+        {
+          "n": 4,
+          "question": "対応端末",
+          "answer": "PC・iPhone両対応"
+        },
+        {
+          "n": 5,
+          "question": "費用",
+          "answer": "GitHub Pages(公開リポジトリは無料)とChatGPTの既存プランのみ"
+        },
+        {
+          "n": 6,
+          "question": "公開範囲",
+          "answer": "公開+伏せ字(会社名・人名・案件名・顧客名・金額は記録しない)"
+        }
+      ],
+      "approvedAt": "2026-12-31",
+      "note": "2026-12-31、マネージャールーム依頼(ユーザー指示)。【相談12/31 20:41:04】でユーザーが案・公開+伏せ字・リポジトリ名・両対応を選択。",
+      "pastCaseReviews": [
+        {
+          "id": "PCR-003",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-194",
+          "pastCaseSummary": "指示文を直してもChatGPTに貼り直さないと反映されず未完了で残った。「続けますか?」と何度も聞かれた",
+          "risk": "起きうる",
+          "countermeasure": "指示文を1回で決め、何度も確認しない指示を最初から入れる。貼る場所と手順を短く案内する",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "index.htmlに「続けますか?…と何度も確認しないで」・最大3回の聞き返し・①の3行の貼り方を確認スクリプトで確認",
+          "postCheckResult": "対策済み(内容)。ChatGPTへの貼り付けと実際の振る舞いは未確認(ユーザー作業)",
+          "postCheckedAt": "2026-12-31"
+        },
+        {
+          "id": "PCR-004",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-192",
+          "pastCaseSummary": "人向けの手順に始め方が抜けていた",
+          "risk": "起きうる",
+          "countermeasure": "指示文と人向けの使い方を同じページに並べ、手順を両方に書く",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "index.htmlの②毎回の練習と指示文■1の開始の合図「練習を始めます」が一致するか目視",
+          "postCheckResult": "対策済み: 両方に「練習を始めます」「終わり」「レポートを出して」を記載",
+          "postCheckedAt": "2026-12-31"
+        },
+        {
+          "id": "PCR-005",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-193",
+          "pastCaseSummary": "廃止した転記先が指示文に残った",
+          "risk": "起きうる",
+          "countermeasure": "指示文はレポート出力までにし、外部転記コマンドを入れない",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "指示文に転記・連携コマンドが無いことを目視",
+          "postCheckResult": "対策済み: 転記コマンド無し",
+          "postCheckedAt": "2026-12-31"
+        },
+        {
+          "id": "PCR-006",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-195",
+          "pastCaseSummary": "レポートの日付が実施日とずれた",
+          "risk": "起きうる",
+          "countermeasure": "日付が怪しいときは記録前にユーザーに確認、原文は書き換えない",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "指示文に「分からなければ不明、推測しない」、entrySchemaのdateに確認ルールを記載",
+          "postCheckResult": "対策済み(仕組み)。実際の記録時に運用する",
+          "postCheckedAt": "2026-12-31"
+        },
+        {
+          "id": "PCR-007",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-196",
+          "pastCaseSummary": "訂正がJSONの上限を超えた",
+          "risk": "起きうる",
+          "countermeasure": "直す点は最大3件と指示文で決め、超えた分は原文に残す",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "指示文の「最大3件」と確認スクリプトのfixPoints<=3チェック",
+          "postCheckResult": "対策済み",
+          "postCheckedAt": "2026-12-31"
+        },
+        {
+          "id": "PCR-008",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-134",
+          "pastCaseSummary": "公開リポジトリに個人情報を書いた",
+          "risk": "起きうる(報告内容は実際の仕事の話)",
+          "countermeasure": "ChatGPTが伏せ字で出力し、記録前にClaudeが固有名詞を確認(ユーザー選択: 公開+伏せ字)",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "指示文■4の伏せ字指示、README・sessions.jsonのdescriptionに記録しない情報を明記",
+          "postCheckResult": "対策済み(仕組み)。実際の記録時にClaudeが確認する",
+          "postCheckedAt": "2026-12-31"
+        },
+        {
+          "id": "PCR-009",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-176",
+          "pastCaseSummary": "記録経路を作ったが実際の記録実績が無かった",
+          "risk": "起きうる",
+          "countermeasure": "完成条件に実際に1回練習して記録・表示できたことを入れる",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "了承済み",
+          "postCheckMethod": "実際のレポート1件をsessions.jsonに記録しGitHub Pagesで表示",
+          "postCheckResult": "未確認(リポジトリ未作成・練習前)"
+        },
+        {
+          "id": "PCR-010",
+          "reviewedAt": "2026-12-31",
+          "taskId": "RPR-001",
+          "proposal": "ChatGPT上司役の指示文・5観点講評・sessions.json・sessions.html(English-Speaking-Appの流れを踏襲)",
+          "pastCaseId": "ISS-197",
+          "pastCaseSummary": "リポジトリ名の大文字小文字の違いでpush時に警告",
+          "risk": "起きうる",
+          "countermeasure": "リポジトリ名を最初に確定し表記をそろえる",
+          "userDecision": "この案で進める(【相談12/31 20:41:04】への回答)",
+          "status": "照合済み",
+          "postCheckMethod": "リポジトリ名report-practice(小文字)で統一",
+          "postCheckResult": "対策済み(名前確定)。push時に確認",
+          "postCheckedAt": "2026-12-31"
+        }
+      ]
     }
   ],
   "concerns": {
