@@ -1543,9 +1543,10 @@
           "repos": [
             "progress-tracker-dashboard"
           ],
-          "recording": "self-reserve",
+          "recording": "on-the-spot",
           "createdAt": "2026-12-30",
-          "lastRecordedAt": null
+          "lastRecordedAt": "2026-12-31",
+          "note": "2026-12-31、ユーザー選択「その場で記録にする」(このルームは最初の依頼で都度記録と決まっていたため)。"
         },
         {
           "name": "SN Check & Knowledge 構想ルーム",

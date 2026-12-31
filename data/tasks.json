@@ -12963,13 +12963,17 @@
       "title": "過去事例照合フェーズの導入(検索スクリプト・索引・開発仕様書タブ・ルール23・スキル)",
       "task": "①外部モデル不要の過去事例検索(scripts/knowledge/past_cases.py)②ナレッジ索引に課題・開発仕様書を追加③開発仕様書に「🔍 過去事例との比較」タブ(requirements.jsonのpastCaseReviews)④ルール23追記+past-case-reviewスキル⑤横断教訓をconcept-log・tech-stack-catalogへ。",
       "note": "2026-12-31、PTD-179の後埋め中のユーザー質問「これって、今の過去の問題点とかナレッジにまとまっていない感じ？要は、後々の開発で生かせる構造にしたい」→指示「一番は、開発するときに過去の事例と比較するフェーズを作り、その時の問題点を考慮しているかを考察できるようにしたい。だから、案が出てきたら、昔の問題と比較して問題ないかをする問い合わせとしてほしい、その後する場合は照らし合わせてほしい」「開発仕様書にも、課題管理表の下に過去事例との比較を作り、そこに比較した調査結果を一覧化する仕様にしたい」。選択: 対象=実装・改修・新規アプリの案(データ更新・文書修正だけは対象外)/順番=土台→ルール→教訓/保存先=requirements.json/画面=両対応/索引=数値を丸めて小さく/検索=キーワード検索+索引も続行。※最初のコミットc537845のメッセージ・コード内コメントでPTD-181と誤記(採番時に別ルームのPTD-181(servicenow-sub-agent、12/29)と重複)。コメントはPTD-182へ修正済み、コミットメッセージはmainの履歴のため書き換えていない。",
-      "detail": "①c537845/3b6f975: scripts/knowledge/past_cases.py新設(外部モデル不要のキーワード+アプリ/技術絞り込み検索。作業ルームではsearch_knowledge.pyの埋め込みモデルをHugging Faceの配信サーバーから読めないと判明したため)、build_vector_index.pyに課題1件ずつ・仕様書の回答1件ずつのチャンクと5桁丸めを追加、tech-stack-catalogにsearchKeywords、workflowトリガーにrequirements.json。②df37469: 開発仕様書に「🔍 過去事例との比較」タブ(課題管理表の次、両対応、閲覧専用)。データはrequirements.jsonのrequirements[].pastCaseReviews、形式はpastCaseReviewSchema。③25bb956: ルール23に過去事例照合を追記(文面はユーザー確認済み)、.claude/skills/past-case-review/SKILL.md新設、ai-config.json(ai.consultationFormat.pastCaseReview・web.seciModel.points・スキル一覧)に反映、past_cases.pyにconcerns(CN-xxx)も追加。",
+      "detail": "①c537845/3b6f975: scripts/knowledge/past_cases.py新設(外部モデル不要のキーワード+アプリ/技術絞り込み検索。作業ルームではsearch_knowledge.pyの埋め込みモデルをHugging Faceの配信サーバーから読めないと判明したため)、build_vector_index.pyに課題1件ずつ・仕様書の回答1件ずつのチャンクと5桁丸めを追加、tech-stack-catalogにsearchKeywords、workflowトリガーにrequirements.json。②df37469: 開発仕様書に「🔍 過去事例との比較」タブ(課題管理表の次、両対応、閲覧専用)。データはrequirements.jsonのrequirements[].pastCaseReviews、形式はpastCaseReviewSchema。③25bb956: ルール23に過去事例照合を追記(文面はユーザー確認済み)、.claude/skills/past-case-review/SKILL.md新設、ai-config.json(ai.consultationFormat.pastCaseReview・web.seciModel.points・スキル一覧)に反映、past_cases.pyにconcerns(CN-xxx)も追加。④92e9c30: past_cases.pyを2段階で読む仕様に(既定=ID・状態・分野|型・題名の一覧、--showで指定IDだけ全文、--domain/--type/--status/--limit、--full、--list-categories)。課題284件にdomains(分野=concept-logのカテゴリキー)・types(失敗の型)を付与(サブエージェント4並列で下書き、未付与0・定義外0を確認、内容は下書き扱い)。定義はrequirements.jsonのissueCategories。PTDのpastCaseReviewsにPCR-001/002を初記録。⑤1505dce: ルール22に「必要な分だけ読む(2段階で読む)」を追記(文面ユーザー確認済み)、ai-config(web.management.points・ai.management.stagedReading)に反映。型にenvironment・data-qualityを追加し、otherのみ35件のうち16件を振り分け直し。⑥f4ac133: past-case-reviewスキルの検索を3段階に(①意味検索search_knowledge.py→②past_cases.pyの一覧で漏れ確認→③--show)、ai-configの説明も更新。",
       "output": null,
-      "nextAction": "横断の教訓(GAS再デプロイ忘れ・文書とコードのずれ・main未反映・公開リポジトリの個人パス・自動テスト無し)をconcept-log・tech-stack-catalogへまとめる(着手前にユーザー確認)。ルール23の他リポジトリへの配布はPTD-063(CROSS_REPO_PAT失効)の解消待ち。",
+      "nextAction": "ユーザー確認待ち: ①sn-check-knowledgeの古い課題5件(PTD-177/178)を他と同じ形式に直すか ②vector-index.jsonのファイル分け・30MB通知(通知先は夜の日次ログで回答済み、実装は保留)・空白削減(約22→14MB) ③アプリ横断の教訓をconcept-log・tech-stack-catalogへまとめるか。他リポジトリへのルール22・23配布はPTD-063(CROSS_REPO_PAT失効)待ち。",
       "checkHistory": [
         {
           "date": "2026-12-31",
           "summary": "past_cases.py: 実装前は存在せず失敗→study-app課題20件・--tech gasで12アプリ79件・Task-WBS別名10件。索引: Actions生成(095608d)で課題289・仕様書807チャンク、15.0MB(丸め無しなら約24MB見込み)、丸め前後で上位10件の並び10/10一致、ISS-049の近傍にGEM・SPTの同種課題。タブ: 実装前0件→PC/iPhone 13幅で表示・詳細モーダル・0件時案内・横はみ出し無し・ページエラー0、既存工程の件数変化なし。ルール: AI基本設定にスキル・説明が表示。sync-claude-md.ymlはこのリポジトリのCLAUDE.mdを更新したが、他7リポジトリは401で未反映(PTD-063、11/23以降連続失敗)。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "夜の追加分: 同じ検索例の出力51,007→11,572バイト(絞り込みで5,725)。意味検索はこの環境で動作(約6.5秒、上位5件で約1.5KB。別ルームが通信許可を追加済み)。ダッシュボードの②〜⑦・課題管理表の件数変化なし、過去事例との比較タブにPTD2件、AI基本設定タブに反映、ページエラー0。sn-check-knowledge(PTD-177/178)の文字列形式の課題5件は、構想ルームの作業と重なるため未変換。"
         }
       ]
     }
