@@ -122,7 +122,7 @@ def chunks_from_tasks(data: dict) -> list[dict]:
 
 
 # ---- チャンク抽出: data/tasks.json の issues(課題管理表) ----
-# 2026-12-31追加(PTD-181、過去事例照合の土台)。課題は1件ずつ別チャンクにする
+# 2026-12-31追加(PTD-182、過去事例照合の土台)。課題は1件ずつ別チャンクにする
 # (埋め込みモデルは先頭128トークン程度しか見ないため、まとめると後ろの課題が検索に効かない)。
 def chunks_from_task_issues(data: dict) -> list[dict]:
     chunks = []
@@ -152,7 +152,7 @@ def chunks_from_task_issues(data: dict) -> list[dict]:
 
 
 # ---- チャンク抽出: data/requirements.json の②〜⑦と過去事例との比較 ----
-# 2026-12-31追加(PTD-181)。回答1件ずつを別チャンクにする(理由は上と同じ)。
+# 2026-12-31追加(PTD-182)。回答1件ずつを別チャンクにする(理由は上と同じ)。
 REQ_STAGES = ["basicDesign", "functionalRequirements", "detailedDesign", "designSpec", "test", "ops", "release"]
 
 
@@ -285,7 +285,7 @@ def embed_text(text: str) -> list[float]:
     return round_vector(vec.tolist())
 
 
-# 2026-12-31追加(PTD-181、ユーザー選択「数値を丸めて小さく」)。小数点以下5桁に丸めて
+# 2026-12-31追加(PTD-182、ユーザー選択「数値を丸めて小さく」)。小数点以下5桁に丸めて
 # vector-index.jsonのサイズを抑える(課題・仕様書の追加で約10MB→約24MBになる見込みだったため)。
 EMBED_DECIMALS = 5
 

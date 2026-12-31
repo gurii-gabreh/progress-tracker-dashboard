@@ -1,6 +1,6 @@
 {
   "schema": "tech stack catalog v1",
-  "description": "これまで管理対象リポジトリ群で実際に使用したシステム・プラットフォームの一覧(2026-11-02新設、ユーザー指示「開発資料にcloudflareのような今まで使用したシステム一覧を作っておきたい。こういうシステムが来たときはこれを使うみたいなことができる」)。基本設計(data/requirements.jsonのbasicDesignChecklist#3インフラ・基盤要件)の参照先として使う。searchKeywordsは過去事例照合(scripts/knowledge/past_cases.py --tech、past-case-reviewスキル)でその技術に関係する課題を探すためのキーワード(2026-12-31追加、PTD-181)。各システムの無料枠・条件は変化するため、verifiedAtとconfidence(official=公式ドキュメントで確認/secondary=二次情報のみ、公式未確認)を必ず付与し、古くなったら都度確認し直す。",
+  "description": "これまで管理対象リポジトリ群で実際に使用したシステム・プラットフォームの一覧(2026-11-02新設、ユーザー指示「開発資料にcloudflareのような今まで使用したシステム一覧を作っておきたい。こういうシステムが来たときはこれを使うみたいなことができる」)。基本設計(data/requirements.jsonのbasicDesignChecklist#3インフラ・基盤要件)の参照先として使う。searchKeywordsは過去事例照合(scripts/knowledge/past_cases.py --tech、past-case-reviewスキル)でその技術に関係する課題を探すためのキーワード(2026-12-31追加、PTD-182)。各システムの無料枠・条件は変化するため、verifiedAtとconfidence(official=公式ドキュメントで確認/secondary=二次情報のみ、公式未確認)を必ず付与し、古くなったら都度確認し直す。",
   "lastReviewedAt": "2026-11-02",
   "systems": [
     {
