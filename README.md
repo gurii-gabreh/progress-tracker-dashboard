@@ -610,6 +610,11 @@ WebSearchで調査するスケジュールRoutine。名前が紛らわしいの�
   似た失敗を確かめる(ユーザー指示「他の人の失敗談をもとに、AIの実装時も失敗した情報を考慮して実装してもらいたい」)。
   クラウドのClaude Codeセッションでは、検索モデルのダウンロードに`us.aws.cdn.hf.co`の許可が必要(Default環境に追加済み)。
   スクリプトは`HF_HUB_DISABLE_XET=1`を既定にしており、許可されていない`cas-server.xethub.hf.co`は使わない。
+- 【2026-12-31追加、PTD-182】過去事例照合用の`scripts/knowledge/past_cases.py`(外部モデル不要)。課題・開発仕様書・
+  教訓・陥りやすい問題・技術の懸念・各アプリのerror-logをアプリ名・技術名・キーワードで探す。**2段階で読む**: 既定は
+  ID・状態・カテゴリ・題名だけの一覧、全文は`--show ISS-049,CL-016`で必要なものだけ(検索結果をClaudeが読む量=クレジットを
+  抑えるため、ユーザー指示「データ構造を必要な分だけ読む仕様に変えたい」)。課題には分野(`domains`、concept-logと同じ分類)と
+  失敗の型(`types`)を付けてあり、`--domain`・`--type`・`--status`で絞れる。定義は`data/requirements.json`の`issueCategories`。
 
 **セットアップ(ユーザー側の作業)**: 不要。当初はGemini Embedding APIを使う設計だったが、
 外部AI企業のAPIキー登録が必要になる点をユーザーに事前確認せず進めていたことが判明したため、

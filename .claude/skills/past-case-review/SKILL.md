@@ -17,16 +17,23 @@ description: 実装・改修・新規アプリの案を出すときに使う。�
 
 ## 手順
 
-### 1. 検索する(外部モデル不要、どのルームでも動く)
+### 1. 検索する(外部モデル不要、2段階で読む)
+
+検索結果をClaudeが読む量がそのままクレジットになるため、全文を一度に読まない(2026-12-31追加、ユーザー指示「データ構造を必要な分だけ読む仕様に変えたい」)。
 
 ```bash
-python3 scripts/knowledge/past_cases.py --repo <アプリ> --tech <技術> --keyword <案の要点> --keyword <…> --error-logs
-python3 scripts/knowledge/past_cases.py --list-tech   # 技術の名前(gas, pages, cloudflare など)
+# 1段目: 一覧(ID・状態・分野|型・題名と、分野・型ごとの件数)だけ
+python3 scripts/knowledge/past_cases.py --repo <アプリ> --tech <技術> --keyword <案の要点> --error-logs
+# 多すぎるときは分野・型・状態で絞る(定義: --list-categories)
+python3 scripts/knowledge/past_cases.py --repo <アプリ> --type deploy,sync --status 未対応,保留
+# 2段目: 関係ありそうなIDだけ全文
+python3 scripts/knowledge/past_cases.py --show ISS-049,CL-016,CN-004
 ```
 
-- 「同じアプリの全課題」と「同じ技術の懸念・他アプリの課題」は、件数が多くても全件に目を通す(キーワード検索は言い回しの違いで見落とすため)。
-- キーワードは案の中身から2〜5語(例: 同期、上書き、再デプロイ、main、認証)。
-- 意味検索(`search_knowledge.py`)が使える環境なら補助として使ってよい(作業ルームでは埋め込みモデルを読み込めないことがある、2026-12-31確認)。
+- 1段目の一覧(同じアプリの課題、同じ技術の他アプリの課題)は、題名まで全件に目を通す(キーワードは言い回しの違いで見落とすため)。全文は案に関係しそうなものだけ`--show`で読む。
+- キーワードは案の中身から2〜5語(例: 同期、上書き、再デプロイ、main、認証)。案の性質が分かっていれば`--type`(例: GASの変更ならdeploy)で先に絞る。
+- `--full`は従来の詳しい一覧(対応内容つき)。通常は使わない。
+- 意味検索(`search_knowledge.py`、`--failures`で他人の失敗談)も補助として使ってよい。
 
 ### 2. 【過去事例照合】の表を作る
 
@@ -65,7 +72,7 @@ python3 scripts/knowledge/past_cases.py --list-tech   # 技術の名前(gas, pag
 
 ### 7. 新しい失敗が出たら
 
-実装中・実装後に新しい問題が見つかったら、課題管理表(tasks.jsonの該当タスクの`issues`)に登録する。複数のアプリで繰り返す型なら、concept-logの教訓・tech-stack-catalogの`concerns`への追記を提案する(勝手に追記しない)。
+実装中・実装後に新しい問題が見つかったら、課題管理表(tasks.jsonの該当タスクの`issues`)に登録する。登録するときは`domains`(分野)と`types`(失敗の型)も必ず付ける(定義はrequirements.jsonの`issueCategories`)。複数のアプリで繰り返す型なら、concept-logの教訓・tech-stack-catalogの`concerns`への追記を提案する(勝手に追記しない)。
 
 ## 関連
 

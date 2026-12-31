@@ -1716,7 +1716,39 @@
         "status": "対応中",
         "note": "2026-12-30、PTD-179(ユーザー指示「今までの実装記録から、各アプリの内容を埋めてほしい」)で実装記録から遡及作成。根拠はリポジトリのREADME・コード・workflow・git log、progress-tracker-dashboardのtasks.json・concept-log.json・ai-config.json等(各回答末尾の出典)。根拠のない項目は「記録なし」。実際の聞き取り・承認は経ていない(approvedAtは空のまま)。主な根拠: README冒頭のシート廃止注記・引き継ぎ事項、concept-log CL-065、tasks.json PTD-149/150/156",
         "backfilledAt": "2026-12-30"
-      }
+      },
+      "pastCaseReviews": [
+        {
+          "reviewedAt": "2026-12-31",
+          "taskId": "PTD-182",
+          "proposal": "ナレッジを必要な分だけ読む仕様: past_cases.pyの2段階読み(一覧→--showで全文)+課題へのカテゴリ付け(分野×型)",
+          "userDecision": "案A+案B、カテゴリは案ウ(分野=concept-logの分類と失敗の型の両方)で進める(【相談12/31 19:00:38】への回答)",
+          "status": "照合済み",
+          "postCheckedAt": "2026-12-31",
+          "id": "PCR-001",
+          "pastCaseId": "ISS-221",
+          "pastCaseSummary": "Knowledge-Dashboardの索引の説明(ai-config)と実際の動きが食い違ったまま放置された",
+          "risk": "起きうる(検索の使い方が変わる)",
+          "countermeasure": "README・past-case-reviewスキル・ai-configの説明を同じ変更で直す",
+          "postCheckMethod": "README・SKILL.mdに2段階読みと--domain/--type/--showの説明があるか確認",
+          "postCheckResult": "対策済み: README(ナレッジのベクトル検索の節)とSKILL.mdの手順1を更新。ai-configはルール22追記の確認後に反映"
+        },
+        {
+          "reviewedAt": "2026-12-31",
+          "taskId": "PTD-182",
+          "proposal": "ナレッジを必要な分だけ読む仕様: past_cases.pyの2段階読み(一覧→--showで全文)+課題へのカテゴリ付け(分野×型)",
+          "userDecision": "案A+案B、カテゴリは案ウ(分野=concept-logの分類と失敗の型の両方)で進める(【相談12/31 19:00:38】への回答)",
+          "status": "照合済み",
+          "postCheckedAt": "2026-12-31",
+          "id": "PCR-002",
+          "pastCaseId": "ルール29・34(JSONを分けすぎない・情報の置き場を増やさない)",
+          "pastCaseSummary": "正本を分けると読み書きのずれ・取りこぼしが起きやすい(tasks.jsonは少なくとも6ファイルと多くのルームが読む)",
+          "risk": "起きない(正本は分けず、各課題にdomains/types欄を足すだけ。定義はrequirements.jsonに置き、新しいファイルは作らない)",
+          "countermeasure": "案D(正本の分割)は選ばない",
+          "postCheckMethod": "新規ファイルが無いこと、ダッシュボードの課題管理表の件数が変わらないこと",
+          "postCheckResult": "対策済み: 新規ファイル無し。課題管理表はstudy-app20・kizashi33・PTD46件で変化なし、ページエラー0"
+        }
+      ]
     },
     {
       "id": "REQ-ARR-001",
@@ -6381,6 +6413,30 @@
       "照合済み",
       "見送り"
     ]
+  },
+  "issueCategories": {
+    "description": "課題(data/tasks.jsonの各タスクのissues)に付けるカテゴリの定義(2026-12-31追加、PTD-182。ユーザー指示「データ構造を必要な分だけ読む仕様に変えたい、カテゴリー分けとかでデータを分けられないか」→案ウ「分野と失敗の型の両方」を選択)。各課題にdomains(分野、0〜2個)とtypes(失敗の型、1〜3個)を配列で持たせ、scripts/knowledge/past_cases.pyの--domain/--typeで必要な分だけ読む。domainsはconcept-log.jsonのカテゴリキーと同じ(external-failuresは課題には使わない)。進め方・運用の問題などどの分野にも当てはまらない課題はdomainsを空配列にする。既存289件は2026-12-31にサブエージェントが下書きし、このルームで値の妥当性(未付与0・定義外の値0)を確認して登録した(内容の正しさは件ごとには未確認の下書き扱い)。新しい課題を登録するときは、必ずdomains・typesも付ける。",
+    "domains": {
+      "architecture": "設計・構成・データ構造・ファイル配置・処理の流れ",
+      "server": "ホスティング・インフラ・デプロイ基盤(GitHub Pages/Actions、GAS、Cloudflare等)",
+      "security": "認証・権限・トークン・秘密情報・個人情報・公開範囲",
+      "ai-llm": "AIモデル・LLM API・プロンプト・埋め込み",
+      "db": "データの保存・読み書き・同期・JSON/スプレッドシート/D1の中身",
+      "testing": "テスト・動作確認・検証方法"
+    },
+    "types": {
+      "deploy": "デプロイ・反映(GAS再デプロイ忘れ、Pages反映、mainに入っていない)",
+      "sync": "データ保存・同期(上書き、端末間同期、競合)",
+      "doc-drift": "文書とコードのずれ(README・ai-config・コメントと実態の食い違い)",
+      "auth-secret": "認証・権限・秘密情報",
+      "external-api": "外部API・AIモデル(モデル名、レート制限、仕様変更)",
+      "cost": "費用・無料枠",
+      "automation": "定期処理・自動化(Routine、GitHub Actions、トリガー)",
+      "ui": "画面・表示・iPhone",
+      "testing-gap": "テスト・確認不足",
+      "process": "進め方・運用ルール(確認なし実装、記録漏れ)",
+      "other": "どれにも当てはまらない"
+    }
   },
   "functionalRequirementsChecklist": {
     "description": "③機能要件タブ(2026-10-25追加、ユーザー指示「基本設計の下に機能要件のアイコン作ってそこに表示」)の聞き取り項目。要件定義・基本設計の既存項目で抜粋可能な内容(使用システム=基本設計#1、セキュリティ=要件定義#11、認証方法=要件定義#12、データ構造=基本設計#8、使用ケースから見える機能=要件定義#17)はここには含めない。要件定義・基本設計のどちらにも該当項目が無い内容だけをここに追加し、requirements[].functionalRequirements.answersへ記録する(basicDesignと同じ{n, question, answer}形式)。②基本設計の全項目入力が完了するまで、ダッシュボードの機能要件タブ自体は抜粋内容を表示しない(ユーザー指示「基本設計まで入力が完了したら、機能要件側のビューにも表示するようにして」)。",

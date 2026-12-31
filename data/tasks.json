@@ -242,7 +242,15 @@
                   "createdAt": "2026-08-22",
                   "status": "保留",
                   "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-                  "migratedFrom": "tasks.json issues(2026-11-22移行)"
+                  "migratedFrom": "tasks.json issues(2026-11-22移行)",
+                  "domains": [
+                    "server",
+                    "db"
+                  ],
+                  "types": [
+                    "sync",
+                    "automation"
+                  ]
                 }
               ],
               "checkHistory": [
@@ -261,7 +269,13 @@
               "createdAt": "記録なし",
               "status": "解決済み",
               "resolution": "gas/Code.gsにnormalizeKey()(NFKC正規化+チルダの表記統一)を追加し、findRowの比較をこれ経由にした。名前の文字列で照合する仕組みを作るときは、正規化するか、ID(タスクID列)で照合する。GASは2026-11-22に廃止済み。(出典: README.md 引き継ぎ事項10、gas/Code.gs normalizeKey()・findRow())",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "sync"
+              ]
             }
           ]
         },
@@ -291,7 +305,14 @@
               "createdAt": "2026-08-01",
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "server"
+              ],
+              "types": [
+                "automation",
+                "sync"
+              ]
             }
           ],
           "checkHistory": [
@@ -439,7 +460,13 @@
                   "createdAt": "2026-08-05",
                   "status": "解決済み",
                   "resolution": "同じrepoの全トップレベルタスクを対象に重複を確かめるよう修正。現在はシート連携自体を廃止済み(SHEET_RETIRED)。(出典: tasks.json PTD-018 detail・checkHistory)",
-                  "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+                  "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+                  "domains": [
+                    "db"
+                  ],
+                  "types": [
+                    "sync"
+                  ]
                 }
               ]
             }
@@ -455,7 +482,13 @@
           "createdAt": "2026-09-某日(PTD-038記録時点、正確な日付は未記録)",
           "status": "未対応",
           "resolution": "恒久対応なし(GASの仕様上の制約)。変更のたびに手動再デプロイが必要なことを作業者が認識しておく運用でカバーしている。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-050",
@@ -464,7 +497,14 @@
           "createdAt": "2026-09-某日(PTD-028/032記録時点、正確な日付は未記録)",
           "status": "未対応",
           "resolution": "他セッションのプロンプトを直接書き換えられないプラットフォーム制約のため、次にそのセッションが起動した際、または人が明示的に依頼した際に反映する必要がある。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "automation",
+            "doc-drift"
+          ]
         },
         {
           "id": "ISS-051",
@@ -473,7 +513,14 @@
           "createdAt": "2026-10-某日(PTD-067記録時点、正確な日付は未記録)",
           "status": "未対応",
           "resolution": "再試行で2回目は成功したため実害はなかったが、根本原因は未解決のまま。再発時はルール19記載の手動リレー手順を検討する。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "automation",
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-054",
@@ -482,7 +529,14 @@
           "createdAt": "2026-10-23",
           "status": "解決済み",
           "resolution": "GitHub Actionsのデプロイ履歴を確認し、最新コミットが正常にデプロイ済みであることを確認した上で、ブラウザのハードリフレッシュを案内して解消した。静的サイトの更新直後によくある事象として、今後も同様の報告があれば同じ手順で切り分ける。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy",
+            "ui"
+          ]
         },
         {
           "id": "ISS-055",
@@ -491,7 +545,11 @@
           "createdAt": "2026-10-23",
           "status": "解決済み",
           "resolution": "ResizeObserverでdevdocs-sticky-headの実高さを測定し、CSS変数--appdev-sticky-offsetへ反映することで、サイドメニューとアプリタイトル(devdocs-head)がその直下にずれなく固定されるよう修正した。固定px値ではなく実測値を使うことで、説明文の折返しで高さが変わっても追従する。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-057",
@@ -500,7 +558,11 @@
           "createdAt": "2026-09-27(concernReviewからの移行のため正確な発生日ではなく、要件定義シート記録日を便宜上使用)",
           "status": "解決済み",
           "resolution": "大きな実装・並行運用が必要な場合は事前に役割分担と調整方法を明確にする方針とし、worker-room方式の段階的廃止・サブエージェント/Codex連携への移行を決定した(ルール18)",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-056",
@@ -509,7 +571,11 @@
           "createdAt": "2026-09-27(concernReviewからの移行のため正確な発生日ではなく、要件定義シート記録日を便宜上使用)",
           "status": "解決済み",
           "resolution": "CLAUDE.mdルール18の方針転換(2026-09-06)により、CCR worker-room方式は段階的に廃止し、サブエージェント化・Codex連携(CCX-001)へ移行する方針とした。『実装作業をしているセッションはworker-role』という前提を明文化(CLAUDE.md最重要ルール)",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         }
       ]
     },
@@ -627,7 +693,13 @@
           "createdAt": "2026-08-13",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-052",
@@ -636,7 +708,13 @@
           "createdAt": "2026-09-某日(PTD-039記録時点、正確な日付は未記録)",
           "status": "未対応",
           "resolution": "usage-trackerの専用リポジトリ作成(UST-005)が完了した時点で、CLAUDE.mdの新設も忘れずに行う。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process"
+          ]
         }
       ],
       "output": "各リポジトリのCLAUDE.md(例: https://github.com/gurii-gabreh/kizashi/blob/main/CLAUDE.md )",
@@ -792,7 +870,15 @@
           "content": "音声認識モデルの配布サーバー cas-server.xethub.hf.co と us.aws.cdn.hf.co へのアクセスが、クラウド環境のネットワーク設定で拒否される(プロキシ応答403)。",
           "createdAt": "2026-12-29",
           "status": "未対応",
-          "resolution": "ユーザー選択で字幕を画像で読む方式に切替えて回避。字幕の無い動画(例: 7本目はテロップのみ)では話の中身を取れない。恒久対応にはネットワーク許可の追加が必要(要相談)。"
+          "resolution": "ユーザー選択で字幕を画像で読む方式に切替えて回避。字幕の無い動画(例: 7本目はテロップのみ)では話の中身を取れない。恒久対応にはネットワーク許可の追加が必要(要相談)。",
+          "domains": [
+            "server",
+            "ai-llm"
+          ],
+          "types": [
+            "external-api",
+            "other"
+          ]
         },
         {
           "id": "ISS-078",
@@ -800,7 +886,11 @@
           "content": "ユーザー指示で動画7本を削除しようとしたが、アップロード用フォルダが Operation not permitted で削除不可。",
           "createdAt": "2026-12-29",
           "status": "未対応",
-          "resolution": "別手段での削除は試していない。環境が片付けられるとファイルも消える。アプリ側に残るかは未確認。"
+          "resolution": "別手段での削除は試していない。環境が片付けられるとファイルも消える。アプリ側に残るかは未確認。",
+          "domains": [],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-079",
@@ -808,7 +898,11 @@
           "content": "7本目はテロップ(「なるほど」は言わない方がいい/とても失礼/社会で通用しない/3回連続「はい」も失礼)しかなく、なぜ失礼かの説明部分は字幕が無い。",
           "createdAt": "2026-12-29",
           "status": "未対応",
-          "resolution": "補足説明はテロップの範囲だけで記載。理由まで載せるには音声の文字起こしが必要。"
+          "resolution": "補足説明はテロップの範囲だけで記載。理由まで載せるには音声の文字起こしが必要。",
+          "domains": [],
+          "types": [
+            "other"
+          ]
         }
       ],
       "nextAction": "ユーザーから動画が届くたびに、動画1本=格言1件で tmp/daily-maxim/data/quotes.json に追加する(現在7件、目安30件)。daily-maximの公開リポジトリができたら tmp/daily-maxim の中身を移す。",
@@ -938,7 +1032,13 @@
           "createdAt": "2026-09-27(concernReviewからの移行のため正確な発生日ではなく、要件定義シート記録日を便宜上使用)",
           "status": "解決済み",
           "resolution": "2026-08-08、要件定義シートの仕組み自体を新設し、新規性の高い相談は実装前に聞き取り・要件定義を挟むようにした(CN-001のmitigationとして既に運用中)。kizashi自体は企画整理.mdという単一の要件文書を都度更新する運用により、後出し変更の影響範囲を1ファイルで追える状態を維持している",
-          "migratedFrom": "requirements.json issueLog(kizashi、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(kizashi、2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process"
+          ]
         }
       ]
     },
@@ -986,7 +1086,13 @@
               "createdAt": "2026-07-18",
               "status": "解決済み",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認) Kizashiコミット20ca9a3で地図データを国土数値情報A33から東京都建設局河川部データへ差し替え、A33コードの推測自体が不要になった。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "testing-gap"
+              ]
             }
           ],
           "output": "kizashi-app/prototype/data/tokyo_23wards_sabo_zones.geojson",
@@ -1037,7 +1143,14 @@
               "createdAt": "2026-08-15",
               "status": "保留",
               "resolution": "締切優先のためユーザー判断で保留(KIZ-014も保留)。今後の改修では、PoC(tools/jma-xml-poc)と本体実装を区別して状況を記録すること(出典: tasks.json KIZ-007 detail追記(2026-08-15)・KIZ-014 note、tools/jma-xml-poc/README.md)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "testing"
+              ],
+              "types": [
+                "testing-gap",
+                "doc-drift"
+              ]
             }
           ],
           "output": "kizashi-app/tools/jma-xml-poc/",
@@ -1157,7 +1270,14 @@
               "createdAt": "2026-08-08",
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "server"
+              ],
+              "types": [
+                "cost",
+                "testing-gap"
+              ]
             }
           ],
           "output": "kizashi-app/tools/d1-poc/",
@@ -1238,7 +1358,11 @@
               "createdAt": "2026-07-23",
               "status": "解決済み",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認) Kizashiコミットf84c76aで国土地理院タイルを自作の背景画像に置き換え、利用区分の判定自体が不要になった。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [],
+              "types": [
+                "process"
+              ]
             }
           ],
           "output": "",
@@ -1293,7 +1417,12 @@
           "createdAt": "2026-08-08",
           "status": "解決済み",
           "resolution": "マネージャールームがmainへfast-forwardマージ(a8d1095→1b0385c)し、各タスクの状態を実態に更新。やってはいけないこと: 実装をブランチに置いたままにする(mainへの反映まで行う、claude-core-rules.mdルール25)(出典: tasks.json KIZ-005 note・checkHistory 2026-08-08、KIZ-015 note)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "deploy",
+            "process"
+          ]
         }
       ]
     },
@@ -1319,7 +1448,15 @@
           "createdAt": "2026-08-01",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "deploy",
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-201",
@@ -1328,7 +1465,14 @@
           "createdAt": "2026-07-26",
           "status": "解決済み",
           "resolution": "サーバー側でPNG/JPEG/WebPのbase64だけを厳密な正規表現で許可し、画面側はcreateElementと.srcへの代入で画像を作るよう変更。やってはいけないこと: 利用者が入れた値をinnerHTMLの文字列に直接入れる、startsWith等のゆるい形式チェックで済ませる(PUTの修正APIも同じ検証を使っている)(出典: コミット33b1fc6、src/worker/routes/floorplans.js IMAGE_DATA_URL_PATTERN、tasks.json KIZ-015 checkHistory 2026-07-26)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret",
+            "ui"
+          ]
         },
         {
           "id": "ISS-202",
@@ -1337,7 +1481,13 @@
           "createdAt": "2026-07-26",
           "status": "解決済み",
           "resolution": "crypto.getRandomValues()に変更。やってはいけないこと: 鍵・トークンに相当する値をMath.random()で作る(出典: コミット33b1fc6、src/worker/lib/db.js generateRoomCode())",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-203",
@@ -1346,7 +1496,12 @@
           "createdAt": "2026-07-25",
           "status": "解決済み",
           "resolution": "getGeolocation()にブラウザ側timeoutとは別の自前のsetTimeout(3秒)を必ず入れ、取れなければ位置なしで共有を続ける。やってはいけないこと: ブラウザAPIのtimeoutオプションだけに頼る(出典: コミットa76cef2、src/public/app.js getGeolocation()、src/README.md「検証状況(2026-07-25)」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "external-api",
+            "ui"
+          ]
         },
         {
           "id": "ISS-204",
@@ -1355,7 +1510,15 @@
           "createdAt": "2026-08-01",
           "status": "保留",
           "resolution": "ローカルでは[ai]を一時的に外して他機能を検証する手順をwrangler.tomlのコメントに明記。実際の応答はwrangler dev --remoteか本番で確認する必要がある(確認した記録は無い)(出典: コミット2246e66、src/wrangler.toml [ai]コメント、src/README.md「検証状況(2026-08-01)」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "testing-gap",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-224",
@@ -1364,7 +1527,16 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: Kizashi kizashi-app/src/worker/index.js ROOM_ROUTE・routes/incidents.js、src/wrangler.toml 16行目、KIZ-027)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security",
+            "db"
+          ],
+          "types": [
+            "ui",
+            "doc-drift",
+            "deploy"
+          ]
         }
       ],
       "output": "kizashi-app/src/",
@@ -1409,7 +1581,13 @@
           "createdAt": "2026-08-15",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ],
       "output": "kizashi-app/submission/",
@@ -1443,7 +1621,12 @@
               "createdAt": "2026-08-30",
               "status": "対応中",
               "resolution": "manager-roomの棚卸しで「対応中」に修正。完了と言える根拠が無いため未完了のまま残している(出典: tasks.json KIZ-017 note(2026-08-30追記))",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "doc-drift",
+                "process"
+              ]
             }
           ]
         },
@@ -1615,7 +1798,13 @@
           "createdAt": "2026-08-08",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ],
       "output": "kizashi-app/prototype/data/tokyo_23wards_sabo_zones.geojson, kizashi-app/src/public/data/tokyo_23wards_sabo_zones.geojson",
@@ -1658,7 +1847,14 @@
           "createdAt": "2026-11-01",
           "status": "保留",
           "resolution": "記録はtech-stack-catalog.jsonの懸念欄のみ。対応の記録は無い(出典: data/tech-stack-catalog.json cloudflare-workers-d1-pages concerns)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "cost",
+            "auth-secret"
+          ]
         }
       ]
     },
@@ -1808,7 +2004,14 @@
                   "createdAt": "2026-08-02",
                   "status": "未対応",
                   "resolution": "未解決(SPT-003未着手)。存在しない場合は処理自体を作り直す必要があるかの判断が残っている。(出典: Code.gs autoCollect内コメント「実際の価格取得はPythonスクリプトが担当」、index.html commandModal、js/app.js _bindCommandModal、tasks.json SPT-002 detail・SPT-003)",
-                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+                  "domains": [
+                    "architecture"
+                  ],
+                  "types": [
+                    "automation",
+                    "ui"
+                  ]
                 }
               ]
             },
@@ -1839,7 +2042,13 @@
               "createdAt": "2026-08-02",
               "status": "未対応",
               "resolution": "未解決。外部処理の稼働確認(SPT-003)と価格履歴タブで2026-07-27以降のデータ有無の確認(SPT-004)がいずれも未着手。(出典: tasks.json SPT-001 checkHistory 2026-08-02・SPT-002 detail・SPT-003・SPT-004)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "automation"
+              ]
             }
           ]
         },
@@ -1882,7 +2091,13 @@
                   "createdAt": "2026-07-16",
                   "status": "対応中",
                   "resolution": "GASのスクリプトプロパティ(GEMINI_API_KEY)から読み込む方式に変更(commit 6fc996e、2026-08-02マージ)。本番のスクリプトプロパティ設定が済んでいるかは未確認(SPT-006)。やってはいけないこと: APIキーをCode.gsや他のファイルに書かない。(出典: commit 6fc996e、Code.gs 11〜16・27〜28行目、tasks.json SPT-006 steps)",
-                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+                  "domains": [
+                    "security"
+                  ],
+                  "types": [
+                    "auth-secret"
+                  ]
                 },
                 {
                   "id": "ISS-232",
@@ -1891,7 +2106,13 @@
                   "createdAt": "2026-08-02",
                   "status": "対応中",
                   "resolution": "SPT-006として手順を書き出しユーザーに依頼中(2026-08-30時点で実施済みか未確認)。tech-stack-catalog.jsonにもGAS共通の懸念として記載。(出典: tasks.json SPT-006 steps・note、tech-stack-catalog.json google-apps-script-sheets concerns)",
-                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+                  "domains": [
+                    "server"
+                  ],
+                  "types": [
+                    "deploy"
+                  ]
                 }
               ]
             }
@@ -1904,7 +2125,13 @@
               "createdAt": "2026-07-16",
               "status": "対応中",
               "resolution": "収集日時を日付単位に丸めて比較(_extractDateOnly)し、読み込み〜書き込みをLockServiceで排他(commit 200d968、PR #1で2026-08-02マージ)。ただし本番GASへの再デプロイ実施は未確認(SPT-006)で、既に溜まった重複行を整理した記録も無い。今後の改修でやってはいけないこと: 重複判定キーに秒単位の日時を戻さない。(出典: commit 200d968・45e4407、Code.gs savePricesToSheet/_extractDateOnly、tasks.json SPT-005 detail・SPT-006 note)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "sync"
+              ]
             },
             {
               "id": "ISS-226",
@@ -1913,7 +2140,15 @@
               "createdAt": "2026-07-16",
               "status": "対応中",
               "resolution": "店舗ページのチラシID(leaflets/ID)の集合が変わったかで判定する方式に変更(commit e1a158a、2026-08-02マージ)。本番GASへの反映は未確認(SPT-006)。やってはいけないこと: ページ上の日付文字列で更新判定しない。(出典: commit e1a158a、Code.gs checkChirashiUpdates内コメント、tasks.json SPT-005 detail)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture",
+                "ai-llm"
+              ],
+              "types": [
+                "automation",
+                "cost"
+              ]
             },
             {
               "id": "ISS-227",
@@ -1922,7 +2157,14 @@
               "createdAt": "2026-07-16",
               "status": "対応中",
               "resolution": "各Gemini呼び出しの直前(1枚目も含む)に65秒空けるよう変更(GEMINI_MIN_INTERVAL_MS、commit e1a158a)。本番反映は未確認(SPT-006)。間隔を短くする改修は制限超過のおそれがあるため避ける。(出典: commit e1a158a、Code.gs GEMINI_MIN_INTERVAL_MS・analyzeChirashiImages内コメント)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "ai-llm"
+              ],
+              "types": [
+                "external-api",
+                "cost"
+              ]
             },
             {
               "id": "ISS-229",
@@ -1931,7 +2173,12 @@
               "createdAt": "2026-08-02",
               "status": "解決済み",
               "resolution": "2026-08-02にPR #1を作成しmainへマージ(commit 45e4407、2026-08-30の棚卸しでマージ済みを確認)。CLAUDE.mdルール25(commit・pushで終わらせずmainへのマージまで行う)の対象。(出典: tasks.json SPT-005 detail・SPT-006 note、commit 45e4407)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "deploy",
+                "process"
+              ]
             }
           ]
         }
@@ -2021,7 +2268,16 @@
               "createdAt": "2026-07-29",
               "status": "解決済み",
               "resolution": "GAS側にgetMeasurementWindow/isWithinMeasurementWindowを追加し、日本時間の通し日数の偶奇で午前/午後を自動判定して時間帯外はAPIを呼ばない方式に変更。画面は同じ計算結果を表示するだけの読み取り専用にし、time_slotの送信を削除。やってはいけないこと: 画面に設定項目を置くだけで、GAS側の処理がそれを読んでいるか確かめずに完了とすること。画面とGASの判定ロジックは2か所に同じ計算があるので、変えるときは両方そろえること。(出典: tasks.json GEM-002 detail・GEM-003 detail、コミットb66cb39)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture",
+                "ai-llm"
+              ],
+              "types": [
+                "automation",
+                "cost",
+                "testing-gap"
+              ]
             }
           ]
         },
@@ -2042,7 +2298,13 @@
               "createdAt": "2026-07-30",
               "status": "解決済み",
               "resolution": "本人がGASエディタへmain最新のCode.gsを貼り付けて保存し、「デプロイを管理」から既存のWebアプリを新しいバージョンで更新した。仕組みとしての制約は残っている(tech-stack-catalog.jsonの懸念点にも記載)。やってはいけないこと: GAS側の変更をマージした時点で完了扱いにすること。本人の再デプロイと本番での動作確認までを1セットにする。(出典: tasks.json GEM-003 detail・note、GEM-001 checkHistory 2026-07-30、tech-stack-catalog.json google-apps-script-sheets concerns)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "server"
+              ],
+              "types": [
+                "deploy"
+              ]
             }
           ]
         }
@@ -2055,7 +2317,14 @@
           "createdAt": "2026-07-30",
           "status": "解決済み",
           "resolution": "デプロイ作業中の一時的なものと判断し、追加対応はしていない(07/31以降は正常に記録されていることを確認)。原因を確定させた記録は無い。(出典: tasks.json GEM-001 note・detail)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy",
+            "automation"
+          ]
         },
         {
           "id": "ISS-281",
@@ -2064,7 +2333,14 @@
           "createdAt": "2026-12-31",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。本番GASが最新のmainと同じかは未確認のため、直す前に本番の動作を確認する。(出典: gemini-monitor index.html・gas/Code.gs・README.md)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "doc-drift",
+            "ui"
+          ]
         }
       ],
       "goal": "測定時間帯の日替わり自動切り替えを実施"
@@ -2092,7 +2368,12 @@
           "createdAt": "2026-08-01",
           "status": "解決済み",
           "resolution": "08-03に原因を調べたうえで、計測ログを直接確認して依頼に対応し完了。Routine側の再発防止策は、このタスクの記録には書かれていない。(出典: tasks.json GEM-004 note・detail・checkHistory 2026-08-03)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "automation",
+            "process"
+          ]
         }
       ],
       "checkHistory": [
@@ -2440,7 +2721,11 @@
               "createdAt": "2026-08-11",
               "status": "未対応",
               "resolution": "",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [],
+              "types": [
+                "process"
+              ]
             }
           ]
         }
@@ -2501,7 +2786,15 @@
               "createdAt": "2026-08-01",
               "status": "解決済み",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認) KND-007でGAS(gas/update-spreadsheets.gs)による一覧の自動更新を実装済み(PR #2マージ済み)。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "architecture",
+                "db"
+              ],
+              "types": [
+                "automation",
+                "sync"
+              ]
             },
             {
               "id": "ISS-188",
@@ -2510,7 +2803,11 @@
               "createdAt": "2026-09-12",
               "status": "解決済み",
               "resolution": "640px以下ではトグルボタンを押したときだけ出るドロップダウンに変更(Playwrightで確認)。このときの専用タスクはtasks.jsonに無いため、一覧ダッシュボードのタスクに紐付けた。(出典: commit 033804b)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "ui"
+              ]
             },
             {
               "id": "ISS-189",
@@ -2519,7 +2816,11 @@
               "createdAt": "2026-09-12",
               "status": "未対応",
               "resolution": "その後の対応の記録なし(所有者列の非表示と横スクロールは2026-08-13からのもの)。(出典: commit 033804b 本文「スプレッドシート一覧タブのテーブル(6列)が…あえて手を付けていない」、dashboard.html @media(max-width:640px))",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "ui"
+              ]
             },
             {
               "id": "ISS-190",
@@ -2528,7 +2829,11 @@
               "createdAt": "2026-08-13",
               "status": "解決済み",
               "resolution": "グループ表示を廃止してフラットな表に、カテゴリチップも削除(検索・並び替えは残す)。(出典: commit d629f5b・7e78cc0)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "ui"
+              ]
             }
           ],
           "output": "https://github.com/gurii-gabreh/Knowledge-Dashboard (dashboard.html, data/spreadsheets.json)",
@@ -2613,7 +2918,14 @@
               "createdAt": "2026-08-09",
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "architecture",
+                "db"
+              ],
+              "types": [
+                "other"
+              ]
             },
             {
               "id": "ISS-183",
@@ -2622,7 +2934,14 @@
               "createdAt": "記録なし(形式が変わったのはtasks.jsonのissues移行日の2026-11-22)",
               "status": "未対応",
               "resolution": "対応の記録なし。上流(progress-tracker-dashboard)のJSON形式を変えるときは、それを読む側(このスクリプト)も合わせて直す必要がある。(出典: scripts/generate-knowledge-index.js hasKnowledge、progress-tracker-dashboard data/tasks.json(issuesは配列、migratedFrom『2026-11-22移行』)、ローカルでのnode再現)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "automation",
+                "testing-gap"
+              ]
             },
             {
               "id": "ISS-221",
@@ -2631,7 +2950,14 @@
               "createdAt": "2026-12-30",
               "status": "未対応",
               "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。直す際はdebug-root-causeスキルで原因を確定してから。(出典: Knowledge-Dashboard origin/main scripts/generate-knowledge-index.js 25行目、git log -- data/knowledge-index.json、ISS-014)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "automation",
+                "doc-drift"
+              ]
             }
           ],
           "output": "https://raw.githubusercontent.com/gurii-gabreh/Knowledge-Dashboard/main/data/knowledge-index.json (他のClaude Codeセッションが直接fetch可能)",
@@ -2671,7 +2997,14 @@
               "createdAt": "2026-08-09",
               "status": "解決済み",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認) KND-007でGASによるdata/spreadsheets.jsonの自動更新を実装済み(PR #2マージ済み)。【2026-12-30 PTD-179で状態を記録に合わせて更新(ユーザー了承)】",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "automation",
+                "sync"
+              ]
             },
             {
               "id": "ISS-182",
@@ -2680,7 +3013,15 @@
               "createdAt": "記録なし(最後の更新は2026-08-09)",
               "status": "未対応",
               "resolution": "対応の記録なし。ai-config.jsonのjsonDataIndexには「GitHub Actionsで毎日自動更新」と書かれたままで実態と食い違う。(出典: git log origin/main -- data/knowledge-index.json(91907c8のみ)、git ls-tree origin/claude/spreadsheet-list-dashboard-te7yvs、data/knowledge-index.json generatedAt・counts、ai-config.json web.jsonDataIndex.repos[2]、https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "server",
+                "db"
+              ],
+              "types": [
+                "automation",
+                "doc-drift"
+              ]
             }
           ],
           "output": "https://github.com/gurii-gabreh/Knowledge-Dashboard/blob/main/.github/workflows/update-knowledge-index.yml",
@@ -2733,7 +3074,15 @@
               "createdAt": "2026-08-10",
               "status": "解決済み",
               "resolution": "一覧データを実行時にfetchする方式に統一(PR #3)。やってはいけないこと: 自動更新されるJSONのコピーをHTMLへ埋め込まない。(出典: tasks.json KND-007 checkHistory(2026-08-10)、commit 573bc61)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture",
+                "db"
+              ],
+              "types": [
+                "sync",
+                "ui"
+              ]
             },
             {
               "id": "ISS-185",
@@ -2742,7 +3091,11 @@
               "createdAt": "2026-08-10",
               "status": "解決済み",
               "resolution": "ユーザーへ訂正済み。ブランチを明示して確認する。根本原因(既定ブランチのズレ)はISS-014として保留のまま。(出典: tasks.json KND-007 checkHistory(2026-08-10、3件目))",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "process"
+              ]
             },
             {
               "id": "ISS-191",
@@ -2751,7 +3104,13 @@
               "createdAt": "記録なし(食い違いが生じたのは2026-08-10のcommit 573bc61以降)",
               "status": "未対応",
               "resolution": "対応の記録なし。(出典: README.md「構成」「デプロイ手順」末尾、commit 573bc61、dashboard.html loadSpreadsheetsData)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture"
+              ],
+              "types": [
+                "doc-drift"
+              ]
             }
           ]
         },
@@ -2773,7 +3132,13 @@
               "createdAt": "2026-08-13",
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [
+                "server"
+              ],
+              "types": [
+                "deploy"
+              ]
             },
             {
               "id": "ISS-180",
@@ -2782,7 +3147,16 @@
               "createdAt": "2026-08-13",
               "status": "解決済み",
               "resolution": "GitHub Actions経由のPagesデプロイ(deploy-pages.yml)を追加し、ユーザーがPages SourceをGitHub Actionsへ切替。やってはいけないこと: 発見した設定のズレを返答待ちのまま放置しない。(出典: tasks.json KND-008 detail・note・checkHistory、commit ce288b8)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "server",
+                "security"
+              ],
+              "types": [
+                "deploy",
+                "auth-secret",
+                "process"
+              ]
             },
             {
               "id": "ISS-181",
@@ -2791,7 +3165,14 @@
               "createdAt": "2026-08-13",
               "status": "解決済み",
               "resolution": "index.htmlとdashboard.htmlの両方を同じ内容で公開するよう修正。やってはいけないこと: 他アプリが参照しているファイル名(dashboard.html)を変えない・消さない。(出典: tasks.json KND-008 checkHistory(3件目)、commit 93c3cc0、deploy-pages.yml「Prepare site」、progress-tracker-dashboard dashboard.html 3914行付近のコメント)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "server"
+              ],
+              "types": [
+                "deploy",
+                "ui"
+              ]
             },
             {
               "id": "ISS-184",
@@ -2800,7 +3181,14 @@
               "createdAt": "2026-09-05",
               "status": "未対応",
               "resolution": "対応の記録なし。作業前に git branch -a でmainかどうかを確かめる必要がある。(出典: git log origin/claude/spreadsheet-list-dashboard-te7yvs(c827712・51be29a)、git ls-tree origin/main(.claude無し))",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture"
+              ],
+              "types": [
+                "deploy",
+                "process"
+              ]
             },
             {
               "id": "ISS-187",
@@ -2809,7 +3197,11 @@
               "createdAt": "2026-08-13",
               "status": "解決済み",
               "resolution": "CCR上の作業ルームセッションを新設し、以後は実装を依頼する運用に。やってはいけないこと: マネージャールームが自分でコードを書く。(出典: progress-tracker-dashboard CLAUDE.md「このリポジトリ固有の補足」・README.md 65行目、commit ce288b8)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "process"
+              ]
             },
             {
               "id": "ISS-222",
@@ -2818,7 +3210,11 @@
               "createdAt": "2026-12-30",
               "status": "未対応",
               "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: Knowledge-Dashboardのブランチ比較、ISS-014)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "deploy"
+              ]
             }
           ],
           "output": "https://github.com/gurii-gabreh/Knowledge-Dashboard/blob/main/.github/workflows/deploy-pages.yml",
@@ -2848,7 +3244,11 @@
           "createdAt": "2026-08-08",
           "status": "解決済み",
           "resolution": "マネージャールームが追認し、本来の目的をKND-005・KND-006として仕切り直して2026-08-10に完了。(出典: tasks.json KND-001 detail・note・checkHistory)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         }
       ]
     },
@@ -2888,7 +3288,13 @@
           "createdAt": "2026-07-23",
           "status": "解決済み",
           "resolution": "resolveAnswerIndex()で表記ゆれを吸収してから判定するよう修正(その後ア〜エ表記・10択にも対応)。2026-08-22に一括インポート機能自体を撤去済み。やってはいけないこと: 見つからない値を黙って先頭の選択肢へ置き換えるような処理。(出典: commit 58b701e・8ace7d1・0602eaa・e9ab15c、tasks.json STU-001 detail)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-123",
@@ -2897,7 +3303,14 @@
           "createdAt": "2026-08-22",
           "status": "解決済み",
           "resolution": "全列で先頭アポストロフィを除去し、列の読み込みを見出し名基準に変更した。同日、一括インポート機能自体を撤去済み(問題追加はClaude依頼に一本化)。(出典: commit 0b0d375・f5679e0・e9ab15c)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "ui",
+            "other"
+          ]
         }
       ],
       "output": "gurii-gabreh/study-app (index.html: extractImageUrl/renderQuestionImage/parseBulkQuizRows)",
@@ -2932,7 +3345,14 @@
           "createdAt": "2026-08-10",
           "status": "解決済み",
           "resolution": "原因を直さず、作業ルーム(Claude自身)が画像を直接読む方式へ切り替えて回避。SKILL.mdは旧方式を「復活させない」と明記している。(出典: コミット48e1fe7、TEX-001 content、3b51ac8(README 7章)、SKILL.md冒頭。createdAtは記録上の初出(コミット日))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "external-api",
+            "automation"
+          ]
         },
         {
           "id": "ISS-269",
@@ -2941,7 +3361,13 @@
           "createdAt": "2026-08-09",
           "status": "解決済み",
           "resolution": "2026-08-24の方針転換で、認証情報を使わずGoogle_Drive MCPと既存の共有権限で新規シートへ直接書く方式にして解消。認証情報をチャットに貼らせる運用にはしていない。(出典: TEX-001 note・checkHistory 2026-08-09/2026-08-24、48e1fe7 claude_pipeline/README.md「申し送り」)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-270",
@@ -2950,7 +3376,12 @@
           "createdAt": "2026-08-10",
           "status": "解決済み",
           "resolution": "ユーザー指示でmanager-roomが直接対応し、正しいURLでPR #1を作成・マージ。今後この repo への依頼は必ずhttps://github.com/gurii-gabreh/Text-Extraction(大文字)を使うこと。(出典: TEX-001 note[2026-08-10・重要]・checkHistory 2026-08-10)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "process",
+            "other"
+          ]
         },
         {
           "id": "ISS-271",
@@ -2959,7 +3390,12 @@
           "createdAt": "2026-08-10",
           "status": "解決済み",
           "resolution": "ユーザー指示でアーカイブ(強制停止)し、別セッションへ「早めに最初のコミットを出す・詰まったら報告する」と明記して再依頼した。(出典: TEX-001 checkHistory 2026-08-10(1・2件目))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "process",
+            "automation"
+          ]
         },
         {
           "id": "ISS-272",
@@ -2968,7 +3404,15 @@
           "createdAt": "2026-08-24",
           "status": "解決済み",
           "resolution": "2026-08-24に破棄、2026-09-03に削除。SKILL.mdで「復活させない」と明記。中継(GAS)を挟まず新規シートへ直接書く方式に統一。(出典: TEX-001 note 2026-08-24、コミットf0e9d74・bc3aa7e、SKILL.md冒頭、48e1fe7 gas/Code.gs OUTPUT_JSON_URL、git branch -a)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "sync",
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-273",
@@ -2977,7 +3421,13 @@
           "createdAt": "2026-08-10",
           "status": "解決済み",
           "resolution": "ファイル名の時刻順で前後の画像を確認し、選択肢ア〜エが完全一致すれば統合する規則を作った(Python版はcd43fbe、現行はSKILL.md Step3)。フォルダごとのパターンを決め打ちせず、全画像を確認すること。(出典: コミットcd43fbe(別ブランチ)、SKILL.md Step3、TEX-001 detail)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-274",
@@ -2986,7 +3436,13 @@
           "createdAt": "2026-09-04",
           "status": "未対応",
           "resolution": "失敗理由付きでシートに記載し件数に含めた(黙って落とさない)。再撮影・再処理の記録は無い。(出典: TEX-001 detail・checkHistory 2026-09-04)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "output": "https://docs.google.com/spreadsheets/d/179gs7MMkcz1pKAL_dbM5Sn6yIOi4rNTWmfcAoPALly8/edit?usp=drivesdk",
@@ -3073,7 +3529,14 @@
           "createdAt": "2026-08-13",
           "status": "解決済み",
           "resolution": "環境変数TEXT_EXTRACTION_CONFIG_JSON・GOOGLE_SERVICE_ACCOUNT_JSONがあればそちらを使うよう改修(別ブランチ。既定ブランチには入っていない)。その後、旧Python方式自体を使わなくなった。(出典: コミット668128a・25ca290(origin/claude/attachment-based-collection-uuax8w))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy",
+            "automation"
+          ]
         },
         {
           "id": "ISS-276",
@@ -3082,7 +3545,13 @@
           "createdAt": "2026-09-03",
           "status": "未対応",
           "resolution": "記録なし(統合・不要判断のどちらも記録が無い)。今後の改修ではどのブランチが正本かを先に確かめること。(出典: git log --graph --all、git branch -a、コミット3b51ac8、TEX-002 note 2026-09-03。createdAtは分岐側の最終コミット日)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "deploy",
+            "process",
+            "doc-drift"
+          ]
         },
         {
           "id": "ISS-279",
@@ -3091,7 +3560,14 @@
           "createdAt": "2026-10-02",
           "status": "解決済み",
           "resolution": "study-appのexam-question-import Part Aが代替するため、tex-image-extractionはsuperseded扱い。ユーザー指示でSKILL.mdは削除せず残し、ai-config.jsonの登録も残したままダッシュボードの一覧からだけ外した。TEX-002の扱い(status・nextAction)を更新した記録は無い。(出典: ai-config.json ai.customSkills.registry(tex-image-extraction statusNote)、manager-room-log.json「tex-image-extractionの非推奨化」、TEX-002 nextAction・updated 2026-09-03)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process",
+            "doc-drift"
+          ]
         }
       ],
       "output": "",
@@ -3147,7 +3623,15 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "fileIdと順番の対応表(manifest)と処理済み台帳(ledger)を使うPythonスクリプトで一括変換し、並び順は開始前に確定する。切り抜きは16色に減色して約7〜8割軽量化してから読み直して確認する。(出典: SKILL.md Step4・Practical notes(96d6537、2026-09-05)、TEX-003 detail)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "ai-llm"
+          ],
+          "types": [
+            "other",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-278",
@@ -3156,7 +3640,11 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "ツールを読み込み直し、失敗した呼び出しだけやり直す。バッチ全体を最初からやり直さないこと。(出典: SKILL.md Practical notes(96d6537))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "external-api"
+          ]
         }
       ],
       "output": "https://docs.google.com/spreadsheets/d/1vwg8YHRpwwU7UP_5Hslyio6yAvMBzdugijytURRTrrA/edit?usp=drivesdk",
@@ -3207,7 +3695,14 @@
           "createdAt": "2026-08-11",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "automation",
+            "process"
+          ]
         }
       ],
       "output": "",
@@ -3333,7 +3828,14 @@
           "createdAt": "2026-08-11",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "automation",
+            "process"
+          ]
         }
       ],
       "output": "",
@@ -3394,7 +3896,13 @@
           "createdAt": "2026-08-11",
           "status": "解決済み",
           "resolution": "バーを横スクロールできるようにした(overflow-x: auto)。携帯幅では後にハンバーガーメニュー化(CL-022)。タブを増やすときは、PC幅・携帯幅の両方ではみ出さないかを確かめる。(出典: tasks.json PTD-033 detail・checkHistory)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "output": "",
@@ -3779,7 +4287,15 @@
           "createdAt": "2026-08-11",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "server",
+            "db"
+          ],
+          "types": [
+            "deploy",
+            "sync"
+          ]
         }
       ],
       "completedItems": [
@@ -3839,7 +4355,14 @@
               "createdAt": "2026-08-13",
               "status": "解決済み",
               "resolution": "親の遅延は、子タスクの中で最も大きい遅延日数をそのまま引き継ぐ方式にした(computeNode)。やってはいけないこと: 親の遅延を集計後の日付から計算し直す。(出典: index.html computeNodeのコメント、tasks.json SSC-001 detail、コミットb1bc6bc)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture"
+              ],
+              "types": [
+                "ui",
+                "other"
+              ]
             },
             {
               "id": "ISS-243",
@@ -3848,7 +4371,11 @@
               "createdAt": "2026-08-19",
               "status": "解決済み",
               "resolution": "640px以下では列の固定を外し、表全体を横スクロールできるようにした。390px幅でPlaywright確認済み。(出典: コミットc8b3b6c、index.html @media (max-width:640px))",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "ui"
+              ]
             },
             {
               "id": "ISS-244",
@@ -3857,7 +4384,11 @@
               "createdAt": "2026-09-03",
               "status": "解決済み",
               "resolution": "表の枠(.board)にmax-height:72vhを指定し、枠の中でスクロールするようにした。あわせて月の見出し行を追加。注意: 見出しを固定するには、スクロールする枠に高さの上限が必要。(出典: コミットe056ff5、index.html .board)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [],
+              "types": [
+                "ui"
+              ]
             },
             {
               "id": "ISS-283",
@@ -3866,7 +4397,13 @@
               "createdAt": "2026-12-31",
               "status": "未対応",
               "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: data/ai-config.json、data/health-checks.json、tasks.json SSC-001/002、Task-WBS ba3fb78)",
-              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "doc-drift"
+              ]
             }
           ]
         },
@@ -3907,7 +4444,14 @@
           "createdAt": "2026-08-23",
           "status": "保留",
           "resolution": "データ側で必ず日付を入れる運用で回避している(日付が未定なら開始日+7日などの暫定値)。PTD側のルール28に「既知のバグ」として明記。コードの修正記録は無い。やってはいけないこと: plannedEnd・startにnullを入れる。(出典: コミット62597e1・9019c23・78ab8a3、tasks.json SSC-001 checkHistory(2026-10-04)、docs/claude-core-rules-detail.md ルール28の2026-10-17変更、.claude/skills/room-records/SKILL.md)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "ui",
+            "other"
+          ]
         },
         {
           "id": "ISS-242",
@@ -3916,7 +4460,13 @@
           "createdAt": "2026-08-23",
           "status": "解決済み",
           "resolution": "リポジトリ全体(.git・.githubを除く)をrsyncでコピーする方式に変更した。やってはいけないこと: 公開するファイルを1つずつ列挙する(新しいファイルの追加時に漏れる)。workflowの成功だけで公開できたと判断しない。(出典: コミットefd0b36・62597e1、.github/workflows/deploy-pages.yml)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-246",
@@ -3925,7 +4475,15 @@
           "createdAt": "2026-10-04",
           "status": "解決済み",
           "resolution": "PTDの未完了29件で作り直し、存在しない・完了済みの項目を削除(9019c23)。再発防止として、PTDの毎晩の定期処理に差分チェックを組み込み(2026-10-05追記)、health-checks.jsonで監視。やってはいけないこと: 手作業の更新に頼る。(出典: コミット9019c23、tasks.json SSC-001 checkHistory(2026-10-04)、manager-room-log.json 2026-10-04、docs/claude-core-rules-detail.md ルール28の2026-10-05追記、health-checks.json task-wbs-sync)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "process",
+            "sync",
+            "automation"
+          ]
         },
         {
           "id": "ISS-247",
@@ -3934,7 +4492,14 @@
           "createdAt": "2026-10-17",
           "status": "解決済み",
           "resolution": "PTDの全タスク(状態を問わず、子タスク含む)と突き合わせる方式に変更し、143件を追加(78ab8a3)。完了・中止も削除せずstatus:完了で残す。削除はPTD側からタスクが消えた場合のみ。やってはいけないこと: 完了したタスクを削除する、子タスクを比較対象から外す。(出典: コミット78ab8a3、manager-room-log.json 2026-10-17、docs/claude-core-rules-detail.md ルール28の2026-10-17変更)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db",
+            "architecture"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-248",
@@ -3943,7 +4508,14 @@
           "createdAt": "2026-10-17",
           "status": "保留",
           "resolution": "どちらも実データを確認して問題なしと判断し、データは変更しなかった。差分検出の処理そのものを直した記録は無い。注意: 差分チェックで出た「削除候補」をそのまま削除しない(実データで確認してから)。(出典: manager-room-log.json 2026-10-17・2026-11-09)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db",
+            "testing"
+          ],
+          "types": [
+            "sync"
+          ]
         }
       ]
     },
@@ -3965,7 +4537,11 @@
           "createdAt": "2026-08-14",
           "status": "解決済み",
           "resolution": ".appのflexを外して通常のブロック要素に戻した。やってはいけないこと: display:flexの親の直下にposition:stickyの要素を置く(index.htmlにも理由のコメントあり)(出典: コミット3fb7251、src/public/index.html .appのコメント、tasks.json KIZ-029)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-208",
@@ -3974,7 +4550,11 @@
           "createdAt": "2026-08-14",
           "status": "解決済み",
           "resolution": "タブ切替時にwindow.scrollTo(0,0)を追加(出典: コミット3fb7251、src/public/app.js initTabs()、tasks.json KIZ-029)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ]
     },
@@ -3996,7 +4576,11 @@
           "createdAt": "2026-08-14",
           "status": "解決済み",
           "resolution": "自由記述の質問に「文字で修正する」を追加し、書き起こしを直接編集して確定できるようにした(性別はボタン選択式のため対象外)(出典: コミット11a4738、src/public/voiceIntake.js、tasks.json KIZ-030)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ]
     },
@@ -4018,7 +4602,15 @@
           "createdAt": "2026-08-14",
           "status": "解決済み",
           "resolution": "2026-08-15、ユーザーが鍵を生成して設定・再デプロイし、本番で保存成功を確認。やってはいけないこと: デプロイ手順からsecret(秘密の設定値)の設定を省く。新しいsecretを足したら手順書にも必ず入れる(出典: tasks.json KIZ-031・KIZ-027、src/worker/lib/crypto.js getKey()、src/.dev.vars.example)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security",
+            "server"
+          ],
+          "types": [
+            "deploy",
+            "auth-secret"
+          ]
         }
       ]
     },
@@ -4039,7 +4631,11 @@
           "createdAt": "2026-08-15",
           "status": "解決済み",
           "resolution": "#mapにposition:relativeを1行追加。ユーザーの本番スクショで再現・確認後に修正し、再デプロイ後に本人確認済み(出典: コミット901ea5d、tasks.json KIZ-032)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ]
     },
@@ -4060,7 +4656,14 @@
           "createdAt": "2026-08-15",
           "status": "解決済み",
           "resolution": "PUT /api/rooms/:code/floorplans/:id を追加(incident_idも条件に入れ、他ルームのidは404)。既存画像をキャンバスの背景に読み込んで上書きできるようにした(出典: コミット1feadc3、src/worker/routes/floorplans.js handleUpdateFloorplan()、tasks.json KIZ-033)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui",
+            "other"
+          ]
         }
       ]
     },
@@ -4081,7 +4684,13 @@
           "createdAt": "2026-08-15",
           "status": "解決済み",
           "resolution": "ネット検索で確認し正しい番号に修正、受付時間も表示(af07677)。番号は今後変わり得るため、長く使う場合は各窓口の公式サイトで定期的に再確認が必要(定期確認の仕組みは記録なし)。やってはいけないこと: 電話番号等の安全に関わる情報を確認せず記憶で書く(出典: コミットaf07677、src/worker/lib/crisisResponse.js冒頭コメント、src/README.md「傾聴AIチャット」、tasks.json KIZ-034)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ]
     },
@@ -4101,7 +4710,12 @@
           "createdAt": "2026-08-15",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "doc-drift",
+            "process"
+          ]
         }
       ],
       "note": "2026-08-15: テキスト修正のみ完了。スクショ絞り込み・動画再収録はユーザー側の実作業(KIZ-025/KIZ-017)待ち。"
@@ -4122,7 +4736,11 @@
           "createdAt": "2026-08-15",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "doc-drift"
+          ]
         }
       ],
       "note": "2026-08-15: テキスト・表の修正completed。動画クリップの差し替えのみKIZ-017待ち。"
@@ -4155,7 +4773,11 @@
           "createdAt": "2026-08-15",
           "status": "解決済み",
           "resolution": "ユーザー了承のもと、ブランドカラー背景にスマホ画面を中央配置して1600×900へ合成(A案)。アプリ自体のPC幅対応は行っていない(出典: tasks.json KIZ-038 detail、コミット0737dda、src/public/index.html .app)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ]
     },
@@ -4176,7 +4798,11 @@
           "createdAt": "2026-08-15",
           "status": "解決済み",
           "resolution": "実際にindex.htmlのUIで引用している3件だけに整理(f7574c5、KIZ-036)。審査員が見る資料は、docsの計画上の記述ではなく実際のコード(index.htmlのgrep結果)を正として判断した(出典: コミットf7574c5・2e6b5ce、tasks.json KIZ-036・KIZ-039)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "doc-drift"
+          ]
         }
       ]
     },
@@ -4210,7 +4836,13 @@
           "createdAt": "2026-08-15",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ],
       "note": "2026-08-15: ユーザーへpptxファイルとイラスト画像を送付し確認依頼中。"
@@ -4231,7 +4863,13 @@
           "createdAt": "2026-08-15",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-216",
@@ -4240,7 +4878,14 @@
           "createdAt": "2026-08-15",
           "status": "解決済み",
           "resolution": "追加を全部済ませてから削除する順に変更し、保存後にzip・Content_Types・relsの重複を検証するスクリプトで確認。やってはいけないこと: 追加と削除を混ぜた順でpython-pptxを操作して検証せずに渡す(出典: tasks.json KIZ-042 detail、コミット38b4df5)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "other",
+            "testing-gap"
+          ]
         }
       ],
       "note": "2026-08-15: ユーザーへ最終ファイルを送付し確認依頼中。"
@@ -4261,7 +4906,14 @@
           "createdAt": "2026-08-16",
           "status": "解決済み",
           "resolution": "floorplanWidget.isEmpty()を都度確認して原因を特定。最終的に表示サイズ内の安全な座標で記入例を描いて撮影(3c92074)。やってはいけないこと: canvasの属性サイズと画面上の表示サイズを混同して座標を決める(出典: tasks.json KIZ-043 detail・note、コミットd407e61・3c92074)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "ui",
+            "other"
+          ]
         }
       ],
       "note": "2026-08-16: screenshot_04_floorplan.png / _nobg.pngをkizashi mainへコミット・push(d407e61)、entry-form-draft.mdの画面キャプチャ一覧も4点に更新。ユーザーへ送付済み。 追記(2026-08-16): ユーザーから「間取り入力欄に例として記載した仕様の画像も生成できるか」と依頼あり、空欄canvasのみだった版に「部屋の輪郭+ドア」の記入例(canvas表示サイズに収まる安全な座標で描画、実在間取りの模写ではないオリジナル単純図形)を描き足して差し替え(kizashi commit 3c92074, entry-form-draft.md更新231e453)。あわせて「頭を使って設計した点」「著作権侵害の有無」をユーザーに確認され、模写ではなくゼロから設計したオリジナルの単純図形である旨を回答し問題ない旨を伝えた。"
@@ -4282,7 +4934,13 @@
           "createdAt": "2026-08-16",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ],
       "note": "2026-08-16: screenshot_05_entry.png / _nobg.pngをkizashi mainへコミット・push(4969f39)。pptx修正版はユーザーへSendUserFileのみで送付、ファイル自体は本セッションのスクラッチパッドに一時保存(リポジトリ管理外)。"
@@ -4303,7 +4961,11 @@
           "createdAt": "2026-08-16",
           "status": "保留",
           "resolution": "録画スクリプト側で#floorplanListへのスクロールを足して撮り直し(ce780b5)、その後この区間自体を削除(4bbffcf)。アプリ本体の保存後の動き(自動スクロール)は変えていない。改修するかどうかの判断は記録なし(出典: tasks.json KIZ-045 note、コミットce780b5・4bbffcf、src/public/app.js initFloorplanTab())",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "note": "2026-08-16: demo_video.mp4・presentation.pptxをkizashi mainへコミット・push(161c980, 421706b)、entry-form-draft.mdの動画説明も更新。ユーザーへ送付済み。 追記(2026-08-16): ユーザーから「13秒付近が何も映っていない、もう少し下にスクロールできないか」と指摘。原因は保存ボタンクリック後にアプリ側の自動スクロールが存在せず、キャンバス下部の空白領域が中途半端に映っていたこと(app.jsのscrollIntoViewはcanvas用の1箇所のみで、保存後の遷移には未対応と確認)。record-demo2.jsに保存後の#floorplanListへの明示的スクロールを追加し、保存済みスケッチ・メモ・タイムスタンプがきちんと表示されることをフレーム抽出で確認の上、再撮影(約22.4秒→約23.5秒、demo_video.mp4・presentation.pptx埋め込み動画ともに差し替え、commit ce780b5)。 追記(2026-08-16): ユーザーから「20秒以降は削除して」と指示があり、23.5秒版を20秒にトリミング(demo_video.mp4・presentation.pptx埋め込み動画ともに同期、commit 577ac99, aafaec1)。フレーム確認の結果、AI相談の返信表示が19秒台のため20秒カットだと返信表示から約0.5〜1秒で終わる形になる旨をユーザーへ報告済み。"
@@ -4343,7 +5005,14 @@
           "createdAt": "2026-08-22",
           "status": "解決済み",
           "resolution": "子タスク側のSSC-002をそのまま残し、本タスクをSSC-005へ採番し直した。(出典: tasks.json SSC-005 note、PTD-012)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "process",
+            "other"
+          ]
         }
       ],
       "note": "2026-08-16: study-schedule main へコミット・push(d3567ce)。スクリーンショットをユーザーへ送付済み。 2026-08-22、共有Routineの週次棚卸し(PTD-012)で検出されたID重複(SSC-002がSSC-001の子タスクと本タスクの2件で重複使用)を解消するため、本タスクのIDをSSC-002からSSC-005へ採番し直した(SSC-001配下の子タスクだったSSC-002=「学習スケジュールWBSアプリの新規構築」を正としてそのまま残した)。"
@@ -4436,7 +5105,16 @@
           "createdAt": "2026-08-23",
           "status": "解決済み",
           "resolution": "APIキー・アカウント登録が要らないローカル埋め込みモデル(fastembed、paraphrase-multilingual-MiniLM-L12-v2)に切り替えた。外部サービスのキー登録・アカウント作成・費用が発生しうる技術を選ぶときは、着手前に必ずユーザーへ確認する(ルール9・10)。(出典: tasks.json PTD-044 detail、README.md「ナレッジのベクトル検索」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm",
+            "security"
+          ],
+          "types": [
+            "process",
+            "cost",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-084",
@@ -4445,7 +5123,15 @@
           "createdAt": "2026-08-23",
           "status": "保留",
           "resolution": "このときは実害が無かったため、コード側の不具合ではないとして対応していない。同じファイルに書き込む自動処理が重なると競合しうることは、夜間記録Routineの点検(2分差で同じtasks.jsonへpush)でも指摘されている。(出典: tasks.json PTD-044 detail、.github/workflows/build-vector-index.yml、data/ai-config.json web.routineLoopReview.table(ルーム日次tasks.json記録のfindings))",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "db"
+          ],
+          "types": [
+            "automation",
+            "sync"
+          ]
         },
         {
           "id": "ISS-085",
@@ -4454,7 +5140,14 @@
           "createdAt": "2026-09-02",
           "status": "未対応",
           "resolution": "今は実害なし(潜在的な危険として記録)。この書き方を、まだ存在しないファイルを新しく作るワークフローに流用してはいけない。その場合はgit addの後にgit diff --cached --quietで判定する。(出典: concept-log CL-016、.github/workflows/build-vector-index.yml『Commit and push if changed』ステップ)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "automation",
+            "sync"
+          ]
         }
       ]
     },
@@ -4498,7 +5191,14 @@
           "createdAt": "2026-08-29",
           "status": "解決済み",
           "resolution": "許可リストを今のツール名に更新し(ba2b26e)、新しいセッションで4つの操作が止まらないことを確認。data/claude-permissions.jsonを正本にして全リポジトリへ配る仕組みも作った(PTD-059)。ツール名が変わると同じことが起きうるので、『承認が必要』で止まったらまず許可リストの名前を疑う。なお、PTD-045の元の発端(Drive閲覧での承認待ち)の再現条件は未特定のまま。PTD-067の拒否(ISS-029/051)は、許可リストに登録済みでも起きた別件。(出典: tasks.json PTD-045 checkHistory 2026-08-29〜09-06、PTD-059 detail)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret",
+            "automation"
+          ]
         }
       ]
     },
@@ -4544,7 +5244,14 @@
           "createdAt": "2026-08-29",
           "status": "解決済み",
           "resolution": "create_trigger(persistent_session_idを指定した1回限りの実行)に指示を積み、fire_triggerですぐに発火させ、届いたらdelete_triggerで片付ける手順で回避し、ルール19・ai-config.jsonに標準手順として記録した。うまく届かないときは、無理をせずユーザーに中継を頼む(ルール19)。ISS-024(委譲手段が見つからなかった)の後に見つかった回避策。(出典: tasks.json PTD-052 detail・checkHistory、concept-log CL-006)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "automation",
+            "other"
+          ]
         }
       ]
     },
@@ -4679,7 +5386,11 @@
                   "createdAt": "2026-08-30",
                   "status": "解決済み",
                   "resolution": "ユーザーの調査で正しいのは『www』付きのhttps://www.architecture-weekly.com/feedと判明し、実地確認(HTTP 200・RSS 2.0)の上で採用。推測でどちらかに決めなかった。(出典: tasks.json PTD-056 note・checkHistory、PTD-048 checkHistory 2026-08-31、commit 4858c47)",
-                  "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+                  "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+                  "domains": [],
+                  "types": [
+                    "external-api"
+                  ]
                 }
               ]
             }
@@ -4693,7 +5404,14 @@
               "createdAt": "2026-08-30",
               "status": "解決済み",
               "resolution": "extractAttr()を追加し、<link>本文→<link href>属性→<guid>の順に探すよう修正、モックでRSS/Atom両方を確認。やってはいけないこと: 新しい形式のフィードを、既存の抽出処理がそのまま使えるか確かめずに追加する。(出典: concept-log CL-013、tasks.json PTD-048 note(2026-08-30追記)、commit f85852d、scheduled_job_ai_research_fetch.js fetchBlogRss)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "architecture",
+                "testing"
+              ],
+              "types": [
+                "external-api"
+              ]
             },
             {
               "id": "ISS-103",
@@ -4702,7 +5420,14 @@
               "createdAt": "2026-08-29",
               "status": "解決済み",
               "resolution": "ユーザー承認で情報源から除外し、作成済みの設定はREMOVED_METHODSで自動削除。非公式の第三者ミラーは継続性・正確性の不安から採用しない。代替としてclaude-codeのReleases Atom(2026-09-06)とAnthropic News生HTMLを追加。やってはいけないこと: URLを推測で書いて実在確認せずに使う。(出典: concept-log CL-009、tasks.json PTD-048・PTD-050 checkHistory 2026-08-29、commit c25fc8f・d3bed52・cfe2605)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "testing"
+              ],
+              "types": [
+                "external-api",
+                "testing-gap"
+              ]
             },
             {
               "id": "ISS-108",
@@ -4711,7 +5436,15 @@
               "createdAt": "2026-09-06",
               "status": "解決済み",
               "resolution": "ユーザーがPDIを起こし直した後に再実行して成功。一時診断スクリプト(tmp_list_current_sources.mjs)で休止状態を確認し、確認後に削除した。(出典: tasks.json PTD-048 checkHistory 2026-09-06(2件)、commit 6396325・425bac4・b57048a)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "server",
+                "security"
+              ],
+              "types": [
+                "external-api",
+                "deploy"
+              ]
             }
           ]
         },
@@ -4784,7 +5517,14 @@
               "createdAt": "2026-08-29",
               "status": "解決済み",
               "resolution": "toGlideDateTimeString()で一度Dateに通してUTCの『yyyy-MM-dd HH:mm:ss』に変換してから入れるよう修正し、既存分はbackfill_published_at.jsで2009件を埋めた。やってはいけないこと: 外部から取った日付文字列をServiceNowの日付型へそのまま代入する。(出典: tasks.json PTD-050 checkHistory、concept-log CL-010、commit 18b0977、servicenow/backfill_published_at.js)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "db"
+              ],
+              "types": [
+                "sync",
+                "external-api"
+              ]
             }
           ]
         },
@@ -4891,7 +5631,14 @@
               "createdAt": "2026-09-12",
               "status": "未対応",
               "resolution": "ユーザーが新しいトークンを発行し、Secretsへ登録し直す必要がある(AIは実行できない)。PTD-063(未着手)で追跡中。登録し直した後はsync-claude-md.ymlのログで全リポジトリが『updated』または『already up to date』になったことを確かめる。(出典: tasks.json PTD-063 checkHistory(2026-09-12・2026-12-11)、PTD-146 detail、PTD-156 checkHistory 2026-12-09、scripts/sync_claude_md.py TARGETS)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "security"
+              ],
+              "types": [
+                "auth-secret",
+                "automation"
+              ]
             }
           ]
         }
@@ -4926,7 +5673,14 @@
           "createdAt": "2026-08-29",
           "status": "解決済み",
           "resolution": "GitHub Actionsランナー上で検証用スクリプト(verify_source_urls.mjs、一時診断スクリプト)を動かして実地確認する方式で回避。DevpostはユーザーがブラウザでJSONを確認。ServiceNow APIの呼び出しもワークフロー内で完結させた。(出典: tasks.json PTD-046 detail『重要な制約』、concept-log CL-007・CL-009、README.md「既知の制約」・「ハッカソン情報」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-119",
@@ -4935,7 +5689,14 @@
           "createdAt": "2026-09-18",
           "status": "未対応",
           "resolution": "実運用はservicenow-setup.ymlのsync-scheduled-jobで反映している。READMEのアーキテクチャ節(119行目付近)とscheduled_job_ai_research_fetch.js冒頭(3〜6行目)の記述の修正記録はなし。(出典: tasks.json PTD-046 checkHistory 2026-09-18、README.md「アーキテクチャ」・「3. スケジュールジョブ作成」、scheduled_job_ai_research_fetch.js 1〜6行目、commit 3d82807)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "doc-drift",
+            "deploy"
+          ]
         }
       ]
     },
@@ -4967,7 +5728,14 @@
           "createdAt": "2026-08-30",
           "status": "解決済み",
           "resolution": "一時診断スクリプトで条件を1つずつ外して原因を特定。角括弧を除き、日付絞り込みをやめて新しい順の直近N件を取り、手元で対象を判定する方式に変更。やってはいけないこと: モックで通ったことを実機での完了条件にする。(出典: concept-log CL-012、tasks.json PTD-053 detail・checkHistory、commit 424b451・09d780d・5e8d0d7)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap",
+            "external-api"
+          ]
         }
       ]
     },
@@ -5093,7 +5861,16 @@
           "createdAt": "2026-11-06",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "security",
+            "db"
+          ],
+          "types": [
+            "auth-secret",
+            "automation",
+            "sync"
+          ]
         },
         {
           "id": "ISS-107",
@@ -5102,7 +5879,15 @@
           "createdAt": "2026-09-02",
           "status": "解決済み",
           "resolution": "git addしてからgit diff --cached --quietで判定するよう修正。同じ型の処理を新規ファイル生成のワークフローへ流用するときは要注意。(出典: concept-log CL-016、tasks.json PTD-058 detail(2)、commit f817bab、.github/workflows/servicenow-export-research.yml)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "db"
+          ],
+          "types": [
+            "automation",
+            "sync"
+          ]
         },
         {
           "id": "ISS-162",
@@ -5111,7 +5896,13 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見)。(出典: data/ai-config.json ai.serviceNowResearch.sources、servicenow-sub-agent README「情報源」表・verify_source_urls.mjs)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "doc-drift"
+          ]
         },
         {
           "id": "ISS-163",
@@ -5120,7 +5911,11 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見)。(出典: servicenow-sub-agent README.md、PTD-124・125)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "doc-drift"
+          ]
         }
       ]
     },
@@ -5161,7 +5956,11 @@
               "createdAt": "2026-08-13",
               "status": "保留",
               "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-              "migratedFrom": "tasks.json issues(2026-11-22移行)"
+              "migratedFrom": "tasks.json issues(2026-11-22移行)",
+              "domains": [],
+              "types": [
+                "process"
+              ]
             }
           ],
           "output": "dashboard.html(AI基本設定タブ)",
@@ -5215,7 +6014,14 @@
               "createdAt": "2026-09-05",
               "status": "解決済み",
               "resolution": "当時はユーザーに説明のうえで回避した。今は設定ファイルの変更がパスワード確認の対象になっている(CLAUDE.md安全ルール)ので、確認で拒否された・ブロックされた操作を別の方法でやり直してはいけない。拒否されたことをユーザーに伝える。(出典: tasks.json PTD-059 note、CLAUDE.md安全ルール)",
-              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+              "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+              "domains": [
+                "security"
+              ],
+              "types": [
+                "auth-secret",
+                "process"
+              ]
             }
           ]
         }
@@ -5253,7 +6059,14 @@
           "createdAt": "2026-09-06",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing",
+            "ai-llm"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ],
       "output": "",
@@ -5424,7 +6237,14 @@
           "createdAt": "2026-09-27",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap",
+            "automation"
+          ]
         },
         {
           "id": "ISS-058",
@@ -5433,7 +6253,11 @@
           "createdAt": "2026-09-27(concernReviewからの移行のため正確な発生日ではなく、要件定義シート記録日を便宜上使用)",
           "status": "解決済み",
           "resolution": "claude-core-rules.mdルール18の方針転換(2026-09-06)により、CCR worker-room方式は段階的に廃止し、サブエージェント化・Codex連携(CCX-001)へ移行する方針とした。以後の実装は『実装作業をしているセッションはworker-role』という前提で行う運用に変更",
-          "migratedFrom": "requirements.json issueLog(claude-voice-bridge、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(claude-voice-bridge、2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-140",
@@ -5442,7 +6266,11 @@
           "createdAt": "2026-09-13",
           "status": "解決済み",
           "resolution": "先頭「/」を使わない平文「room-task-auditスキルを呼び出して実行してください。」に変更。自動入力の文頭に「/」「@」「#」等、相手の画面が特別扱いする文字を置かないこと(出典: tasks.json CVB-001 detail・checkHistory 2026-09-13、concept-log CL-023、commit dc475b1)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-141",
@@ -5451,7 +6279,11 @@
           "createdAt": "2026-09-13",
           "status": "解決済み",
           "resolution": "候補が複数ある時は入力欄に一番近いボタンを採用。ラベル一致だけで最初の1件を選ばないこと(出典: commit c8d531c、content.js findSendButton)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-142",
@@ -5460,7 +6292,11 @@
           "createdAt": "2026-09-13〜2026-09-18",
           "status": "解決済み",
           "resolution": "ユーザーのDevTools調査で判明したdata-alluvium=\"true\"属性を最優先で使う方式に変更。重複除去は「同じ文字かつ同じ画面位置」の時だけ。Geminiは今も推測ロジックのため、画面変更で再発しうる(出典: README.md「2026-09-18、メッセージ検出の不具合を確定的に修正」、tasks.json CVB-001 completedItems 2026-09-19、commit 8fd8e37・0e2f99c・cb6d812・6dc7eb6)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-143",
@@ -5469,7 +6305,14 @@
           "createdAt": "2026-09-13",
           "status": "解決済み",
           "resolution": "送信中フラグ(sendInFlight)で2重送信を拒否し、画面には「少し待って再度」と表示。排他制御が必要な処理はiframe(ウィジェット)側に切り出さないこと(CL-029)(出典: commit dc9586d、concept-log CL-029、README.md「ウィジェット構成」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui",
+            "other"
+          ]
         },
         {
           "id": "ISS-144",
@@ -5478,7 +6321,11 @@
           "createdAt": "2026-09-14",
           "status": "解決済み",
           "resolution": "#statusを両モード共通の常に見える場所へ移動。状態表示はタブ切替で隠れる場所に置かないこと(出典: commit 3df3382・2d3df12)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-145",
@@ -5487,7 +6334,13 @@
           "createdAt": "2026-09-19",
           "status": "解決済み",
           "resolution": "抽出ボタン専用の「前回返した件数」(manualExtractSeenCount)で差分だけ送る方式に統一。生ログは差分追記・タスク一覧はスナップショット置き換え、と用途で書き込み方式を分けること(出典: tasks.json CVB-001 completedItems 2026-09-19、concept-log CL-024、commit b430a0b)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-146",
@@ -5496,7 +6349,11 @@
           "createdAt": "2026-09-18",
           "status": "解決済み",
           "resolution": "改行に頼らない正規表現で全件を拾う方式に変更(出典: tasks.json CVB-001 completedItems 2026-09-19、commit 780d560)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-148",
@@ -5505,7 +6362,15 @@
           "createdAt": "2026-09-25",
           "status": "解決済み",
           "resolution": "このrepoへの書き込み権限を持つ常駐セッションに紐付ける方式へ変更し、状態(lastProcessedTs)はJSON側に持たせて会話の記憶に頼らない設計にした。書き込みが必要な定期処理は新規セッション方式にしないこと(切り替え後の動作確認が残っている件はISS-026)(出典: README.md「週次ログ要約Routine」2026-09-25変更、tasks.json CVB-001 completedItems 2026-09-25、concept-log CL-025)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security",
+            "architecture"
+          ],
+          "types": [
+            "automation",
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-149",
@@ -5514,7 +6379,11 @@
           "createdAt": "2026-08-24(再発2026-09-25)",
           "status": "解決済み",
           "resolution": "エラー文言とREADMEに「拡張機能とタブの両方を再読み込み」を明記。切り分けはGitHub上のtracker.jsonにtaskIdMarkerがあるかで判定できる(出典: README.md「コード更新後は必ず拡張機能とタブの両方を再読み込みすること」、commit 5fd86db・b1a4323、sidepanel.js sendTextToPage)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-150",
@@ -5523,7 +6392,11 @@
           "createdAt": "2026-09-25",
           "status": "解決済み",
           "resolution": "ブラウザのページ内検索と同じwindow.find()を使う方式に変更し、次の出現箇所への巡回もwindow.find()に任せた。DOMを自前でたどる方式に戻さないこと(出典: README.md「2026-09-25、タスクIDジャンプの不具合を修正」、commit 3f2fee3)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-151",
@@ -5532,7 +6405,13 @@
           "createdAt": "2026-09-26",
           "status": "解決済み",
           "resolution": "その項目が最初に出た回答・発言の時刻(起点)で作る方式に変更(room-task-audit SKILL.md、progress-tracker-dashboard側commit edcc0ed)。IDは検索・抽出を実行した時刻に依存させないこと(出典: tasks.json CVB-001 completedItems 2026-09-26、concept-log CL-028)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-152",
@@ -5541,7 +6420,11 @@
           "createdAt": "2026-09-26",
           "status": "解決済み",
           "resolution": "buildJumpSearchText()で、起点が回答なら【回答MM/DD HH:MM:SS】、ユーザー発言なら引用文を検索するよう変更(出典: README.md「表の項目」、tasks.json CVB-001 completedItems 2026-09-26、commit 13e9d2f)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-153",
@@ -5550,7 +6433,14 @@
           "createdAt": "2026-09-27",
           "status": "解決済み",
           "resolution": "1つずつボタンを押す方式に差し戻し、さらにボタンは押した瞬間に次へ切り替え、次を押すタイミングはユーザーに任せた。700msの完了判定に頼って後続処理を自動実行しないこと(出典: README.md「検出方式」4.・「既知の制約」、tasks.json CVB-001 completedItems 2026-09-27、commit 58907eb・82d40db・f456cfd)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui",
+            "automation"
+          ]
         },
         {
           "id": "ISS-154",
@@ -5559,7 +6449,15 @@
           "createdAt": "2026-09-25",
           "status": "解決済み",
           "resolution": "0件の時だけ再取得(当初2秒1回→2026-10-04に2・4・6秒の最大3回へ強化)。根本解決ではなく緩和策で、READMEの「既知の制約」に残っている(出典: README.md「既知の制約」、concept-log CL-027、commit 5661ce6・3f33c32)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db",
+            "server"
+          ],
+          "types": [
+            "sync",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-155",
@@ -5568,7 +6466,13 @@
           "createdAt": "2026-10-04",
           "status": "解決済み",
           "resolution": "ユーザーが切替を「Claude」に戻して解消(コード変更なし)。画面の文言は「タブを開いてアクティブに」で、切替設定が原因だとは分かりにくいまま(出典: manager-room-log.json 2026-10-04「room-task-audit不具合の調査・解決」、sidepanel.js getActiveTabId)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "output": "gurii-gabreh/claude-voice-bridge (sidepanel.js: AUDIT_TRIGGER_TEXT/parseAuditResponse/handleAuditResponse, content.js: findMessageBlocks/setComposerText/submitComposer, tracker-store.js, README.md)",
@@ -5679,7 +6583,13 @@
           "createdAt": "2026-10-04",
           "status": "解決済み",
           "resolution": "ユーザーがGASを再デプロイして解消し、journal.jsonへの保存を確認。gas/code.gsを変えたら必ずApps Scriptで新バージョンとして再デプロイすること(貼り付けだけでは反映されない)(出典: tasks.json CVB-002 checkHistory 2026-10-04、gas/README.md「重要」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-157",
@@ -5688,7 +6598,14 @@
           "createdAt": "2026-10-04",
           "status": "解決済み",
           "resolution": "保存時に自動補正→その後日付欄を廃止して保存時点の日付を使い、さらにGemに日付を言わせて文字起こしから取り出す方式に変更(出典: commit 31f2147・a435517・49a13f6)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "output": "gurii-gabreh/claude-voice-bridge (widget-journal.html/js, sidepanel.html/js, webapp/index.html, gas/code.gs, commit d04d99c)",
@@ -5840,7 +6757,13 @@
           "createdAt": "2026-10-02",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-127",
@@ -5849,7 +6772,15 @@
           "createdAt": "2026-09-08",
           "status": "解決済み",
           "resolution": "画像はリポジトリのimages/に置き、raw.githubusercontent.com経由で表示する方式に統一。切り抜きはローカルのファイル→ファイル処理で作成してcommitする(Path A)。やってはいけないこと: Driveの直リンクを<img>に使うこと、Claudeの生成テキストとして画像のバイト列を書き出すこと。(出典: commit 8a3edf1・1a2d655・c7ac802・d2c1c24・6becc54・8bb27bb、.claude/skills/exam-question-import/SKILL.md「Why this exists」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "ui",
+            "external-api"
+          ]
         }
       ],
       "output": "gurii-gabreh/study-app commit 6d52f64 (.claude/skills/exam-question-import/SKILL.md); gurii-gabreh/claude-voice-bridge commit c95f5eb (data/templates.json)",
@@ -5887,7 +6818,13 @@
           "createdAt": "2026-10-02",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-132",
@@ -5896,7 +6833,15 @@
           "createdAt": "2026-10-02",
           "status": "解決済み",
           "resolution": "空応答分は直接確認して取り込み、重複は除外。第22問は回路の論理に基づき正解をウに訂正。今後も空応答を空白画像と決めつけず、正解欄も設問・解説と照合すること。(出典: tasks.json STU-003 detail・checkHistory、commit 96a7def)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm",
+            "testing"
+          ],
+          "types": [
+            "external-api",
+            "testing-gap"
+          ]
         }
       ],
       "output": "gurii-gabreh/study-app commit 96a7def (data/lessons.json, images/kihon-jouhou-h31-haru/*)",
@@ -5947,7 +6892,11 @@
           "createdAt": "2026-10-03",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "automation"
+          ]
         }
       ],
       "output": "trig_01KWsnPeW7QcgTBKjUZYnDZV",
@@ -5977,7 +6926,11 @@
           "createdAt": "2026-10-04(concernReviewからの移行のため正確な発生日ではなく、要件定義シート記録日を便宜上使用)",
           "status": "解決済み",
           "resolution": "claude-core-rules.mdルール18(2026-09-06方針転換・2026-10-03のCodex委任基準追記)により、CCR worker-room方式は段階的廃止中で、移行先として『このセッション内での直接実装』も許容される運用に変わっている。本件は規模が大きかったが、設計方針の決定に至るまでユーザーと10回以上の確認・相談を重ねており(CLAUDE.mdルール10・21に沿った進め方)、実装着手前の合意形成は徹底した。CN-005が指す『無断での直接実装』には当たらないと判断する。",
-          "migratedFrom": "requirements.json issueLog(mirai-journal、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(mirai-journal、2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-165",
@@ -5986,7 +6939,16 @@
           "createdAt": "2026-10-04",
           "status": "解決済み",
           "resolution": "JSON正本(GitHub)+閲覧専用の画面に全面改修し、APIキー方式を廃止。分析はCodex→Claude確認に。やってはいけないこと: ブラウザ側にAPIキーを持たせて有料APIを直接呼ぶ構成に戻さない。(出典: README.md「2026-10-04 全面改修」、コミット410ac92、tasks.json MJ-001 detail/note)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "security"
+          ],
+          "types": [
+            "auth-secret",
+            "cost",
+            "sync"
+          ]
         },
         {
           "id": "ISS-178",
@@ -5995,7 +6957,13 @@
           "createdAt": "2026-10-04",
           "status": "保留",
           "resolution": "本番(GitHub Pages)では起きない想定として記録。以降の確認はモックと本物のGASへの接続テストで実施。(出典: tasks.json MJ-001 detail【検証】)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "output": "gurii-gabreh/mirai-journal (commit 410ac92)、gurii-gabreh/claude-voice-bridge (commit dd8b5a8→455a638)",
@@ -6030,7 +6998,13 @@
           "createdAt": "2026-10-05",
           "status": "解決済み",
           "resolution": "手順5を「レッスンの始め方(必ず2段階)」に拡張し、理由(毎回ファイルから読むよりルーム内の本文を使う方が通信が安定する)を補足ボックスで明記(commit 4b25190)。今後プロンプトに手順を追加・変更したら、人向けの手順(①使い方の手順)にも反映すること(出典: tasks.json ESA-001 detail【2026-10-05追記・レッスンの始め方の明記漏れ対応】・checkHistory、commit 4b25190)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "doc-drift"
+          ]
         }
       ],
       "output": "gurii-gabreh/English-Speaking-App (commit 4bc4085, 追記commit 4b25190, 08523dc)",
@@ -6072,7 +7046,13 @@
           "createdAt": "2026-10-05",
           "status": "未対応",
           "resolution": "ユーザー指示の対象外だったため変更していない。ユーザーの具体的な指示が無い限りプロンプト本体のこの部分は書き換えない(ルール11)。直す場合は先にユーザーへ相談する(2026-12-30時点でchatgpt.htmlの162行目・227行目に残存を確認)(出典: tasks.json ESA-002 detail【未対応・既知の残課題】、chatgpt.html「+レポートを登録して」・「連携モジュール」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "doc-drift"
+          ]
         },
         {
           "id": "ISS-195",
@@ -6081,7 +7061,14 @@
           "createdAt": "2026-11-10",
           "status": "解決済み",
           "resolution": "ユーザーに実施日を確認してからdate/idを2026-11-10へ修正し、rawReport(原文)はそのまま残した(commit 38d5a25)。今後も日付が怪しいときはユーザーに確認してから記録し、原文は書き換えないこと(出典: commit 38d5a25、data/lessons.json lesson-2026-10-19-01・lesson-2026-11-07-01・lesson-2026-11-10-01のrawReport)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm",
+            "db"
+          ],
+          "types": [
+            "external-api"
+          ]
         },
         {
           "id": "ISS-196",
@@ -6090,7 +7077,14 @@
           "createdAt": "2026-11-10",
           "status": "保留",
           "resolution": "実際の文法の誤りを優先して5件を選び、選ばなかった分はrawReport(原文)に残す運用で対応。選び方はコミットメッセージに記録している。上限を変える等の仕組みの見直しは記録なし(出典: commit 98be8c9・e72778e・f3da200、manager-room-log.json 2026-12-28、tasks.json ESA-002 checkHistory 2026-12-19、data/lessons.json entrySchema)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm",
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-197",
@@ -6099,7 +7093,13 @@
           "createdAt": "2026-10-19",
           "status": "解決済み",
           "resolution": "push自体はGitHubの自動転送で成功していると説明し、ローカルのリモートURLを正式な表記へ更新した。案内が出てもpushは成功しているのでやり直さない(二重commitしない)こと(出典: manager-room-log.json 2026-10-19(Lesson 4記録)・2026-12-28(英会話レッスンの記録)、commit ccbf386・5e1300c)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-198",
@@ -6108,7 +7108,14 @@
           "createdAt": "2026-10-05",
           "status": "未対応",
           "resolution": "English-Speaking-App側での対応は記録なし(この気づきから、progress-tracker-dashboard側のconcept-log確認ルール・フックが作られた)。④はユーザー自身の行動に依存するため、アプリでできるのは集計結果を出すところまで(出典: concept-log.json CL-033、ai-config.json web.seciModel、manager-room-log.json 2026-10-05)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process",
+            "other"
+          ]
         }
       ],
       "output": "gurii-gabreh/English-Speaking-App (commit 7c3ef52)",
@@ -6241,7 +7248,13 @@
           "createdAt": "2026-10-11",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-031",
@@ -6250,7 +7263,13 @@
           "createdAt": "2026-10-11",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-032",
@@ -6259,7 +7278,13 @@
           "createdAt": "2026-10-11",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-261",
@@ -6268,7 +7293,14 @@
           "createdAt": "2026-10-11",
           "status": "解決済み",
           "resolution": "既存方式は残したまま、依頼文をコピー→自分のAIに貼り付け→回答を貼り戻す半自動方式を追加し、画面上で両方を選べるようにした(ユーザー指示)。(出典: commit 55f777f、tasks.json PMG-001 detail・checkHistory)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui",
+            "other"
+          ]
         },
         {
           "id": "ISS-262",
@@ -6277,7 +7309,13 @@
           "createdAt": "2026-10-11",
           "status": "未対応",
           "resolution": "コミットメッセージに「値を変更する場合はserver.js側の対応する関数も同時に直すこと」と明記。片方だけ変更しないこと。共通化の対応記録はなし。(出典: commit 55f777f メッセージ、index.html buildMetaPromptClient・parseClaudeOutputClient、local-server/server.js buildMetaPrompt・parseClaudeOutput)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "output": "gurii-gabreh/claude-voice-bridge commit 1c1801d、gurii-gabreh/PROMPT-MANAGER commit 55f777f(branch: claude/upbeat-cori-cus3xa)",
@@ -6440,7 +7478,14 @@
           "createdAt": "2026-10-12",
           "status": "解決済み",
           "resolution": "#edge-svgにtransform-origin: 0 0を追加(PTD-081の作業中に修正)。見た目の確認は静止画1枚で終わらせず、実際の操作(ズーム・ドラッグ等)をした後の状態まで確かめる。作業ライン全体は2026-10-13にユーザー指示でクローズ。(出典: tasks.json PTD-077 checkHistory 2026-10-12・13、PTD-081 checkHistory、concept-log CL-037)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "ui",
+            "testing-gap"
+          ]
         }
       ]
     },
@@ -6474,7 +7519,14 @@
           "createdAt": "2026-10-17",
           "status": "解決済み",
           "resolution": "区切りを引用符ではなく「|」の位置に変更し、引用符はstripQuotes()で除去(sidepanel.js・webapp/index.html両方)。画面に表示された文字は元の文字と同じとは限らない前提で解析を作ること。なおwebapp/index.html側は「担当」フィールド無しの旧仕様のまま(出典: tasks.json PTD-078 detail、concept-log CL-038、commit 766e532)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui",
+            "external-api"
+          ]
         }
       ]
     },
@@ -6497,7 +7549,15 @@
           "createdAt": "2026-10-17",
           "status": "解決済み",
           "resolution": "?src個別リンク方式をやめた。原因の切り分けでは、診断用の表示(location.href等)を一時的に追加し、ユーザーの実機で値を確かめた。アーティファクトとの連携は、ローカルの確認だけで正しいと判断しない。(出典: tasks.json PTD-079 detail・checkHistory、concept-log CL-039)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "ui",
+            "testing-gap"
+          ]
         }
       ],
       "output": "gurii-gabreh/progress-tracker-dashboard commit a83736c(main: 5e08791)、Canvas Viewerアーティファクト(Version 5、https://claude.ai/artifact/CEirTnuayDL6Lk3YNpCZPp )、concept-log.json CL-039",
@@ -6537,7 +7597,14 @@
           "createdAt": "2026-10-17",
           "status": "解決済み",
           "resolution": "公式のartifact-capabilitiesを確かめ、Claude側が取得したデータをアーティファクト専用のdbに書き込み、ページはdbだけを読む方式に作り直した。同じ失敗が別のドメインでも出たら、個々のドメインではなく実行環境の仕様を疑い、公式の機能一覧を確かめる。GitHub Pages上のdashboard.htmlはこの制約を受けない(CL-036)。(出典: tasks.json PTD-080 detail・checkHistory、concept-log CL-040・CL-036)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "server"
+          ],
+          "types": [
+            "external-api"
+          ]
         }
       ],
       "output": "Canvas Viewerアーティファクト(Version 7、capabilities:db、https://claude.ai/artifact/CEirTnuayDL6Lk3YNpCZPp )、gurii-gabreh/progress-tracker-dashboard(data/obsidian-canvas-index.json削除)、concept-log.json CL-040",
@@ -6611,7 +7678,13 @@
           "createdAt": "2026-10-17",
           "status": "解決済み",
           "resolution": "まずtitleだけで判定し、見つからない場合だけtask/noteを含める順にした。『相談』のような一般的な語は『新規相談』『要件定義』のような複合語にした。自由に書かれた文章のキーワード分類では、文字列を全部つなげて判定しない。(出典: tasks.json PTD-082 detail・checkHistory、concept-log CL-041)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "output": "gurii-gabreh/progress-tracker-dashboard dashboard.html(commit 492a593, 59c708e; main: b677aed)",
@@ -6847,7 +7920,16 @@
           "createdAt": "2026-10-18",
           "status": "解決済み",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認) 2026-10-18の実機検証(check_fetch_log.mjsでsyslog確認)で、setQueryParameterではキーが付与されず403になると判明し、RESTMessageV2.setEndpoint()でURLに付与する方式へ変更して解決(servicenow-sub-agent 775deb9)。ただしsetup_*_api_key.mjs・setup_rest_messages.mjsのコメントには旧方式(setQueryParameter)の記述が残っている。【2026-12-30 PTD-179で状態を記録に合わせて更新】",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing",
+            "security"
+          ],
+          "types": [
+            "testing-gap",
+            "auth-secret",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-034",
@@ -6856,7 +7938,13 @@
           "createdAt": "2026-10-18",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-109",
@@ -6865,7 +7953,14 @@
           "createdAt": "2026-10-18",
           "status": "解決済み",
           "resolution": "setEndpoint()でURL全体を実行時に組み立てて&key=を付ける方式へ変更し、YouTube系レコードの挿入をユーザーが画面で確認。ベースURLはsetup_rest_messages.mjsと一致させる必要がある。既存課題ISS-033(setQueryParameterの実機検証ができていない)はこの修正で方式自体が変わっている。(出典: tasks.json PTD-089 note(2026-10-18追記)、README.md「YouTube Data API v3」、commit ea6f90d・775deb9)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret",
+            "external-api"
+          ]
         }
       ],
       "output": "gurii-gabreh/servicenow-sub-agent servicenow/scheduled_job_ai_research_fetch.js・servicenow/scripts/setup_rest_messages.mjs・servicenow/scripts/setup_youtube_api_key.mjs(新規)・.github/workflows/servicenow-setup.yml・README.md",
@@ -6904,7 +7999,14 @@
           "createdAt": "2026-10-21",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap",
+            "automation"
+          ]
         },
         {
           "id": "ISS-110",
@@ -6913,7 +8015,14 @@
           "createdAt": "2026-10-19",
           "status": "対応中",
           "resolution": "検索語の改善(bareのAIを削除、-\"Jean-Claude\"で除外)+直近30日に限定(改善A)と、収集後にClaudeが読んで選別(改善B)の二層で運用。クエリ改善だけではゼロにできないことを実データで確認済み。(出典: tasks.json PTD-090 detail・note・checkHistory、concept-log CL-044、commit 4f7ebc5・76143e3・8b42be5)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "external-api",
+            "automation"
+          ]
         }
       ],
       "nextAction": "次回Scheduled Job実行後、check_fetch_log.mjsでエラー無く新クエリ(publishedAfter付き)が動いているか確認し、ユーザーへ報告の上、問題なければ完了とする(ルール30、ユーザーの明示確認待ち)。",
@@ -6981,7 +8090,13 @@
           "createdAt": "2026-08-22",
           "status": "解決済み",
           "resolution": ".hdr定義を1つに統合して折り返し禁止にし、はみ出すタブは横スクロールに。高さ計算を56pxに統一。やってはいけないこと: ヘッダー高さだけを変えること。変えるときは.layout/.side/.contentのcalc(100vh - 56px)と、携帯幅の.quiz-sticky-hdr{top:56px}も合わせて変える(index.htmlのコメントにも明記)。(出典: commit 7ce5036・ac4978e、index.html .layoutコメント・@media(max-width:640px))",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-133",
@@ -6990,7 +8105,11 @@
           "createdAt": "2026-10-20",
           "status": "解決済み",
           "resolution": "携帯幅で.contentをoverflow-y:visibleにし、固定行のtopをヘッダー(56px)の下に合わせた。1280px・375pxでPlaywright確認済み。(出典: tasks.json STU-004 detail、commit ac4978e、index.html @media(max-width:640px)コメント)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "nextAction": null,
@@ -7053,7 +8172,12 @@
           "createdAt": "2026-10-21",
           "status": "解決済み",
           "resolution": "PTD-153でparseAnthropicNewsHtml()を新設し、クラス名に頼らず見出しリンク・<time>で読む方式に変更して修復(servicenow-sub-agent fe882b0、12/01に25件取得を確認、12/25ユーザー了承で完了)。【2026-12-30 PTD-179で状態を記録に合わせて更新】",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "external-api",
+            "automation"
+          ]
         }
       ],
       "nextAction": "実際のページHTMLを取得して新しい記事一覧のマークアップ構造を確認し、fetchAnthropicNewsHtml()の抽出用正規表現を更新する。優先度・着手タイミングはユーザーへ確認。",
@@ -7173,7 +8297,13 @@
           "createdAt": "2026-10-23",
           "status": "解決済み",
           "resolution": "Node側で実データ(research-items.json)を取得し、Playwrightのpage.route()でそのレスポンスを注入する方式に切り替えて検証を継続した。実際のユーザーのブラウザはこのセッション固有のプロキシを経由しないため、本番環境には影響しないと判断。",
-          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(progress-tracker-dashboard、2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。",
@@ -7296,7 +8426,14 @@
           "createdAt": "2026-10-24",
           "status": "対応中",
           "resolution": "groupLabelsにai-trendを追加し、見出しのラベルも修正(main反映済み)。タスク自体はユーザーの完了確認待ち。新しい調査資料ページを足すときは、コピー・保存側の一覧にも同じ分類を足す。(出典: tasks.json PTD-099 detail・note・checkHistory)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui",
+            "testing-gap"
+          ]
         }
       ],
       "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。",
@@ -7553,7 +8690,13 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "automation"
+          ]
         },
         {
           "id": "ISS-038",
@@ -7562,7 +8705,14 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。加えて上記issuesの2点(日次Routine再作成の有無、ai-research-feed.jsonの扱い)は別途相談が必要。",
@@ -7713,7 +8863,14 @@
           "createdAt": "2026-11-16",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "automation",
+            "other"
+          ]
         },
         {
           "id": "ISS-040",
@@ -7722,7 +8879,13 @@
           "createdAt": "2026-11-16",
           "status": "保留",
           "resolution": "(タスク完了時点で残っていた課題。要否は未確認)",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "nextAction": null,
@@ -7825,7 +8988,14 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap",
+            "other"
+          ]
         }
       ],
       "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。必要な図の種類の追加はその都度リクエストを受ける運用。",
@@ -7890,7 +9060,15 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "3箇所全てにUTF-8を明示指定(doPost: Utilities.newBlob(e.postData.getBytes()).getDataAsString(\"UTF-8\")、Utilities.base64Encode(str, Utilities.Charset.UTF_8)、getDataAsString(\"UTF-8\"))して解決。詳細はconcept-log.json CL-053参照。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "db",
+            "server"
+          ],
+          "types": [
+            "sync",
+            "other"
+          ]
         },
         {
           "id": "ISS-061",
@@ -7899,7 +9077,15 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "curl -D - -o /dev/null -X POST ... でLocationヘッダーのみ抽出し、そのURLへ別途GETを発行する2段階方式で確実にレスポンスを取得できることを確認した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "external-api",
+            "other"
+          ]
         },
         {
           "id": "ISS-062",
@@ -7908,7 +9094,14 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "最新のgas/Code.gsを反映した新しいデプロイのURLでテストし直し、GitHubへの実際の書き込みを確認した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-063",
@@ -7917,7 +9110,13 @@
           "createdAt": "2026-11-02",
           "status": "解決済み",
           "resolution": "playwright.config.jsでchromiumプロジェクトにchannel: \"chrome\"を指定し、システムにプリインストール済みのGoogle Chromeを使うよう変更して解決した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-064",
@@ -7926,7 +9125,14 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "ユーザーがクラウド環境のネットワーク許可設定に両ドメインを追加し、解決した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "testing",
+            "security"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-067",
@@ -7935,7 +9141,13 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "page.routeで空配列を返すモックへ変更し、実データの状態に依存しないテストへ修正した(test-patterns.json TP-003/TP-006の教訓を適用)。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-068",
@@ -7944,7 +9156,14 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "API自動生成を見送り、(1)画像未設定時はCSSグラデーション+タイトルテキスト表示にフォールバック、(2)ユーザーがGeminiアプリへ手動でプロンプトを貼り付けて無料生成できるよう、draft.html(記事作成ツール)にプロンプトのコピー機能を実装する方針に変更した(concept-log.json CL-055参照)。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "cost",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-069",
@@ -7953,7 +9172,15 @@
           "createdAt": "2026-11-02",
           "status": "解決済み",
           "resolution": "GitHub Personal Access Token(Fine-grained、ai-lab限定・Contents: Read and write)の発行完了後の2026-11-03に、全action(addComment/toggleLike/editComment/deleteComment/changePassword/logError)でwriteGitHubJsonFile_の呼び出しを有効化し、書き込み失敗時はok:falseを返すisWriteSuccess_チェックも追加した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "server",
+            "db"
+          ],
+          "types": [
+            "sync",
+            "other"
+          ]
         },
         {
           "id": "ISS-070",
@@ -7962,7 +9189,12 @@
           "createdAt": "2026-11-03",
           "status": "解決済み",
           "resolution": "無料のGoogle Fontsサービスの<link>タグを全ページ(index/articles/article/portfolio/work)のheadへ追加して解決した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "ui",
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-071",
@@ -7971,7 +9203,14 @@
           "createdAt": "2026-11-02",
           "status": "解決済み",
           "resolution": "basicDesign(n=9)に方針転換の経緯を追記し、designSpec(n=6)にも同じ内容をクロスリファレンスとして記録した上で、ライト用トークンを廃止しダーク配色を:rootへ直接定義する実装に統一した(矛盾回避のため両箇所に記録、CLAUDE.mdの矛盾回避ルールに準拠)。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process",
+            "ui"
+          ]
         },
         {
           "id": "ISS-072",
@@ -7980,7 +9219,13 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "ユーザーに都度「新しいデプロイ/新バージョンとして再デプロイしたか」を確認し、再デプロイ後のURLでテストし直す運用を徹底した。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-073",
@@ -7989,7 +9234,13 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "リダイレクト先のaistudio.google.comも追加で許可し、公式の料金ページ(画像生成モデルは全てFree Tier「Not available」)を確認できた。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-074",
@@ -7998,7 +9249,14 @@
           "createdAt": "2026-11-03",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "db",
+            "architecture"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-075",
@@ -8007,7 +9265,15 @@
           "createdAt": "2026-11-03",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "ui",
+            "sync"
+          ]
         },
         {
           "id": "ISS-076",
@@ -8016,7 +9282,15 @@
           "createdAt": "2026-11-08",
           "status": "解決済み",
           "resolution": "公開ホスティングをGitHub PagesからXサーバー(ai-lab専用サブドメイン+専用FTPアカウントへのFTPS自動デプロイ)へ切り替え、DNSのCNAMEレコードとGitHub Pagesのカスタムドメイン設定を削除した。開発(git管理)自体はGitHub上で継続。詳細経緯はconcept-log.json CL-056・basicDesign.note参照。progress-tracker-dashboard自体の非公開化は見送り、現状維持とする方針(ユーザー判断、2026-11-08)。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "security",
+            "server"
+          ],
+          "types": [
+            "auth-secret",
+            "deploy"
+          ]
         },
         {
           "id": "ISS-065",
@@ -8025,7 +9299,14 @@
           "createdAt": "2026-11-03",
           "status": "解決済み",
           "resolution": "重複に気づいた時点でPTD-120へ採番し直し、両方のタスクを維持したままマージした。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync",
+            "process"
+          ]
         },
         {
           "id": "ISS-066",
@@ -8034,7 +9315,14 @@
           "createdAt": "2026-11-03",
           "status": "解決済み(運用上今後も発生し得る)",
           "resolution": "git fetch/mergeの都度、双方の追加内容(ボタン・パネル・map定義)を破棄せず組み合わせて解決する運用で対応している。恒久的な解決策(編集範囲の分割等)は未検討。",
-          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)"
+          "migratedFrom": "requirements.json issueLog(ai-lab、2026-11-22移行)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "sync",
+            "process"
+          ]
         },
         {
           "id": "ISS-164",
@@ -8043,7 +9331,14 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の③#2・④#9後埋め調査で発見、12/30ユーザー指示「未対応で登録」)。対応方法は別途相談。(出典: ai-lab gas/Code.gs handleAddComment_・handleDeleteComment_、requirements.json REQ-AIL-001 answers#11・ops n=3、data/ai-config.json)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "automation",
+            "process"
+          ]
         }
       ],
       "output": "",
@@ -8348,7 +9643,14 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "cost",
+            "testing-gap"
+          ]
         }
       ],
       "nextAction": "ユーザーへ完了してよいか確認中(ルール30)。",
@@ -8460,7 +9762,14 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "automation",
+            "auth-secret"
+          ]
         }
       ],
       "nextAction": "ルール19の手順(create_trigger→fire_trigger→delete_trigger)でAI最新情報ルームへプロンプト更新を依頼する(ユーザー確認待ち)。184件の過去分バックログのキーワード付けは、平日判定ロジックを入れたプロンプト案は作成済みで、ルーム側へ反映され次第、平日ごとに進んでいく想定。",
@@ -8494,7 +9803,11 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         }
       ],
       "nextAction": "new-app-kickoffスキルの手順に、このrepositioningAnalysisをいつ実施するか(概念上はSWOT④とSTP⑤の間)を追記するかどうか、ユーザーに確認してから進める。",
@@ -8528,7 +9841,15 @@
           "createdAt": "",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "server",
+            "security"
+          ],
+          "types": [
+            "auth-secret",
+            "automation"
+          ]
         },
         {
           "id": "ISS-046",
@@ -8537,7 +9858,12 @@
           "createdAt": "",
           "status": "解決済み",
           "resolution": "ISS-036と同じ件。PTD-153で修復(servicenow-sub-agent fe882b0)。【2026-12-30 PTD-179で状態を記録に合わせて更新】",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [],
+          "types": [
+            "external-api",
+            "automation"
+          ]
         }
       ],
       "nextAction": "ユーザーから新インスタンスの正しいホスト名を確認し、servicenow-setup.ymlのdry_runを再実行する。",
@@ -8583,7 +9909,14 @@
           "createdAt": "2026-11-06",
           "status": "解決済み",
           "resolution": "一時診断スクリプトで原因を特定し、ユーザーが7項目を追加。修正後に2657件の正常挿入を確認。テーブル再作成時はREADMEの8項目をすべて作り切ること(ジョブ冒頭コメントに注記)。(出典: tasks.json PTD-125 detail・checkHistory、scheduled_job_ai_research_fetch.js 2026-11-06追記、commit 4754877・ff7e7df・541b0a8)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync",
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-112",
@@ -8592,7 +9925,14 @@
           "createdAt": "2026-11-06",
           "status": "解決済み",
           "resolution": "commit 6ef1546の状態から復元し、ServiceNow側に無い行も残す蓄積一方のマージ方式へ変更。やってはいけないこと: 外部システムの今の中身だけで、蓄積用のファイルを丸ごと置き換える。(出典: commit aa5a9ed、export_research_items.mjs staleItemsのコメント、tasks.json PTD-125 detail、concept-log CL-049 2026-11-06追記)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db",
+            "architecture"
+          ],
+          "types": [
+            "sync"
+          ]
         }
       ]
     },
@@ -8695,7 +10035,13 @@
           "createdAt": "2026-11-07",
           "status": "解決済み",
           "resolution": "YYYY-MM-DD形式かどうかを確かめる処理(wbsIsValidDate)を追加。tasks.jsonの日付の欄には、null・『-』・空欄が混じっている前提で扱う。(出典: tasks.json PTD-128 detail・checkHistory、dashboard.html wbsIsValidDate())",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "ui"
+          ]
         }
       ]
     },
@@ -8787,7 +10133,14 @@
           "createdAt": "2026-09-29",
           "status": "解決済み",
           "resolution": "category 6は2026-09-29、8〜11は2026-11-13に追加。カテゴリを増やすときは、収集ジョブのCATEGORY・エクスポートのCATEGORY_LABELS・ServiceNowのChoice・READMEの観点表をまとめて更新する必要がある。(出典: export_research_items.mjs CATEGORY_LABELSのコメント、tasks.json PTD-132 detail、commit 26f7448・8faeda7)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other",
+            "process"
+          ]
         }
       ],
       "nextAction": null,
@@ -8825,7 +10178,11 @@
           "createdAt": "2026-11-14",
           "status": "対応中",
           "resolution": "640px以下ではサブタブを折り返さず横スクロールにし、絞り込み欄は縦並び・幅100%にした。iPhone幅・PC幅(1400px)で、縦潰れ0件・はみ出し0件・JSエラー0件を確認済み。ユーザーの実機確認・完了確認待ち。(出典: tasks.json PTD-133 detail・note・checkHistory)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "nextAction": "ユーザーにスマホ実機で確認してもらい、問題なければ完了扱いの確認(ルール30)。",
@@ -8883,7 +10240,15 @@
           "createdAt": "2026-11-21",
           "status": "未対応",
           "resolution": "",
-          "migratedFrom": "tasks.json issues(2026-11-22移行)"
+          "migratedFrom": "tasks.json issues(2026-11-22移行)",
+          "domains": [
+            "architecture",
+            "security"
+          ],
+          "types": [
+            "cost",
+            "external-api"
+          ]
         }
       ],
       "nextAction": "ユーザー確認待ち: 【相談11/15 23:53:10】n7(保存する項目の案でよいか/松の保存先=案A学習者のGoogleアカウント(GAS+スプレッドシート)か案B学習者のGitHubか)。その後n8〜n17を聞き取り、手順3の照合へ。",
@@ -8981,7 +10346,15 @@
           "createdAt": "2026-11-21",
           "status": "解決済み",
           "resolution": "各ルーム自身が毎晩tasks.jsonへまとめて記録する定期実行を設定した(PTD-138)。その後、2分差で同じtasks.jsonへpushする競合の危険、報告がそのルーム内にしか出ない点が点検で指摘され、2026-12-02〜03にユーザー指示でこれらの夜間記録を止め、作業した都度記録する方式に変えた。他のルームの記録漏れは、マネージャールームからは見えない前提で設計する。(出典: tasks.json PTD-138 note・checkHistory、data/ai-config.json web.routineLoopReview.table)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "process",
+            "automation",
+            "sync"
+          ]
         }
       ],
       "nextAction": null,
@@ -9235,7 +10608,13 @@
           "createdAt": "2026-11-21",
           "status": "解決済み",
           "resolution": "取得範囲を直近30日にして対応。12/10から毎日1〜16件の取得再開を確認しPTD-159は完了。原因はAIBL側と見られるが未確定。(出典: tasks.json PTD-147 detail・checkHistory、PTD-159 detail・checkHistory、scheduled_job_ai_research_fetch.js fetchAiblNewsのコメント)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "external-api"
+          ]
         }
       ],
       "nextAction": "なし(完了)",
@@ -9277,7 +10656,13 @@
           "createdAt": "2026-11-13",
           "status": "解決済み",
           "resolution": "重複を1件にまとめ(9905→9895件、キュレーション済みは不変)、エクスポート処理でも同じsysIdは先頭の1件だけ残すようにした。発生原因は未特定のまま。(出典: tasks.json PTD-148 detail、PTD-132 detail、commit 48a742f、export_research_items.mjs main)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         }
       ],
       "nextAction": "なし(完了)",
@@ -9343,7 +10728,11 @@
           "createdAt": "2026-11-21",
           "status": "解決済み",
           "resolution": "デベロッパーモード確認→「パッケージ化されていない拡張機能を読み込む」でフォルダを選び直して復旧。今後は読み込み元フォルダを置き換えず上書き更新すること(出典: tasks.json CVB-005 note・detail・checkHistory)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "other"
+          ]
         }
       ],
       "nextAction": null,
@@ -9377,7 +10766,15 @@
           "createdAt": "2026-11-22",
           "status": "対応中",
           "resolution": "停止したかどうかは未確認(PTD-149 note)。仕組みを廃止するときは、同じデータに書き込んでいる他の仕組み(別プロジェクトのGAS、画面のボタン等)を先に全部洗い出す(CL-065)。(出典: tasks.json PTD-149 note、concept-log CL-065、README.md冒頭注記)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "sync",
+            "process"
+          ]
         },
         {
           "id": "ISS-159",
@@ -9386,7 +10783,13 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見)。GASのデプロイが残っているかを確認し、残っていればデプロイ停止またはトークン変更が必要。対応方法はユーザーと相談。(出典: dashboard.html GAS_TOKEN定義、gas/Code.gs)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret"
+          ]
         }
       ],
       "nextAction": "ユーザー作業: 「自立型アプリ用」のWebアプリをアーカイブ。ai-research-radarのGemini用GASのトリガー停止が済んだか確認し、README・CL-065を「停止」に更新。gemini-monitorのシートも止めるか、ルール13のGemini系シートURLを外すかはユーザー確認待ち。",
@@ -9504,7 +10907,14 @@
           "createdAt": "2026-11-22",
           "status": "対応中",
           "resolution": "プロンプトを全教材共通で1回15分(トピック約10分+フリートーク約5分)に変更し、要望4点を追記(commit cdbe98d)。ChatGPTのプロジェクトへの貼り直しと完了確認はユーザー作業として未完了。サイト側のプロンプトを直しても、ChatGPTに貼り直さない限り反映されない点に注意(出典: tasks.json ESA-003、data/lessons.json lesson-2026-11-22-01 rawReport「5. レッスンの進め方についての要望」・lesson-2026-12-19-01・lesson-2026-12-28-01、commit cdbe98d、manager-room-log.json 2026-11-22)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "external-api",
+            "deploy"
+          ]
         }
       ],
       "nextAction": "ユーザー作業: 新しい指示文をChatGPTのプロジェクトに貼り直して試し、完了でよいか確認。",
@@ -9594,7 +11004,15 @@
           "createdAt": "2026-11-29",
           "status": "解決済み",
           "resolution": "Mozは公式の新URL(https://moz.com/feeds/blog.rss)へ、EPIはユーザー承認で除外(REMOVED_METHODS)。ENDPOINT_OVERRIDESを追加し、明記した項目が旧URLと一致するときだけ書き換える。URL確認(HTTP 200)だけでは更新停止に気づけない点に注意。(出典: tasks.json PTD-154 detail・checkHistory、concept-log CL-069、commit 13b35dc・ca373ac)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "testing"
+          ],
+          "types": [
+            "external-api",
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-116",
@@ -9603,7 +11021,13 @@
           "createdAt": "2026-11-29",
           "status": "保留",
           "resolution": "ユーザー選択『今は触らない』。ENDPOINT_OVERRIDESの対象にも入れていない。なおYouTubeは実行時にsetEndpointでURLを組み立てるため、どちらの値が実際に使われているかの影響範囲は記録なし。(出典: tasks.json PTD-154 detail、commit ca373acのメッセージ)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "doc-drift"
+          ]
         }
       ],
       "nextAction": null,
@@ -9736,7 +11160,13 @@
           "createdAt": "2026-12-09",
           "status": "未対応",
           "resolution": "記録なし。(出典: tasks.json MJ-004 checkHistory 2026-12-09、data/journals.json)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         }
       ],
       "updated": "2026-12-09",
@@ -9802,7 +11232,15 @@
           "createdAt": "2026-11-01",
           "status": "保留",
           "resolution": "10/18以降分はPTD-113・PTD-132で追いついた。2026-11-21以降の停止は、再開するかをユーザーと相談中(PTD-159)。(出典: tasks.json PTD-113 note・detail、PTD-132 note、PTD-159 detail・checkHistory 2026-12-29)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "ai-llm"
+          ],
+          "types": [
+            "automation",
+            "ui"
+          ]
         }
       ],
       "updated": "2026-12-29",
@@ -10071,7 +11509,14 @@
           "createdAt": "2026-11-21",
           "status": "保留",
           "resolution": "セッションの作成・削除・片付けは報告だけにして、ユーザーの了承後に行う形にした。get_sessionを使う作業Bは休止中で、原因は未解明(PTD-166 保留)。夜間の処理は、承認が要る操作に当たったら実行せずに報告して終わる。(出典: concept-log CL-064、data/ai-config.json web.routineLoopReview.table(CLAUDE.md定期確認)、tasks.json PTD-141/PTD-166)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "automation",
+            "process"
+          ]
         }
       ],
       "updated": "2026-12-11",
@@ -10339,7 +11784,11 @@
           "date": "2026-12-27",
           "title": "別ファイルに登録した格言をランダム表示",
           "detail": "ユーザー要望「別ファイルに登録した格言をランダムで表示するようにしたい。そっちのサイトを作ってから連携するが、課題として明記しておいて」。格言サイト作成後に連携(未着手)。",
-          "status": "未着手"
+          "status": "未着手",
+          "domains": [],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-166",
@@ -10348,7 +11797,14 @@
           "createdAt": "2026-12-30",
           "status": "解決済み",
           "resolution": "その日の前後の予定一覧(getEvents)に入っているかで本当にあるかを確かめる(getLiveEvent_)。いったん作り直す方式(9b97b0b)にしたが、同日ユーザー指定で「削除」状態にする方式へ変更(264d0b4)。やってはいけないこと: getEventByIdで取れただけで「予定がある」と判断しない。外部サービスの更新は「エラーが出ない=反映された」と思わず読み戻して確かめる。(出典: concept-log CL-074、コミット1809660・9b97b0b・264d0b4、tasks.json MJ-005 checkHistory 2026-12-30)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-167",
@@ -10357,7 +11813,14 @@
           "createdAt": "2026-12-29",
           "status": "解決済み",
           "resolution": "中身を変えない同期(syncCalendar=JSONどおりにカレンダーを合わせるだけ)だけを合言葉なしで受け付ける(ユーザー承認)。ルームはGitHubのJSONを直接更新してから同期を呼ぶ。定期実行は遅延があるため不採用。やってはいけないこと: 合言葉やトークンをチャット・リポジトリに書かない。合言葉なしの操作にJSONの中身を変える処理を足さない。(出典: concept-log CL-075、コミット107b03e、docs/tomorrow-tasks-setup.md)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security",
+            "architecture"
+          ],
+          "types": [
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-168",
@@ -10366,7 +11829,13 @@
           "createdAt": "2026-12-30",
           "status": "解決済み",
           "resolution": "curl -sL --data で呼ぶ(-X POSTを付けない。-L --dataなら転送先でGETに切り替わる)。手順書を修正。(出典: コミット739bac7、docs/tomorrow-tasks-setup.md、concept-log CL-075)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "external-api"
+          ]
         },
         {
           "id": "ISS-169",
@@ -10375,7 +11844,13 @@
           "createdAt": "2026-12-29",
           "status": "解決済み",
           "resolution": "0件のときは書き込まず「反映するものはありませんでした」と返す。(出典: コミット61af846・d15d2c4・cb8775d、docs/tomorrow-tasks-setup.md)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-170",
@@ -10384,7 +11859,11 @@
           "createdAt": "2026-12-30",
           "status": "解決済み",
           "resolution": "接続を確かめて「記憶しました(接続OK)」/「接続できませんでした」を表示。「記憶を消す」にも表示を追加。(出典: コミット9b97b0b)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-171",
@@ -10393,7 +11872,13 @@
           "createdAt": "2026-12-30",
           "status": "解決済み",
           "resolution": "ルームからの同期のコミット名を「(ルーム等から同期)」に変更。(出典: ctxの詳細設計#9、git log(2247fb7等)、コミット264d0b4)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-172",
@@ -10402,7 +11887,14 @@
           "createdAt": "2026-12-30",
           "status": "保留",
           "resolution": "再実行で合格。遅くなった原因の調査記録はなし。(出典: コミット264d0b4)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "testing"
+          ],
+          "types": [
+            "external-api"
+          ]
         },
         {
           "id": "ISS-173",
@@ -10411,7 +11903,13 @@
           "createdAt": "2026-12-27",
           "status": "未対応",
           "resolution": "現状は手順書に従い手動で貼り直す運用。自動反映の仕組みは記録なし。(出典: docs/tomorrow-tasks-setup.md「5.」の注記、コミット107b03e・aa4a41c・c3d4301・8768f6f・264d0b4、tasks.json MJ-005 checkHistory 2026-12-30)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "deploy"
+          ]
         },
         {
           "id": "ISS-174",
@@ -10420,7 +11918,13 @@
           "createdAt": "2026-12-30",
           "status": "対応中",
           "resolution": "記録なし(確認待ち)。(出典: tasks.json MJ-005 checkHistory 2026-12-30(2件))",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-175",
@@ -10429,7 +11933,13 @@
           "createdAt": "記録なし",
           "status": "未対応",
           "resolution": "記録なし(方針の決定記録なし)。(出典: ctxの基本設計#10、リポジトリのファイル一覧)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-177",
@@ -10438,7 +11948,12 @@
           "createdAt": "2026-12-20",
           "status": "解決済み",
           "resolution": "12/26にユーザーが「自分で貼る」を選択→12/27にユーザー指示でcreate_trigger→fire_trigger→delete_triggerで送付し成功。(出典: tasks.json MJ-005 checkHistory 2026-12-20〜12-27、manager-room-log.json 2026-12-20・12-26分)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "automation",
+            "process"
+          ]
         }
       ],
       "id": "MJ-005",
@@ -10662,7 +12177,11 @@
           "createdAt": "2026-07-17",
           "status": "解決済み",
           "resolution": "選択中カテゴリでフィルタするよう修正し、あわせて履歴をコース別○×一覧にした。(taskIdがnullの理由: tasks.jsonへの登録(STU-001、2026-08-08)より前の修正で、対応するタスクが無い)(出典: commit da81d01)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-122",
@@ -10671,7 +12190,11 @@
           "createdAt": "2026-08-07",
           "status": "解決済み",
           "resolution": ".qtextと.optにwhite-space:pre-wrapを追加した。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit 2298ee0)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-125",
@@ -10680,7 +12203,13 @@
           "createdAt": "2026-09-07",
           "status": "解決済み",
           "resolution": "全78件を「CourseN_M-K」形式へ修正し、重複メモ73件を統合(302→229件)。今後データ移行するときは、章番号のような値が日付に自動変換されていないかを確認すること。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit 6ec9092・6730b79)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-126",
@@ -10689,7 +12218,13 @@
           "createdAt": "2026-09-12",
           "status": "解決済み",
           "resolution": "残っていた呼び出し2か所と関連コードを削除。やってはいけないこと: 関数を削除するときに呼び出し箇所を検索しないこと。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit c286ce7・e9ab15c)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-128",
@@ -10698,7 +12233,11 @@
           "createdAt": "2026-09-06",
           "status": "解決済み",
           "resolution": "sheet-memo-syncスキルを作り、件数・該当コース・サンプルを提示して確認を得てからcommit・pushする手順にした。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: CLAUDE.mdルール21、.claude/skills/sheet-memo-sync/SKILL.md、commit 2ed4e6c・9028066)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-129",
@@ -10707,7 +12246,13 @@
           "createdAt": "2026-09-12",
           "status": "解決済み",
           "resolution": "結果として、旧スプレッドシート連携は復活させず、GitHubのJSONへ書き込む専用のGAS中継として復活させた。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: CLAUDE.mdルール23、ai-config.json(ルール23の説明)、commit e3eb30c、gas/code.gs冒頭コメント)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "process"
+          ]
         },
         {
           "id": "ISS-130",
@@ -10716,7 +12261,13 @@
           "createdAt": "2026-09-12",
           "status": "解決済み",
           "resolution": "携帯幅ではロゴ文字を非表示にし、カテゴリ選択の幅を可変にして解決。ボタンを足した後は必ず375px・1280pxでヘッダー全体の収まり(scrollWidthが画面幅と一致するか)を確認すること。(出典: concept-log CL-022、commit c891acc、index.html @media(max-width:640px)コメント)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-131",
@@ -10725,7 +12276,13 @@
           "createdAt": "2026-09-13",
           "status": "解決済み",
           "resolution": "「1問でも回答済みか」(hasAnyAnswer)で判定するよう修正。やってはいけないこと: 「データが存在するか」だけで同期の要否を決めること(画面表示のために作る空データと区別する)。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit efbf962、index.html hasAnyAnswer・loadProgressFromGithubコメント)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-134",
@@ -10734,7 +12291,13 @@
           "createdAt": "2026-08-29",
           "status": "解決済み",
           "resolution": "具体的な保存場所の記載を削除し、バックアップの存在のみ書く形に変更。未使用だった認証情報自体もユーザーが削除(失効)済み。やってはいけないこと: 公開リポジトリに個人情報・鍵の保管場所を書くこと。(taskIdがnullの理由: 対応するSTUタスクが登録されていない)(出典: commit 26757c2・2c32b84・4c2939e、CLAUDE.md「環境変数GOOGLE_SERVICE_ACCOUNT_JSONについて」)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-135",
@@ -10743,7 +12306,11 @@
           "createdAt": "2026-12-26",
           "status": "解決済み",
           "resolution": "window.history.replaceStateと明示して修正。やってはいけないこと: history・location等のブラウザ組み込み名を変数名に使うこと。(taskIdがnullの理由: 基本情報試験Ver2はtasks.jsonにタスクが登録されていない)(出典: commit 260b209(diff)、ChatGPT/基本情報試験Ver2/index.html)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-136",
@@ -10752,7 +12319,13 @@
           "createdAt": "2026-12-26",
           "status": "未対応",
           "resolution": "(対応の記録なし。READMEに「現時点ではありません」と明記されている)(taskIdがnullの理由: 基本情報試験Ver2はtasks.jsonにタスクが登録されていない)(出典: ChatGPT/基本情報試験Ver2/README.md「注意」、ChatGPT/基本情報試験Ver2/index.html(localStorageキーstudy-app-fe-version2-answers)、commit 4982386)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-137",
@@ -10761,7 +12334,13 @@
           "createdAt": "2026-10-05",
           "status": "未対応",
           "resolution": "(対応の記録なし。現状はAI分析用テキストのコピー機能(buildAnalysisText)と苦手問題コースのみ)(taskIdがnullの理由: この指摘に対応するSTUタスクが登録されていない)(出典: concept-log CL-033、ai-config.json(SECI関連の記述)、index.html buildAnalysisText・getWeakQuestions)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         }
       ],
       "updated": "2026-12-30",
@@ -10789,7 +12368,11 @@
           "createdAt": "2026-08-24",
           "status": "解決済み",
           "resolution": "①許可専用ページ(permission.html)を追加 ②handledフラグで検知して再開 ③再開は必ず500ms空ける(scheduleRestart)。今後も再開処理を間隔なしで呼ばないこと(出典: commit 275f8f7・f6d8838・5fd86db、README.md「マイク使用時に…」。taskIdがnullの理由: 音声入出力部分(v0.2〜0.6)はtasks.jsonにタスクとして登録されていない(CVB-001はルームタスク監査機能のタスク))",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-139",
@@ -10798,7 +12381,11 @@
           "createdAt": "2026-08-24〜2026-08-25",
           "status": "解決済み",
           "resolution": "①表示判定をgetBoundingClientRect+computed styleに変更 ②入力後150ms待って送信 ③新規ブロックの出現を待ってから完了判定を始める2段階方式に(出典: commit 8ae8351・76d981b、content.js isVisible・waitForResponse。taskIdがnullの理由: 同上(音声入出力部分はtasks.json未登録))",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-160",
@@ -10807,7 +12394,14 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見、原因未調査)。調べる際はdebug-root-causeスキルの手順で原因を確定してから直す。(出典: claude-voice-bridgeのgit log --stat、gas/code.gs saveRoomLog_)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync",
+            "automation"
+          ]
         },
         {
           "id": "ISS-161",
@@ -10816,7 +12410,11 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見)。CLAUDE.mdルール28により特定のtrigger_idは固定で書かず、list_triggersで確認する方針のため、直す際はIDの書き換えより記述の削除・一般化を検討。(出典: data/ai-config.json、claude-voice-bridge README・data/weekly-digest.json)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "doc-drift"
+          ]
         }
       ],
       "updated": "2026-12-30",
@@ -10844,7 +12442,13 @@
           "createdAt": "2026-08-05",
           "status": "解決済み",
           "resolution": "呼び出し側(renderRow)から実際に属するリポジトリ名(effectiveRepo)を渡すようにし、aggregateStatusを再帰的に集計するよう修正。子タスクを追加・変更するときは、effectiveRepoが渡っているかを必ず確かめる。(出典: README.md 運用ルール22・23、引き継ぎ事項14・15)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "updated": "2026-12-30",
@@ -10872,7 +12476,14 @@
           "createdAt": "2026-09-06",
           "status": "未対応",
           "resolution": "English-Speaking-App側での対応は記録なし。別アプリEnglish-LevelUp-Reader(ELR-001)では、この経験から標準の音声認識を採用せず、ブラウザ内Whisper方式を試す方針にした。iPhone両対応をうたう改修では標準の音声認識だけに頼らないこと(記録はELR-001にあり、ESAのタスクには無いためtaskIdはELR-001とした)(出典: tasks.json ELR-001 note(2026-09-06)、app.html「Chrome推奨」・SpeechRecognition判定)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "ui",
+            "external-api"
+          ]
         },
         {
           "id": "ISS-200",
@@ -10881,7 +12492,13 @@
           "createdAt": "2026-10-18",
           "status": "保留",
           "resolution": "ローカル静的サーバー+Playwrightで代わりに確認している。公開ページ自体の確認はユーザーの実機に頼る。フォントCDNのエラーを不具合と誤認して直そうとしないこと(出典: tasks.json PTD-086 detail、ESA-001 detail【検証】)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-223",
@@ -10890,7 +12507,13 @@
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。まずGroq公式の非推奨ページで現状を確認し、実際に動くかを確かめる。(出典: English-Speaking-App app.html GROQ_MODELS、https://console.groq.com/docs/deprecations は未読)",
-          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "external-api"
+          ]
         }
       ],
       "updated": "2026-12-30",
@@ -10942,7 +12565,11 @@
           "createdAt": "2026-09-12",
           "status": "解決済み",
           "resolution": "既存の@media(max-width:640px)内だけでヘッダーメニューをハンバーガー化(PC幅は変更なし)、375×700/1280×800をPlaywrightで確認(commit 42e8831)。新しいブレークポイントを増やさない・ボタン追加後にヘッダー全体の収まりを再確認する(CL-022)。taskIdはSPT系に該当タスクが無いため、複数リポジトリ横断で対応したPTD-064を使用。(出典: commit 42e8831、tasks.json PTD-064 detail、concept-log.json CL-022)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-234",
@@ -10951,7 +12578,13 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "プロンプトで「チラシに印刷された数字をそのまま整数で」と指示し、小数点付きの価格は保存前に除外する処理を入れている(このコードが加えられた時期はCode.gsが2026-07-16に初めてgit管理されたより前のため不明)。プロンプトのこのルールと除外処理は外さない。taskIdは該当する既存タスクが無いためnull。(出典: Code.gs analyzeChirashiImages(プロンプト3番・小数点除外のfilterとコメント))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "external-api"
+          ]
         },
         {
           "id": "ISS-235",
@@ -10960,7 +12593,15 @@
           "createdAt": "記録なし",
           "status": "保留",
           "resolution": "コード内コメントで制約として記録されているのみで、対応の記録は無い。taskIdは該当する既存タスクが無いためnull。(出典: js/scraper.js saveToSheet内コメント、js/app.js collectPrices(saveToSheet後にshowSaveStatus(true…)))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db",
+            "server"
+          ],
+          "types": [
+            "sync",
+            "ui"
+          ]
         },
         {
           "id": "ISS-280",
@@ -10969,7 +12610,15 @@
           "createdAt": "2026-12-31",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。①はstudy-appの「公開リポジトリに実名を含むローカルパスを記載していた」と同種の問題。パス自体はこの記録にも書かない。(出典: supermarket-price-tracker index.html commandModal、Code.gs GEMINI_MODEL・updateScheduleTriggers・autoCollect)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security",
+            "ai-llm"
+          ],
+          "types": [
+            "auth-secret",
+            "doc-drift"
+          ]
         }
       ],
       "updated": "2026-12-31",
@@ -10997,7 +12646,13 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "UrlFetchAppにChromeと同じUser-Agentを付与(fetchOptions関数)。この設定を外さないこと。(出典: HANDOFF.md 3.1節-1、Code.gs fetchOptions・USER_AGENT)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "external-api"
+          ]
         },
         {
           "id": "ISS-250",
@@ -11006,7 +12661,13 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "開発者ツールで見つけたJSON API(/gpt/api/promptBox)に切り替え。countPerPageは30固定で、大きくしても無視される(実測)。HTMLのページ送りに戻さないこと。(出典: HANDOFF.md 3.1節-2、Code.gs collectOnePage・PROMPT_API_URL)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "external-api"
+          ]
         },
         {
           "id": "ISS-251",
@@ -11015,7 +12676,14 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "「1分おきトリガー・1回1件だけ処理」に全面変更し、1件約11秒×490回≒90分からDAILY_RUN_LIMIT=490で自主停止。1回の実行で複数件まとめて処理する方式に戻さないこと、頻度を上げる変更は事前確認が必要。(出典: HANDOFF.md 3.1節-3・3.2節・5章-8、Code.gs fetchOneCycle・getTodayRunCount・DAILY_RUN_LIMIT)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "architecture"
+          ],
+          "types": [
+            "automation"
+          ]
         },
         {
           "id": "ISS-252",
@@ -11024,7 +12692,13 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "ID収集時のSetによる重複除去と、保存前の既存ID照合(existingIds)を追加。(出典: HANDOFF.md 3.1節-4、Code.gs fetchOneCycle(existingIds))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-253",
@@ -11033,7 +12707,13 @@
           "createdAt": "記録なし",
           "status": "解決済み",
           "resolution": "ensureHeaderRow()で保存前に毎回1行目を確認し、無ければ自動復元。手動復旧用にrestoreHeaderNow()も用意。(出典: HANDOFF.md 3.1節-5、Code.gs ensureHeaderRow・restoreHeaderNow)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync"
+          ]
         },
         {
           "id": "ISS-254",
@@ -11042,7 +12722,14 @@
           "createdAt": "2026-07-16",
           "status": "解決済み",
           "resolution": "saveHistoryをPOST送信に変更し、Code.gsにdoPost(e){return doGet(e);}を追加。Code.gsをApps Scriptに貼り直して「新しいバージョンとして」再デプロイしないと履歴記録ボタンがエラーになる(再デプロイ忘れに注意)。(出典: HANDOFF.md 4.6節、commit 56c70b7、Code.gs doPost、index.html callGASPost・recordHistory)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync",
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-255",
@@ -11051,7 +12738,13 @@
           "createdAt": "2026-07-16",
           "status": "保留",
           "resolution": "把握のうえ据え置き(必要ならスプレッドシート側で手動リネーム可とされている)。この列をIDとして扱う処理を書かないこと。(出典: HANDOFF.md 4.6節、commit 56c70b7、Code.gs initSheet(historyHeaders)・index.html recordHistory)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "doc-drift"
+          ]
         },
         {
           "id": "ISS-256",
@@ -11060,7 +12753,13 @@
           "createdAt": "2026-07-22",
           "status": "解決済み",
           "resolution": "専門性・回答の詳細度スライダー(1〜5、初期値3)を追加し、文言化してメタプロンプトの作成条件に反映。後に出力ボリュームスライダーも追加。(出典: HANDOFF.md 4.7・4.9節、commit df12be7・a286429)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-257",
@@ -11069,7 +12768,13 @@
           "createdAt": "2026-07-23",
           "status": "解決済み",
           "resolution": "「タイトル・使い方・期待できる効果も含めた構成にする」チェックボックス(fullStructure、初期ON)を追加し、OFF時は本文のみ出力。(出典: HANDOFF.md 4.8節、commit c313c61)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-258",
@@ -11078,7 +12783,11 @@
           "createdAt": "2026-07-23",
           "status": "解決済み",
           "resolution": "レベル関連を新しいStep3「回答レベル設定」に切り出し、以降のStepを繰り下げ。3スライダーは.level-widgetにまとめたが見た目上のまとまりで、2軸同時操作のパッド等ではない。(出典: HANDOFF.md 4.9節、commit a286429)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         },
         {
           "id": "ISS-259",
@@ -11087,7 +12796,14 @@
           "createdAt": "2026-07-16",
           "status": "未対応",
           "resolution": "既知の制約として記載のみ。対応方針の記録なし。(出典: HANDOFF.md 4.5節「既知の制約」、index.html loadRefPrompts・scoreCandidates、manager-room-log.json 2026-10-10(bigramのみと確認))",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture",
+            "db"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-260",
@@ -11096,7 +12812,13 @@
           "createdAt": "2026-07-16",
           "status": "保留",
           "resolution": "既知の制約として記載のみ。ローカルサーバーに認証情報やスプレッドシート操作を持たせないこと(読み書きはGAS経由に統一する方針)。(出典: HANDOFF.md 4.5節「設計上のポイント」「既知の制約」、local-server/server.js withCors)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security"
+          ],
+          "types": [
+            "auth-secret"
+          ]
         },
         {
           "id": "ISS-263",
@@ -11105,7 +12827,13 @@
           "createdAt": "2026-07-16",
           "status": "未対応",
           "resolution": "HANDOFF.md 4.4節に未実施タスクとして残っている。完了の記録なし。(出典: HANDOFF.md 4.4節・6章、commit 19f6887)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "testing"
+          ],
+          "types": [
+            "testing-gap"
+          ]
         },
         {
           "id": "ISS-282",
@@ -11114,7 +12842,15 @@
           "createdAt": "2026-12-31",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: PROMPT-MANAGERのgit branch -a、HANDOFF.md、Code.gs)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "server",
+            "architecture"
+          ],
+          "types": [
+            "deploy",
+            "doc-drift"
+          ]
         }
       ],
       "updated": "2026-12-31",
@@ -11142,7 +12878,13 @@
           "createdAt": "2026-07-16",
           "status": "解決済み",
           "resolution": "一時保存は固定名(image_0.png等、拡張子はMIMEから決定)にし、元のファイル名はシート記録用だけに使うよう変更。今後も元のファイル名をそのまま一時ファイル名に使わないこと。(出典: コミットfb7748e(core/processor.py run_processing)。taskIdがnullなのは、TEX系タスク登録(2026-08-09)より前の初期実装期の修正で、該当タスクが無いため)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "architecture"
+          ],
+          "types": [
+            "other"
+          ]
         },
         {
           "id": "ISS-265",
@@ -11151,7 +12893,14 @@
           "createdAt": "2026-07-16",
           "status": "解決済み",
           "resolution": "「解説：」だけを終了の合図にし、「あなたの解答：」は無視するよう指示を明確化。注意: 現行のSKILL.md Step2は「分類：/解説：で読むのを止める」と書かれており、この教訓と表現が食い違う(要確認)。(出典: コミットfb7748e(core/claude_extractor.py PROMPT_TEMPLATE)、SKILL.md Step2。taskIdがnullなのはタスク登録前の修正のため)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "doc-drift",
+            "other"
+          ]
         },
         {
           "id": "ISS-266",
@@ -11160,7 +12909,15 @@
           "createdAt": "2026-07-16",
           "status": "解決済み",
           "resolution": "--tools ReadでReadツールだけに制限した上で--dangerously-skip-permissions(確認を全て飛ばす設定)を付けた。原因の切り分けのため、失敗時に抽出結果全体とpermission_denialsをログに出すようにもした。(出典: コミットb963523・9c6481c(core/claude_extractor.py extract_from_image)。taskIdがnullなのはタスク登録前の修正のため)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [
+            "security",
+            "ai-llm"
+          ],
+          "types": [
+            "auth-secret",
+            "automation"
+          ]
         },
         {
           "id": "ISS-267",
@@ -11169,7 +12926,11 @@
           "createdAt": "2026-07-16",
           "status": "解決済み",
           "resolution": "画像1枚ごとの結果をprint(flush)で即時にターミナルへ出すよう変更。(出典: コミットa738258(app.py run)。taskIdがnullなのはタスク登録前の修正のため)",
-          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)",
+          "domains": [],
+          "types": [
+            "ui"
+          ]
         }
       ],
       "updated": "2026-12-31",
