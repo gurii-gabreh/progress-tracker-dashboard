@@ -1551,10 +1551,13 @@
           "name": "SN Check & Knowledge 構想ルーム",
           "sessionId": "session_011sXeDpEyYze3oUuBxgnYn1",
           "purpose": "ServiceNowの質問・実績検索アプリ(SN Check & Knowledge)の構想・実装",
-          "repos": [],
-          "recording": "self-reserve",
+          "repos": [
+            "sn-check-knowledge"
+          ],
+          "recording": "on-the-spot",
           "createdAt": "2026-12-12",
-          "lastRecordedAt": null
+          "lastRecordedAt": "2026-12-31",
+          "note": "2026-12-31、ユーザー選択: 扱うリポジトリはsn-check-knowledgeのみ/記録方法はその場で記録(12/12のルーム開設時からの都度記録を継続)。アプリ名は2026-12-28にCheck Sheet & Knowledgeへ表示名変更。"
         },
         {
           "name": "ジャーナル専用ルーム(mirai-journal)",
