@@ -5633,10 +5633,10 @@
           "priority": "中",
           "status": "未着手",
           "category": "manual",
-          "updated": "2026-12-11",
+          "updated": "2026-12-31",
           "content": "GitHub Actionsのsync-claude-md.ymlが、CROSS_REPO_PAT(他リポジトリのCLAUDE.mdを更新するための個人アクセストークン)の認証エラー(401 Bad Credentials)で、直近3回連続(2026-09-06×2、2026-09-12)失敗し続けている。progress-tracker-dashboard自身は既定のGITHUB_TOKENで更新できるが、kizashi・supermarket-price-tracker・gemini-monitor・ai-research-radar・Knowledge-Dashboard・study-app・servicenow-sub-agentの7リポジトリへは反映されていない。",
           "note": "2026-09-12、ルール23・24追加の反映確認中に発覚。ユーザー作業タスク: GitHubの個人アクセストークン設定画面(Settings → Developer settings → Personal access tokens)で新しいトークンを発行し、このリポジトリのSecrets(Settings → Secrets and variables → Actions → CROSS_REPO_PAT)に登録し直す必要がある。AI側からは実行できない。完了後、再度sync-claude-md.ymlの実行結果を確認する。",
-          "nextAction": "ユーザー作業待ち: GitHubで新しいトークンを作りSecretsのCROSS_REPO_PATを更新→sync-claude-md.ymlを再実行(12/09に短縮したCLAUDE.md・ルール33/34が他リポジトリへ反映される)。",
+          "nextAction": "ユーザー作業: CROSS_REPO_PATの作り直しとSecrets更新。完了後に相談ルームがsync-claude-md.ymlを再実行して確認。ユーザー確認待ち: TARGETSにmirai-journal・ai-lab・daily-maxim・claude-voice-bridgeを加えるか。",
           "checkHistory": [
             {
               "date": "2026-09-12",
@@ -5645,6 +5645,10 @@
             {
               "date": "2026-12-11",
               "summary": "12/09の同期ワークフローも他リポジトリ分が失敗(期限切れが原因とみられる)。ルーム作り直しに伴い計画タブの#5・#20をこのタスクに統合。"
+            },
+            {
+              "date": "2026-12-31",
+              "summary": "【ServiceNow調査結果相談ルーム】12/31、sync-claude-md.ymlの最新3回の失敗ログを確認し、他7リポジトリすべて「401 Bad credentials」(CROSS_REPO_PATが無効)と確定。Fine-grained tokenの作り直し手順(Contents: Read and write、対象7リポジトリ)とSecretsの更新手順を公式ドキュメントに基づき案内済み。TARGETSにmirai-journal・ai-lab・daily-maxim・claude-voice-bridgeが無い点も指摘し、追加するかユーザー確認中。"
             }
           ],
           "issues": [
@@ -10307,15 +10311,19 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "nextAction": "次回のキュレーション(依頼時)・Grok/Felo取り込みで実際に⭐が付き、ダッシュボードに表示されることを確認してから完了確認(ルール30)。",
+      "nextAction": "次回のキュレーション・各表への記録で実際に⭐が付き表示されることを確認してから、ユーザーに完了確認(ルール30)。5表への展開分もユーザーの実機確認待ち。",
       "note": "ユーザー指示「キュレーション処理が動いた時にのみ、合わせておすすめの記事にチェックを入れろ」(2026-11-16)。AskUserQuestionで、チェック先=新しい⭐おすすめ列(ユーザー自身の💾保存とは分ける)、適用範囲=AI最新情報のキュレーションとGrok/Felo取り込みの両方、と確認。ユーザーは「さっきも言った」としていたが、日次ログ・tasks.json・会話記録からは以前の指示の記録を見つけられなかった旨を伝えた上で確認した。",
-      "detail": "(1) servicenow-sub-agentのexport_research_items.mjsで、日次エクスポート時にrecommended/recommendedAtを既存データから引き継ぐようにした(未対応だとServiceNow側に存在する項目は毎日のマージでフィールドが消えるため)。descriptionにも説明を追記。(2) research-item-curationスキルに手順3aを追加: キュレーションした回にのみ、その回の項目から特に読む価値が高いものをrecommended:true+recommendedAt(JST日付)にする。件数の目安なし、過去回の項目は変更しない、単独の付け直しはしない(servicenow-sub-agent 0c03c9a)。(3) dashboard.htmlの🤖AI最新情報の表に、💾保存の右へ読み取り専用(disabled)の⭐列を追加し、AIの選定とユーザー自身の保存が混ざらないようにした。(4) Grok/Felo取り込みルーム・ServiceNow相談ルームへ、create_trigger→fire_trigger→delete_trigger(ルール19)で仕様追加を連絡した。検証: Playwrightで1件だけrecommended:trueにしたテストデータを読み込ませ、PC(1400px)・iPhone 13の両方で見出しが👁/💾/⭐/No.の順、⭐が394件中1件だけチェック・全件disabled、JSエラー0件を確認。既存のキュレーション済み項目への遡及付与は行っていない(指示が「キュレーション処理が動いた時にのみ」のため)。",
+      "detail": "(1) servicenow-sub-agentのexport_research_items.mjsで、日次エクスポート時にrecommended/recommendedAtを既存データから引き継ぐようにした(未対応だとServiceNow側に存在する項目は毎日のマージでフィールドが消えるため)。descriptionにも説明を追記。(2) research-item-curationスキルに手順3aを追加: キュレーションした回にのみ、その回の項目から特に読む価値が高いものをrecommended:true+recommendedAt(JST日付)にする。件数の目安なし、過去回の項目は変更しない、単独の付け直しはしない(servicenow-sub-agent 0c03c9a)。(3) dashboard.htmlの🤖AI最新情報の表に、💾保存の右へ読み取り専用(disabled)の⭐列を追加し、AIの選定とユーザー自身の保存が混ざらないようにした。(4) Grok/Felo取り込みルーム・ServiceNow相談ルームへ、create_trigger→fire_trigger→delete_trigger(ルール19)で仕様追加を連絡した。検証: Playwrightで1件だけrecommended:trueにしたテストデータを読み込ませ、PC(1400px)・iPhone 13の両方で見出しが👁/💾/⭐/No.の順、⭐が394件中1件だけチェック・全件disabled、JSエラー0件を確認。既存のキュレーション済み項目への遡及付与は行っていない(指示が「キュレーション処理が動いた時にのみ」のため)。 【2026-11-29追記】5表(社会課題・ハッカソン候補/入賞・コンテスト・Reddit事例集)へ展開し、付け方を4つのJSONのdescription・reddit-idea-recorder手順5a・research-item-curation 3aに明記(PTD 0b9cf17、servicenow-sub-agent 35eb778)。",
       "output": "dashboard.html、servicenow-sub-agent: export_research_items.mjs・research-item-curation/SKILL.md",
-      "updated": "2026-11-16",
+      "updated": "2026-12-31",
       "checkHistory": [
         {
           "date": "2026-11-16",
           "summary": "⭐列・エクスポートでの保持・スキル手順・各ルームへの連絡を実装、PC/iPhoneで表示確認。実データでの初回付与待ち。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "【ServiceNow調査結果相談ルーム・遡及記録】11/29、ユーザー指示「AIおすすめを、AI最新情報以外のタブにも広げて」により、社会課題・ハッカソン候補/入賞・コンテスト・Reddit事例集の5表へ読み取り専用の⭐列を展開(共通のAI_RECOMMENDED_TH・aiRecommendedTd、PTD-136と同じルール)。PC・iPhone 13で6表の列数一致・ダミーで⭐表示・JSエラー0を確認(PTD 0b9cf17、servicenow-sub-agent 35eb778)。"
         }
       ]
     },
@@ -10820,11 +10828,15 @@
       "note": "ユーザー指示「スプレッドシートは廃止でいいかな だから、それに伴うGASも停止で この記録を何処かに残しておいてくれる？」「外す(推奨)」。ai-research-radarのGemini用GAS(collectAIResearch)は一度「動かしておいて」とされ65cd70dで記録を訂正したが、その後「やっパ停止でいいかな 今gemini API使っていないから」と停止の指示があり、手順を案内済み(停止の完了は未確認)。",
       "detail": "8/1以降の正本はtasks.jsonで、シートはGASが1時間おきに作る写しになっていた。ユーザーがシートを見ていないと確認し廃止を決定、ユーザーがGASのトリガーを削除。ダッシュボードのGAS経由の操作8つを非表示・呼び出し停止(bf6a68d)、ルール13のナレッジ確認URLから削除(da9710d)、README・gas/Code.gs・CL-065に経緯を記録(71ed86e)。シートにしかない情報が無いことはサブエージェントで突き合わせて確認。",
       "output": "dashboard.html、data/claude-core-rules.md、README.md、gas/Code.gs、data/concept-log.json(CL-065)",
-      "updated": "2026-11-22",
+      "updated": "2026-12-31",
       "checkHistory": [
         {
           "date": "2026-11-22",
           "summary": "突き合わせ: シート76/61/119/4行とtasks.jsonを比較しシート限定の情報なし。ダッシュボードをPlaywrightで開きGASへの通信0件を確認。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "【ServiceNow調査結果相談ルーム】11/29、Claude Codeの秘密情報漏れ記事を受け全24リポジトリの全履歴を点検。Claude Code由来の漏れは0件。本物はdashboard.htmlのGAS_TOKENとgas/Code.gsのSECRET(32桁、2026-07-27のed907c7から公開状態)。停止中のsupermarket-price-trackerの定期処理の指示文にも同じ値がある(アカウント内のみ)。GASのWebアプリをアーカイブすれば無効化できる。"
         }
       ]
     },
@@ -13110,6 +13122,102 @@
         }
       ],
       "updated": "2026-12-31"
+    },
+    {
+      "id": "PTD-183",
+      "repo": "progress-tracker-dashboard",
+      "category": "governance",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-31",
+      "title": "ルール18追記: 調べられないサイトはCodexへ依頼する",
+      "task": "Claudeが直接読めないサイトの調査をCodex(--search)へ依頼する手順をルール化する",
+      "note": "2026-11-16、ServiceNow調査結果相談ルームでInfoQ・Google Developers Blogが環境の許可リスト外で読めなかったことがきっかけ。ユーザー指示「もし、調査できなければ、codex側に依頼するように今後はしたい」「(2)…追記して」。tasks.jsonへの記録は、このルームに記録の仕組みが無かったため12/31の初回の今夜の記録で遡って行った。",
+      "detail": "ルール18に段階的な調査手順(①Claudeが直接→②Codexのログイン状態を確認し`codex --search exec`で依頼→③未ログインならユーザーにログインを依頼→④検索要約のみが根拠と明記)を追記し、ai-config.jsonのweb.orchestration・codexDelegation.researchFallbackに反映。ユーザーがAI調査の主要15ドメインを環境のAllowed domainsに登録(openai.com・marktechpost.comはドメイン許可後もサイト側Cloudflareが403)。`--search`はexecではなくcodex本体のオプション(codex-cli 0.169.0のhelpで確認)。教訓はCL-061。",
+      "output": "progress-tracker-dashboard a774f27(claude-core-rules.md・ai-config.json・concept-log.json CL-061・credit-log.json)",
+      "nextAction": "ユーザー確認待ち: 完了にしてよいか(ルール30)",
+      "checkHistory": [
+        {
+          "date": "2026-12-31",
+          "summary": "【遡及記録】11/16: raw.githubusercontent.com上でルール追記を確認、15ドメインのうち13件が200・2件はCloudflareの403。12/31: tasks.json未記録だったため今夜の記録で起票。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-184",
+      "repo": "progress-tracker-dashboard",
+      "category": "knowledge",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-31",
+      "title": "他人の失敗談(カテゴリ11)をAIの実装前確認に生かす",
+      "task": "servicenow-sub-agentが集めた開発の失敗談を、実装・要件定義・設計・運用の各手順の着手前に検索し、確認項目に入れる",
+      "note": "ユーザー指示(12/31)「他の人の失敗談の取得って出来ている？これをもとに開発時に失敗の内容にしたい」「AI側の実装時も失敗した情報を考慮して実装してもらいたい」。AskUserQuestionで 防ぎたい失敗=実装/テスト・要件定義/設計・運用の全部、方法=案A+B、対象=全ルーム共通、実装=このルーム、案B=日本語の記事から、記録先=新しい分類、と確認。",
+      "detail": "案A: build_vector_index.pyでカテゴリ11の未要約の生データも索引に追加(+855チャンク)、search_knowledge.pyに--failures(失敗談だけに絞る)を追加、両スクリプトでHF_HUB_DISABLE_XET=1を既定に(クラウドではXetのホストが許可されていないため)。verify-first・new-app-kickoff・basic-design-kickoff・loop-design-checkに「着手前に失敗談を検索し、当てはまれば確認項目・懸念に入れる(参考扱い、採否の理由を書く)」手順を追加。Default環境にus.aws.cdn.hf.coを追加(ユーザー承認)。同日、別ルームのPTD-182(過去事例照合)と同じファイルで競合したため、上流の変更の上に載せ直して索引を再生成(計2769チャンク)。案B: Qiita・Zennの220件を調査用サブエージェント4体で並列に読み、失敗談42件を工程別12パターンにまとめ、concept-log.jsonに新分類「⚠ 他人の失敗から学ぶ」(CL-077〜088)として追加。",
+      "output": "progress-tracker-dashboard 702ac85・bdff07d",
+      "nextAction": "ユーザー確認待ち: 完了にしてよいか(ルール30)。英語の失敗談(dev.to約640件)のパターン化は未着手(検索では利用可)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-31",
+          "summary": "変更前「localStorageに保存した値が残っていて表示がおかしくなる」の上位8件に失敗談0件→変更後1位にdev.toの同種の失敗談。テストの空振り・定期処理の停止・要件の取り違えでも上位に出る。既存チャンクは再利用。--failuresで絞り込み可。past_cases.py --keyword 冪等 でCL-083が出ることを確認。concept-logの新ID重複なし(既存のCL-020重複は以前から)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-185",
+      "repo": "progress-tracker-dashboard",
+      "category": "governance",
+      "priority": "高",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-31",
+      "title": "ルーム一覧(roomRegistry)と「作業した日だけ今夜の記録を予約する」方式",
+      "task": "全ルームの作業がtasks.jsonに漏れなく記録される仕組みにする(ルーム一覧+各ルームが作業した日だけ記録を予約)",
+      "note": "このルームの作業がtasks.jsonに0件だったことが12/31に判明(深夜の記録処理がマネージャールームの計画タブしか読めないため)。ユーザー指示「起債のタイミングは深夜処理でいい、結果的にtask.jsonデータに明記されればよい」「新規ルームができたら必ずこの管理データに明記して、ルームが閉じたらその一覧から削除」「ルームが更新された時だけルーティンが動くようにしたい」「その方式でいい」「基本ルール化もしてね」「ルーティンタブ内に、今回の管理一覧と詳細を追記してほしい」「マネージャーに依頼」「上記を進めてほしい」。",
+      "detail": "ルール14: 作業中は計画タブのmetadataに残し、その日の夜にまとめて記録。マネージャールームは0時の定期処理、それ以外は作業した日だけsend_laterで今夜23:50の記録を1回予約(毎日のルーティンは作らない)。全ルームをai-config.jsonのai.roomRegistryに登録・不要になったら外す。room-recordsスキル3a(予約の手順と文面。相談だけの日も予約)・3b(一覧の運用、マネージャールーム0時の漏れ確認)。🔄ルーティンタブに「🏠 ルーム一覧と記録方法」(表はroomRegistryを直接表示、PC・iPhone両対応)。一覧は12ルーム(ユーザーが選択、記録方法はself-reserve/on-the-spot/manager-nightly)。追加した7ルームへ新しい記録方法を連絡(create_trigger→fire→delete)。マネージャールームの日次ログの指示文は相談ルームから変更できなかったため、9c(記録漏れ確認)等の追加をマネージャールームへ依頼済み。",
+      "output": "progress-tracker-dashboard 2fd0d6c・d546899",
+      "nextAction": "ユーザー確認待ち: マネージャールームで日次ログへの9c追加を了承すること/完了にしてよいか。他リポジトリのCLAUDE.mdへのルール反映はCROSS_REPO_PAT復旧待ち(PTD-063)。",
+      "checkHistory": [
+        {
+          "date": "2026-12-31",
+          "summary": "変更前はルーティンタブに表なし(失敗確認)→変更後PC 1400px・iPhone 13で表が表示、JSエラー0、はみ出し無し、iPhoneはカード表示。7ルームへの連絡はlast_run SUCCEEDEDで配信確認。この記録自体が初めての「今夜の記録」(23:50に届いて実行)。"
+        }
+      ]
+    },
+    {
+      "id": "PTD-186",
+      "repo": "progress-tracker-dashboard",
+      "category": "consultation",
+      "priority": "中",
+      "status": "検討中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-31",
+      "title": "AQuAの考え方の取り込み(情報源ヘルスチェック等)",
+      "task": "Google AQuA(本番エージェントの品質診断)の考え方を、無料の範囲で自分のアプリに取り込むか決める",
+      "note": "【相談11/16 00:01:53】(a)①+②の詳細設計へ (b)記録のみ (c)見送り。",
+      "detail": "11/16、InfoQのAQuA記事(検索要約経由)を説明し、AQuA自体はADK・Google Cloud前提で費用がかかるため考え方だけ取り込む案を提示: ①情報源ごとのヘルスチェック(新着N日0件・古記事混入・sysId重複を毎日のエクスポートで検査しダッシュボードに警告)②品質の約束を文章化③見つけた失敗をチェック項目に追加④日次ログの根拠必須点検。12/31、③の考え方は失敗談の仕組み(PTD-184)で実現。①は11月のPDIスリープで収集が5日止まった件も防げる。",
+      "output": "",
+      "nextAction": "検討中: ユーザー確認待ち: (a)(b)(c)のどれにするか",
+      "checkHistory": [
+        {
+          "date": "2026-12-31",
+          "summary": "【遡及記録】11/16に提示、12/31時点で未回答。"
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-31"
