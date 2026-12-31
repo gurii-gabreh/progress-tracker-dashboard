@@ -10493,6 +10493,10 @@
         {
           "date": "2026-12-31",
           "summary": "完了後の追加改修(ユーザー相談→指定): アプリ専用カレンダー「ジャーナルタスク」(黄色)を作り予定をそこへ、既存の予定は同期で移す(mirai-journal a8f36f9)。モック・画面テスト合格。GAS貼り直し後に本物で移行と自動テストを確認予定。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "本物で確認: 専用カレンダー「ジャーナルタスク」(黄色・タイムゾーンAsia/Tokyo)、自動テスト11項目OK(終日の日付含む)。同期で既存の終日予定(12/31 AIアプリ開発)をジャーナルタスクへ移行(7b41c7b)、calendarCheckで移行先・日付を確認。元のカレンダーから消えたかはユーザーの目視確認待ち。"
         }
       ],
       "output": "mirai-journal: pages/tasks.html・journal-input.html・routine-stats.html、js/tasks.js・journal-input.js・routine.js・routine-stats.js、gas/Code.gs・appsscript.json、data/tomorrow-tasks.json・routine-log.json、docs/tomorrow-tasks-setup.md",

@@ -521,6 +521,13 @@
           "context": "2026-12-29、mirai-journal(MJ-005)でユーザーが「ルームで追加を指示したら、アプリとスケジュールに反映まで」を希望。合言葉をチャットに書かずにルームからカレンダー反映する方法を検討した。",
           "note": "公式「Web Apps」のイベント引数一覧(queryString・parameter・postData等)にヘッダーが無いことを確認。採用: ルームはGitHubのJSONを直接更新し、GASの同期(syncCalendar=JSONの内容どおりにカレンダーを合わせるだけ)を合言葉なしで呼ぶ(ユーザー承認)。代替案の定期実行(everyMinutesは1/5/10/15/30分のみ)は遅延があるため不採用。curlで呼ぶときは-X POSTを付けない(付けると転送先script.googleusercontent.comでもPOSTのままになり応答が読めない。-L --dataならGETに切り替わる)。テストだけを実行する別の鍵(TEST_KEY)を用意し、本物のカレンダーでの自動テストをルームから実行できるようにした。",
           "date": "2026-12-30"
+        },
+        {
+          "id": "CL-076",
+          "concept": "GASのCalendarApp.createCalendarで作ったカレンダーはタイムゾーンがUTCになることがある。終日の予定の日付がずれないよう、作成後にCalendar.setTimeZone(\"Asia/Tokyo\")でそろえ、本物の自動テストで終日の日付を確かめる",
+          "context": "2026-12-31、mirai-journal(MJ-005追加改修)でアプリ専用カレンダー「ジャーナルタスク」を作成したところ、確認機能(calendarCheck)でタイムゾーンがUTCと出た。公式リファレンスでは、終日の予定はgetAllDayStartDateがスクリプトのタイムゾーン、getStartTimeがカレンダーのタイムゾーン基準とされ、ずれの恐れがあった。",
+          "note": "既存予定の移行(同期)を止めてから修正→再デプロイ→selfTestで「タイムゾーンが日本時間」「終日の予定が正しい日付」を確認してから移行した。教訓: 新しく作る外部リソースは既定値(タイムゾーン等)を確認し、データを移す前に本物で確かめる。あわせて、raw.githubusercontent.comは最大5分古い内容を返す(cache-control: max-age=300)ため、直後にコピーすると古いコードを貼ってしまう→ユーザーへのコード受け渡しはファイル送付が確実だった。関連コミット: mirai-journal a8f36f9・7b990bd・7b41c7b。",
+          "date": "2026-12-31"
         }
       ]
     },
