@@ -1800,7 +1800,17 @@
                 "心当たりが無い場合は、この外部処理自体が未完成・作成されていない、または過去に動いていたが失われた可能性が高いと判断する",
                 "確認した結果(稼働している/していない/そもそも存在しない)をこのタスクのコメント欄に追記して報告する。存在しない場合は、この処理自体を新しく作る必要があるかどうかも併せて記載する"
               ],
-              "issues": []
+              "issues": [
+                {
+                  "id": "ISS-231",
+                  "title": "自動収集の実処理がリポジトリ外のPythonスクリプト頼み",
+                  "content": "GASのautoCollectは「収集待ちリスト」シートに店舗を書くだけで、実際の価格取得はPythonスクリプト(kakaku_now.py、ユーザーのPC上で実行する前提)が担う設計。このスクリプトはリポジトリに無く、存在・定期実行の有無が確認できていない。画面にあるこのコマンド案内のモーダルを開くボタン(btnGetPrice)も現在のHTMLには見当たらない。",
+                  "createdAt": "2026-08-02",
+                  "status": "未対応",
+                  "resolution": "未解決(SPT-003未着手)。存在しない場合は処理自体を作り直す必要があるかの判断が残っている。(出典: Code.gs autoCollect内コメント「実際の価格取得はPythonスクリプトが担当」、index.html commandModal、js/app.js _bindCommandModal、tasks.json SPT-002 detail・SPT-003)",
+                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+                }
+              ]
             },
             {
               "id": "SPT-004",
@@ -1821,7 +1831,17 @@
               "issues": []
             }
           ],
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-230",
+              "title": "本番の価格収集が2026-07-26で止まっている",
+              "content": "本番スプレッドシートの収集実行記録が2026-07-26で止まっており、「収集待ちリスト」への登録(日次トリガー)は動いているが、その先の実際の価格収集が行われていない可能性が高い。価格履歴タブ全件は容量が大きく確認できていない。",
+              "createdAt": "2026-08-02",
+              "status": "未対応",
+              "resolution": "未解決。外部処理の稼働確認(SPT-003)と価格履歴タブで2026-07-27以降のデータ有無の確認(SPT-004)がいずれも未着手。(出典: tasks.json SPT-001 checkHistory 2026-08-02・SPT-002 detail・SPT-003・SPT-004)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "SPT-005",
@@ -1854,10 +1874,66 @@
                 "Apps Scriptエディタの左メニューから「プロジェクトの設定」→「スクリプト プロパティ」を開き、GEMINI_API_KEYが設定済みか確認する。未設定ならAPIキーの値を追加して保存する",
                 "デプロイ完了後、ダッシュボードから同期(🔄同期)を実行するか、少し待って本番シートに正しく反映されているか確認する"
               ],
-              "issues": []
+              "issues": [
+                {
+                  "id": "ISS-228",
+                  "title": "Gemini APIキーがソースに直書きされる作りだった",
+                  "content": "APIキーをCode.gsに直接書き換えて使う作り(プレースホルダー)で、誤って本物のキーをGitにcommitしてしまう危険があった。",
+                  "createdAt": "2026-07-16",
+                  "status": "対応中",
+                  "resolution": "GASのスクリプトプロパティ(GEMINI_API_KEY)から読み込む方式に変更(commit 6fc996e、2026-08-02マージ)。本番のスクリプトプロパティ設定が済んでいるかは未確認(SPT-006)。やってはいけないこと: APIキーをCode.gsや他のファイルに書かない。(出典: commit 6fc996e、Code.gs 11〜16・27〜28行目、tasks.json SPT-006 steps)",
+                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+                },
+                {
+                  "id": "ISS-232",
+                  "title": "GASはGitHubと連動せず手動貼り付け・再デプロイが必要",
+                  "content": "Code.gsをmainへマージしても本番GASには自動で反映されず、エディタへの貼り付け・新バージョンでの再デプロイ・スクリプトプロパティ設定を人が行う必要がある。リポジトリ側からは実施済みかを確認できない。",
+                  "createdAt": "2026-08-02",
+                  "status": "対応中",
+                  "resolution": "SPT-006として手順を書き出しユーザーに依頼中(2026-08-30時点で実施済みか未確認)。tech-stack-catalog.jsonにもGAS共通の懸念として記載。(出典: tasks.json SPT-006 steps・note、tech-stack-catalog.json google-apps-script-sheets concerns)",
+                  "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+                }
+              ]
             }
           ],
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-225",
+              "title": "自動収集のたびに同じ価格行が重複登録される",
+              "content": "重複判定に秒単位の収集日時を使っていたため、同じ商品・店舗・価格でも収集のたびに別レコード扱いになり、価格履歴シートに同じ行が溜まり続けた。ほぼ同時の保存による重複も起こり得た。",
+              "createdAt": "2026-07-16",
+              "status": "対応中",
+              "resolution": "収集日時を日付単位に丸めて比較(_extractDateOnly)し、読み込み〜書き込みをLockServiceで排他(commit 200d968、PR #1で2026-08-02マージ)。ただし本番GASへの再デプロイ実施は未確認(SPT-006)で、既に溜まった重複行を整理した記録も無い。今後の改修でやってはいけないこと: 重複判定キーに秒単位の日時を戻さない。(出典: commit 200d968・45e4407、Code.gs savePricesToSheet/_extractDateOnly、tasks.json SPT-005 detail・SPT-006 note)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-226",
+              "title": "チラシ更新の誤検知で毎日不要な再収集が起きる",
+              "content": "チラシ更新の判定がページ内で最初に見つかった日付文字列(「本日」表示など)の比較だったため、チラシが変わっていなくても毎回「更新あり」と判定され、不要な再収集とGemini呼び出しが毎日発生していた。",
+              "createdAt": "2026-07-16",
+              "status": "対応中",
+              "resolution": "店舗ページのチラシID(leaflets/ID)の集合が変わったかで判定する方式に変更(commit e1a158a、2026-08-02マージ)。本番GASへの反映は未確認(SPT-006)。やってはいけないこと: ページ上の日付文字列で更新判定しない。(出典: commit e1a158a、Code.gs checkChirashiUpdates内コメント、tasks.json SPT-005 detail)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-227",
+              "title": "Gemini無料枠の回数制限(1分あたり)に引っかかりやすい",
+              "content": "チラシ画像の解析でGeminiを続けて呼ぶ際、間隔が足りず無料枠の1分あたりリクエスト数制限を超えやすかった(直前のトクバイURL検索のGemini呼び出しとの間隔も考慮されていなかった)。",
+              "createdAt": "2026-07-16",
+              "status": "対応中",
+              "resolution": "各Gemini呼び出しの直前(1枚目も含む)に65秒空けるよう変更(GEMINI_MIN_INTERVAL_MS、commit e1a158a)。本番反映は未確認(SPT-006)。間隔を短くする改修は制限超過のおそれがあるため避ける。(出典: commit e1a158a、Code.gs GEMINI_MIN_INTERVAL_MS・analyzeChirashiImages内コメント)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-229",
+              "title": "修正済みのコードがPR化されずブランチに放置されていた",
+              "content": "2026-07-16に実装した修正3件(重複防止・誤検知修正・APIキー移動)が、ブランチにcommitされたままPRが作られず、mainにも本番GASにも反映されていなかった。",
+              "createdAt": "2026-08-02",
+              "status": "解決済み",
+              "resolution": "2026-08-02にPR #1を作成しmainへマージ(commit 45e4407、2026-08-30の棚卸しでマージ済みを確認)。CLAUDE.mdルール25(commit・pushで終わらせずmainへのマージまで行う)の対象。(出典: tasks.json SPT-005 detail・SPT-006 note、commit 45e4407)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            }
+          ]
         }
       ],
       "checkHistory": [
@@ -1937,7 +2013,17 @@
           "note": "PR: https://github.com/gurii-gabreh/gemini-monitor/pull/1(2026-07-30にmain へマージ済み)",
           "detail": "フロント(index.html)の「測定時間帯」手動トグルは実際にはGAS側で参照されておらず無効だったと判明。gas/Code.gsにgetMeasurementWindow/isWithinMeasurementWindowを追加し、JST基準の通し日数の偶奇で午前/午後を自動判定してAPI呼び出し自体をスキップする方式に変更。フロント側も同じロジックを表示するだけの読み取り専用UIに置き換えた。実機での動作は、後日「測定時間帯の日替わり自動切り替え」タスク側で実測ログにより検証済み(問題なし)。",
           "output": "https://github.com/gurii-gabreh/gemini-monitor/pull/1",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-236",
+              "title": "測定時間帯の設定が効かず24時間測定し続けていた",
+              "content": "無料枠節約のため12時間帯だけ測定する設計だったが、GAS側のrunMeasurementが画面の時間帯設定(time_slot)を一切参照しておらず、画面の手動トグルも実際の測定に反映されていなかった。2026-06-17の稼働開始から07-30まで約6週間、0〜23時の全時間帯で測定し続け、無料枠節約の意図に反していた。",
+              "createdAt": "2026-07-29",
+              "status": "解決済み",
+              "resolution": "GAS側にgetMeasurementWindow/isWithinMeasurementWindowを追加し、日本時間の通し日数の偶奇で午前/午後を自動判定して時間帯外はAPIを呼ばない方式に変更。画面は同じ計算結果を表示するだけの読み取り専用にし、time_slotの送信を削除。やってはいけないこと: 画面に設定項目を置くだけで、GAS側の処理がそれを読んでいるか確かめずに完了とすること。画面とGASの判定ロジックは2か所に同じ計算があるので、変えるときは両方そろえること。(出典: tasks.json GEM-002 detail・GEM-003 detail、コミットb66cb39)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "GEM-003",
@@ -1948,10 +2034,39 @@
           "note": "本人により手動デプロイ完了を確認(チャットでの報告ベース)。",
           "detail": "・計測用スプレッドシート「Gemini API通信可能時間調査アプリ」の生ログを確認したところ、2026-06-17の稼働開始から2026-07-30時点まで、jst_hourが0〜23の全時間帯で記録が存在しており、時間帯フィルタが一度も有効になっていないことを確認(=約6週間、無料枠節約の意図に反して24時間フル稼働し続けていた)\n・原因: GitHub Pagesが配信するindex.html(フロント)とは異なり、実際の測定判定を行うgas/Code.gsはスプレッドシートに紐付いたGoogle Apps Scriptプロジェクト側にあり、GitHubへのpush/マージとは一切自動連携していなかったため\n・手順(本人が実施): (1) 対象スプレッドシートを開く→拡張機能→Apps Script (2) gas/Code.gsのmain最新内容(getMeasurementWindow/isWithinMeasurementWindow追加版)をエディタに貼り付けて保存 (3) デプロイ→デプロイを管理→既存のウェブアプリデプロイを「新しいバージョン」で更新\n・2026-07-30時点で本人からデプロイ完了の報告あり",
           "output": "",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-237",
+              "title": "GASはGitHubと自動連携せず、マージしても本番に反映されない",
+              "content": "実際の測定を行うgas/Code.gsはスプレッドシートに紐付いたGASプロジェクト側で動いており、GitHubへのpush・マージとは連動しない。そのため修正をmainへマージしただけでは本番の動作は変わらない(上記の時間帯の不具合が長く気付かれなかった背景としても記録されている)。",
+              "createdAt": "2026-07-30",
+              "status": "解決済み",
+              "resolution": "本人がGASエディタへmain最新のCode.gsを貼り付けて保存し、「デプロイを管理」から既存のWebアプリを新しいバージョンで更新した。仕組みとしての制約は残っている(tech-stack-catalog.jsonの懸念点にも記載)。やってはいけないこと: GAS側の変更をマージした時点で完了扱いにすること。本人の再デプロイと本番での動作確認までを1セットにする。(出典: tasks.json GEM-003 detail・note、GEM-001 checkHistory 2026-07-30、tech-stack-catalog.json google-apps-script-sheets concerns)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            }
+          ]
         }
       ],
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-238",
+          "title": "デプロイ当日に4時台の測定が1回欠けた",
+          "content": "時間帯の日替わり切替をデプロイした2026-07-30に、4時台の測定が1回だけ記録されていなかった。",
+          "createdAt": "2026-07-30",
+          "status": "解決済み",
+          "resolution": "デプロイ作業中の一時的なものと判断し、追加対応はしていない(07/31以降は正常に記録されていることを確認)。原因を確定させた記録は無い。(出典: tasks.json GEM-001 note・detail)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-281",
+          "title": "画面とGASの食い違い(実行履歴が常に空・「今すぐ測定」の件数0・READMEのグラフが無い)",
+          "content": "①画面(index.html 705行目)はaction=getHistoryでGASを呼ぶが、gas/Code.gsのdoGetにこの処理が無く、実行履歴は常に空になるはず。②「今すぐ測定」の応答に画面が期待するtasks項目が無く、完了画面の件数が0になるはず。③READMEにある「平均レイテンシ推移」「エラー種別分布」のグラフが今のindex.htmlに無い。いずれもコードを読んで分かった事実で、不具合として報告された記録は無い。",
+          "createdAt": "2026-12-31",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。本番GASが最新のmainと同じかは未確認のため、直す前に本番の動作を確認する。(出典: gemini-monitor index.html・gas/Code.gs・README.md)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
       "goal": "測定時間帯の日替わり自動切り替えを実施"
     },
     {
@@ -1969,7 +2084,17 @@
         }
       ],
       "note": "調査の結果、問題は見つからなかった。日替わりの時間帯フィルタは実測ログ上でも正しく機能していることを確認した(詳細は上の「現状、午前0〜1時までしか測定していないが...」タスクのcompletedItems/checkHistory参照)。このタスクは2026-08-01依頼から2026-08-03(今日)まで、依頼タスクタブに「対応中」のまま放置されていた。原因は担当のRoutine(実装進捗トラッカー自動実装Routine、平日9時JST)の自動実行時にGoogle Drive連携が使えず新規タスクの取り込み自体に失敗していたためと見られる(tasks.jsonにノードが存在せず、2026-08-03朝の実行でもコミットが1件も無かったことから判断)。「対応中」という表示自体もRoutineが自動で付けるものではなく、手動入力によるものだった。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-239",
+          "title": "確認依頼が2日間「対応中」のまま放置された",
+          "content": "2026-08-01の「問題点が問題ないかを調べて」という依頼が、08-03まで依頼タスクタブに「対応中」のまま放置された。担当のRoutine(平日9時の自動実装Routine)がGoogle Drive連携エラーでスプレッドシートを読めず、新規タスクを取り込めていなかったため(tasks.jsonにノードが無く、当日朝の実行でコミットが1件も無かったことから判断)。「対応中」の表示も自動ではなく手動入力だった。",
+          "createdAt": "2026-08-01",
+          "status": "解決済み",
+          "resolution": "08-03に原因を調べたうえで、計測ログを直接確認して依頼に対応し完了。Routine側の再発防止策は、このタスクの記録には書かれていない。(出典: tasks.json GEM-004 note・detail・checkHistory 2026-08-03)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
       "checkHistory": [
         {
           "date": "2026-08-03",
@@ -2799,7 +2924,71 @@
         "対象データ: Googleドライブの直近の失敗分フォルダ(https://drive.google.com/drive/u/0/folders/1BM7Utm0zLntiz1uVH_zY5sPgjnBhogT7)"
       ],
       "detail": "2026-08-24の方針転換(GAS不使用・作業ルームが新規スプレッドシートへ直接出力)に沿って完了。対象: Googleドライブ「基本情報技術者令和3年」フォルダ(34枚)・「基本情報技術者令和2年」フォルダ(3枚)、計37枚。結果: 成功29問(令和3年28問+令和2年1問)、処理対象外(失敗)2問(いずれも令和2年、画像に「正解：」欄が写っておらず前後の画像でも選択肢が一致せず統合不可)。1問が2枚の画像に分割されているケース(問題文+選択肢の画像と、正解+解説の画像)と、1枚に全て収まっているケースの両方が混在していたため、各画像ごとに必須項目(問題文・正解)の有無を確認し、欠けている場合のみファイル名の時刻順で前後の画像と選択肢の完全一致を確認して統合する方式で処理した。図・表の切り抜きが必要だった3問(第20問=PWM駆動波形の4択グラフ、第75問=発注量と費用の関係グラフ、第76問=デシジョンツリー)は画像を切り抜き、元画像フォルダ内の既存「cropped」サブフォルダ(既に同種の切り抜き1枚が存在していたため新規作成はせず流用)へ保存し、そのDrive URLを新規スプレッドシートの「問題文画像」列に記載した。単純な数値表・対応表(第63問のスキルセット表、第65問の評価点表、第77問の製品別数値表)は情報が失われないためテキストとして問題文中に書き起こし、切り抜きは行っていない。選択肢が4つ(ア〜エ)を超えるケースは今回は無かったが、その場合は選択肢オ・カ...の列を動的に追加する設計にしている。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-268",
+          "title": "claude CLIが原因不明のcode=1で全件失敗",
+          "content": "batch.pyからclaude CLIを子プロセスで呼ぶ旧方式が、エラーメッセージ空のcode=1で全画像失敗するようになった。原因は特定されていない(別ブランチのREADMEは「認証切れ等」と記載)。",
+          "createdAt": "2026-08-10",
+          "status": "解決済み",
+          "resolution": "原因を直さず、作業ルーム(Claude自身)が画像を直接読む方式へ切り替えて回避。SKILL.mdは旧方式を「復活させない」と明記している。(出典: コミット48e1fe7、TEX-001 content、3b51ac8(README 7章)、SKILL.md冒頭。createdAtは記録上の初出(コミット日))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-269",
+          "title": "認証情報がローカルにしか無くクラウドの作業ルームで実行できない",
+          "content": "credentials/service_account.json・config.jsonが.gitignore対象のためリポジトリに無く、作業ルームから参照できず処理を始められなかった。GAS方式でも実データでの確認ができないまま停滞した。",
+          "createdAt": "2026-08-09",
+          "status": "解決済み",
+          "resolution": "2026-08-24の方針転換で、認証情報を使わずGoogle_Drive MCPと既存の共有権限で新規シートへ直接書く方式にして解消。認証情報をチャットに貼らせる運用にはしていない。(出典: TEX-001 note・checkHistory 2026-08-09/2026-08-24、48e1fe7 claude_pipeline/README.md「申し送り」)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-270",
+          "title": "リポジトリ名の大文字化で作業ルームの起動が3回失敗",
+          "content": "gurii-gabreh/text-extractionがText-Extraction(大文字)へ改名されていたため、旧URLで作業ルームを起動すると「chdir /home/user/text-extraction: no such file or directory」で失敗。気づかず3回同じURLで依頼した。",
+          "createdAt": "2026-08-10",
+          "status": "解決済み",
+          "resolution": "ユーザー指示でmanager-roomが直接対応し、正しいURLでPR #1を作成・マージ。今後この repo への依頼は必ずhttps://github.com/gurii-gabreh/Text-Extraction(大文字)を使うこと。(出典: TEX-001 note[2026-08-10・重要]・checkHistory 2026-08-10)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-271",
+          "title": "作業ルームが9時間以上進捗ゼロで停止",
+          "content": "スキャフォールド作成を頼んだ作業ルームが9時間以上ブランチもコミットも出さないまま止まっていた。",
+          "createdAt": "2026-08-10",
+          "status": "解決済み",
+          "resolution": "ユーザー指示でアーカイブ(強制停止)し、別セッションへ「早めに最初のコミットを出す・詰まったら報告する」と明記して再依頼した。(出典: TEX-001 checkHistory 2026-08-10(1・2件目))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-272",
+          "title": "JSON+GAS方式(claude_pipeline/)を撤回",
+          "content": "作業ルームがJSONを出力しGASがpullしてシートへ書く方式を作ったが、実データで動作確認されないまま停滞。同じシートへ2系統で書き込むと競合する問題もあった。なおGASの取得先URLは小文字のtext-extractionの/main/を指していたが、このリポジトリにmainブランチは無い。",
+          "createdAt": "2026-08-24",
+          "status": "解決済み",
+          "resolution": "2026-08-24に破棄、2026-09-03に削除。SKILL.mdで「復活させない」と明記。中継(GAS)を挟まず新規シートへ直接書く方式に統一。(出典: TEX-001 note 2026-08-24、コミットf0e9d74・bc3aa7e、SKILL.md冒頭、48e1fe7 gas/Code.gs OUTPUT_JSON_URL、git branch -a)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-273",
+          "title": "1問が2枚の画像に分かれると抽出に失敗する",
+          "content": "ページが縦に長いと1問が2枚(問題+選択肢/正解+解説)に分かれ、どちらも必須項目が欠けて失敗していた。同じフォルダ内に分割あり・なしが混在する。",
+          "createdAt": "2026-08-10",
+          "status": "解決済み",
+          "resolution": "ファイル名の時刻順で前後の画像を確認し、選択肢ア〜エが完全一致すれば統合する規則を作った(Python版はcd43fbe、現行はSKILL.md Step3)。フォルダごとのパターンを決め打ちせず、全画像を確認すること。(出典: コミットcd43fbe(別ブランチ)、SKILL.md Step3、TEX-001 detail)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-274",
+          "title": "正解欄が写っていない2問が処理対象外のまま",
+          "content": "TEX-001の令和2年分で、画像に「正解：」欄が写っておらず前後の画像とも選択肢が一致しなかったため、2問を統合できず処理対象外にした。",
+          "createdAt": "2026-09-04",
+          "status": "未対応",
+          "resolution": "失敗理由付きでシートに記載し件数に含めた(黙って落とさない)。再撮影・再処理の記録は無い。(出典: TEX-001 detail・checkHistory 2026-09-04)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "https://docs.google.com/spreadsheets/d/179gs7MMkcz1pKAL_dbM5Sn6yIOi4rNTWmfcAoPALly8/edit?usp=drivesdk",
       "completedItems": [
         {
@@ -2876,7 +3065,35 @@
         "出力先: 新規のGoogleスプレッドシート(またはExcelファイル)を作成し出力(列: 問題番号,問題文,選択肢ア〜エ,正解,元ファイル名,問題文画像)。切り抜き画像は元画像フォルダ内の新規サブフォルダにまとめて保存"
       ],
       "detail": "",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-275",
+          "title": "クラウド実行でconfig.jsonが無く「設定が未完了」で即終了",
+          "content": "config.jsonは.gitignore対象のためクラウドのクローンに無く、Routine(クラウド定時実行)の初回実行でbatch.pyが「設定が未完了です」で即終了した。",
+          "createdAt": "2026-08-13",
+          "status": "解決済み",
+          "resolution": "環境変数TEXT_EXTRACTION_CONFIG_JSON・GOOGLE_SERVICE_ACCOUNT_JSONがあればそちらを使うよう改修(別ブランチ。既定ブランチには入っていない)。その後、旧Python方式自体を使わなくなった。(出典: コミット668128a・25ca290(origin/claude/attachment-based-collection-uuax8w))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-276",
+          "title": "改修ブランチが既定ブランチへ統合されていない",
+          "content": "既定ブランチ(claude/app-creation-resources-eenb15。mainブランチは無い)に、別ブランチclaude/attachment-based-collection-uuax8wの7コミット(cron/Routine両対応・分割画像の統合・図表の切り抜き・環境変数対応・READMEの「7. 運用方法の変遷」等)が入っていない。TEX-002 noteが参照する「README 7. 運用方法の変遷」は既定ブランチのREADMEに無い。",
+          "createdAt": "2026-09-03",
+          "status": "未対応",
+          "resolution": "記録なし(統合・不要判断のどちらも記録が無い)。今後の改修ではどのブランチが正本かを先に確かめること。(出典: git log --graph --all、git branch -a、コミット3b51ac8、TEX-002 note 2026-09-03。createdAtは分岐側の最終コミット日)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-279",
+          "title": "スキルの出力が毎回study-appへ手で転記されていた",
+          "content": "TEX-001〜003の出力スプレッドシートは毎回study-appのlessons.jsonへ人力で転記されており、他の用途が無かった。TEX-002は「未着手」のままで、nextActionは撤回済みのclaude_pipeline前提(「認証情報提供後に着手」)の古い記述が残っている。",
+          "createdAt": "2026-10-02",
+          "status": "解決済み",
+          "resolution": "study-appのexam-question-import Part Aが代替するため、tex-image-extractionはsuperseded扱い。ユーザー指示でSKILL.mdは削除せず残し、ai-config.jsonの登録も残したままダッシュボードの一覧からだけ外した。TEX-002の扱い(status・nextAction)を更新した記録は無い。(出典: ai-config.json ai.customSkills.registry(tex-image-extraction statusNote)、manager-room-log.json「tex-image-extractionの非推奨化」、TEX-002 nextAction・updated 2026-09-03)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "",
       "steps": [
         "対象フォルダ内の画像を一覧取得する",
@@ -2922,7 +3139,26 @@
         "対象データ: Googleドライブ「基本情報_平成30年秋期」フォルダ(https://drive.google.com/drive/u/0/folders/1mmBxKH3YAlYuLlOWnYBtRoU1_dMK8wN8)、画像80枚"
       ],
       "detail": "80枚全てを処理し、成功80問・処理対象外(失敗)0問。全画像が「問題文+選択肢+正解+解説」を1枚に収めた自己完結型で、TEX-001で発生していたような1問が2枚に分割されるケースは一度もなかった。図・表の切り抜きが必要だった問題は3問: 第22問(2入力NAND素子を組み合わせた4入力NAND回路の論理回路図、選択肢ア〜エ全てが図)、第26問(UMLクラス図。部門・所属履歴・社員の3クラスと多重度a/bを示す連結図)、第52問(アローダイアグラム/PERT図。作業A〜Hとダミー作業を含むネットワーク図、凡例含む)。この3枚は元画像から該当領域を切り抜いた上でパレット量子化により軽量化(平均約8割減)してから、元画像フォルダ内に新規作成したサブフォルダ「crops_問題文画像」へアップロードし、新規スプレッドシートの「問題文画像」列にそのURLを記載した。それ以外で図・表を含む問題(第4問ハフマン符号表、第9問CPU MIPS計算表、第14問キャパシティプランニング順序、第15問ネットワーク稼働率、第16問CPUタスクスケジューリング表、第39問真正性/信頼性対応表、第44問セキュリティ対策効果表、第45問メールログ表、第53問開発計画表、第68問価格需要関係、第69問顧客乗換え表、第75問販売個数予想確率表、第77問先入先出法元帳表)は、いずれも情報が失われずにテキスト化できる単純な対応表・数値表だったため、問題文中に書き起こし切り抜きは行っていない。選択肢が4つ(ア〜エ)を超えるケースは今回も無かった。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-277",
+          "title": "大量画像の取り違え・トークン上限",
+          "content": "大量の画像を1枚ずつ手で取り込むと取り違えが起きやすく、途中で並べ直すと対応がずれる。切り抜き画像は読み直し時の約25kトークン上限に収める必要がある。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "fileIdと順番の対応表(manifest)と処理済み台帳(ledger)を使うPythonスクリプトで一括変換し、並び順は開始前に確定する。切り抜きは16色に減色して約7〜8割軽量化してから読み直して確認する。(出典: SKILL.md Step4・Practical notes(96d6537、2026-09-05)、TEX-003 detail)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-278",
+          "title": "Google_Drive MCPが作業途中で切断される",
+          "content": "この環境ではMCP(Google_Drive等)が作業の途中で切れて再接続されることがある。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "ツールを読み込み直し、失敗した呼び出しだけやり直す。バッチ全体を最初からやり直さないこと。(出典: SKILL.md Practical notes(96d6537))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
       "output": "https://docs.google.com/spreadsheets/d/1vwg8YHRpwwU7UP_5Hslyio6yAvMBzdugijytURRTrrA/edit?usp=drivesdk",
       "completedItems": [
         {
@@ -3595,7 +3831,44 @@
           "note": "事前にモックアップ(Artifact)で1行1タスク・1日1列カレンダー・レベル階層(Lv1〜4)のイメージ確認を行い、合意を得たうえで実アプリ化した。",
           "detail": "index.html: data/tasks.jsonをfetchして表示する単一ページのビューア。行の折りたたみ(▸/⌄)、カレンダーセルのホバーツールチップ、ダーク/ライト両テーマ対応。Lv4(実行タスク)は太い実績バー、Lv1〜3(集計ノード)は細いバーで視覚的に区別し、当初の終了予定日を過ぎた分は遅延の重さに応じて4段階(順調/軽度/重度/深刻)の色で塗り分ける。\n\ndata/tasks.json: 初期状態は「学習目標を追加してください」のプレースホルダーのみ(架空のタスクを実データのように見せないため)。\n\n.github/workflows/deploy-pages.yml: Knowledge-Dashboardと同一構成でGitHub Pagesへ自動デプロイ。\n\nprogress-tracker-dashboard側の📚学習ログタブは「📚学習スケジュール」に改名し、旧concept-log.jsonのカード表示・「確認した」チェック機能(GAS連携含む)を廃止して、本サイトのiframe埋め込みに置き換えた(PTD側、PR #75で対応)。",
           "output": "https://github.com/gurii-gabreh/Study-Schedule (index.html, data/tasks.json, .github/workflows/deploy-pages.yml)",
-          "issues": []
+          "issues": [
+            {
+              "id": "ISS-240",
+              "title": "親タスクの遅れが「順調」に見えてしまう",
+              "content": "親ノード(Lv1〜2)の遅延を、集計後の開始日・終了日から計算し直すと、別の枝の遅れが未着手タスクの遠い終了予定日に埋もれ、実際は遅れていても「順調」と表示される問題があった。",
+              "createdAt": "2026-08-13",
+              "status": "解決済み",
+              "resolution": "親の遅延は、子タスクの中で最も大きい遅延日数をそのまま引き継ぐ方式にした(computeNode)。やってはいけないこと: 親の遅延を集計後の日付から計算し直す。(出典: index.html computeNodeのコメント、tasks.json SSC-001 detail、コミットb1bc6bc)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-243",
+              "title": "スマホでカレンダーがほとんど見えない",
+              "content": "タスク名の列が260px幅で固定(sticky)されたままだったため、狭い画面ではこの列だけで大半を占め、右側のカレンダー・概要列がほぼ見えなかった。",
+              "createdAt": "2026-08-19",
+              "status": "解決済み",
+              "resolution": "640px以下では列の固定を外し、表全体を横スクロールできるようにした。390px幅でPlaywright確認済み。(出典: コミットc8b3b6c、index.html @media (max-width:640px))",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-244",
+              "title": "カレンダーの見出しが上に固定されない",
+              "content": "上部の日付・曜日の見出しは固定表示される想定だったが、表の枠に高さ上限が無く内部スクロールが起きないため、スクロールすると見出しが隠れていた。",
+              "createdAt": "2026-09-03",
+              "status": "解決済み",
+              "resolution": "表の枠(.board)にmax-height:72vhを指定し、枠の中でスクロールするようにした。あわせて月の見出し行を追加。注意: 見出しを固定するには、スクロールする枠に高さの上限が必要。(出典: コミットe056ff5、index.html .board)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            },
+            {
+              "id": "ISS-283",
+              "title": "旧名Study-Schedule・旧URLが中央の記録に残っている/同期確認日が10/11で止まっている",
+              "content": "GitHubリポジトリはTask-WBSに改称済み(PTD 557f5a5、2026-08-16)だが、progress-tracker-dashboardのdata/ai-config.json(repo: gurii-gabreh/Study-Schedule、2箇所)と、tasks.json SSC-001・SSC-002のoutput・detail(旧PagesのURL含む)に旧名が残っている。旧URLが今も開けるかは未確認。またdata/health-checks.jsonのtask-wbs-syncのlastCheckedAtが2026-10-11のままで、manager-room-log.jsonの「毎晩差分チェック」と食い違う。Task-WBS側data/tasks.jsonのupdatedAtも2026-11-10から更新されていない(同期コミットは12/29まで続いている)。",
+              "createdAt": "2026-12-31",
+              "status": "未対応",
+              "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: data/ai-config.json、data/health-checks.json、tasks.json SSC-001/002、Task-WBS ba3fb78)",
+              "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+            }
+          ]
         },
         {
           "id": "SSC-003",
@@ -3626,7 +3899,53 @@
           "summary": "ユーザー指摘により、Study-Schedule(Task-WBSへ改称済み)のdata/tasks.jsonのroots配列に「各アプリ作成」という、progress-tracker-dashboard側のタスクIDをそのまま踏襲して追跡する仕組みが最初から存在していたことを再確認。しかしupdatedAtが2026-09-03で止まり1ヶ月以上更新が滞っていた上、AIR-001(リポジトリ廃止済み)・UST-003〜006(現存しないID)等、内容面でもズレていた。progress-tracker-dashboard側の未完了タスク29件で完全同期し、存在しない・完了済みエントリを削除(commit 9019c23)。plannedEnd:nullがカレンダー描画をクラッシュさせるバグをPlaywright実機検証で発見・回避(暫定日程を明示的な日付で設定)。"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "id": "ISS-241",
+          "title": "日付が空欄のタスクがあると画面がクラッシュする",
+          "content": "通常の実行タスクのstart/plannedEndが空欄(null)だと日付計算でエラーになり、画面が表示されない。2026-08-23にSTU-022〜032の日付空欄でfmtShort(null)のTypeError、2026-10-04に「各アプリ作成」の作り直し時にplannedEnd空欄で「Cannot read properties of null (reading 'getMonth')」(index.html・today.html)が発生した。",
+          "createdAt": "2026-08-23",
+          "status": "保留",
+          "resolution": "データ側で必ず日付を入れる運用で回避している(日付が未定なら開始日+7日などの暫定値)。PTD側のルール28に「既知のバグ」として明記。コードの修正記録は無い。やってはいけないこと: plannedEnd・startにnullを入れる。(出典: コミット62597e1・9019c23・78ab8a3、tasks.json SSC-001 checkHistory(2026-10-04)、docs/claude-core-rules-detail.md ルール28の2026-10-17変更、.claude/skills/room-records/SKILL.md)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-242",
+          "title": "追加したtoday.htmlが公開されていなかった",
+          "content": "公開処理(deploy-pages.yml)がindex.html等とdataフォルダしかコピーしておらず、新しく追加したtoday.htmlが公開されていなかった。workflowの実行は「成功」扱いだったため気づきにくかった。",
+          "createdAt": "2026-08-23",
+          "status": "解決済み",
+          "resolution": "リポジトリ全体(.git・.githubを除く)をrsyncでコピーする方式に変更した。やってはいけないこと: 公開するファイルを1つずつ列挙する(新しいファイルの追加時に漏れる)。workflowの成功だけで公開できたと判断しない。(出典: コミットefd0b36・62597e1、.github/workflows/deploy-pages.yml)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-246",
+          "title": "「各アプリ作成」が1か月以上更新されず内容もずれていた",
+          "content": "「各アプリ作成」ノードが2026-09-03を最後に更新されず、廃止済みリポジトリのAIR-001が「未対応」のまま、UST-003〜006は存在しないID、TEX-001・KIZ-046は完了済みなのに放置されていた。ユーザーの指摘で発覚(「ルールはあるが運用が止まっていた」パターン)。",
+          "createdAt": "2026-10-04",
+          "status": "解決済み",
+          "resolution": "PTDの未完了29件で作り直し、存在しない・完了済みの項目を削除(9019c23)。再発防止として、PTDの毎晩の定期処理に差分チェックを組み込み(2026-10-05追記)、health-checks.jsonで監視。やってはいけないこと: 手作業の更新に頼る。(出典: コミット9019c23、tasks.json SSC-001 checkHistory(2026-10-04)、manager-room-log.json 2026-10-04、docs/claude-core-rules-detail.md ルール28の2026-10-05追記、health-checks.json task-wbs-sync)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-247",
+          "title": "同期の仕組みの抜け穴で143件が反映されていなかった",
+          "content": "同期が「PTD側の未完了タスクのみ追加」「トップレベルだけ比較(子タスクを見ない)」の設計だったため、登録前に同日中に完了したタスクや子タスクが永久に反映されず、7〜8月の完了済み履歴を中心に143件が抜けていた。",
+          "createdAt": "2026-10-17",
+          "status": "解決済み",
+          "resolution": "PTDの全タスク(状態を問わず、子タスク含む)と突き合わせる方式に変更し、143件を追加(78ab8a3)。完了・中止も削除せずstatus:完了で残す。削除はPTD側からタスクが消えた場合のみ。やってはいけないこと: 完了したタスクを削除する、子タスクを比較対象から外す。(出典: コミット78ab8a3、manager-room-log.json 2026-10-17、docs/claude-core-rules-detail.md ルール28の2026-10-17変更)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-248",
+          "title": "差分チェックの誤検知",
+          "content": "同期の差分チェックで、実際には問題の無い項目が差分として出たことが2回ある。2026-10-17は「削除候補」30件がすべてPTD側の子タスクとして現存しており誤検知、2026-11-09はAIR-00x系の「中止(統合済み)」が文字列の不一致で差分扱いになった。",
+          "createdAt": "2026-10-17",
+          "status": "保留",
+          "resolution": "どちらも実データを確認して問題なしと判断し、データは変更しなかった。差分検出の処理そのものを直した記録は無い。注意: 差分チェックで出た「削除候補」をそのまま削除しない(実データで確認してから)。(出典: manager-room-log.json 2026-10-17・2026-11-09)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ]
     },
     {
       "id": "KIZ-029",
@@ -4016,7 +4335,17 @@
       "repo": "Study-Schedule",
       "updated": "2026-08-16",
       "detail": "ユーザーから「六柱の勉強に取り掛かりたい」と相談があり、当初「六柱」という用語の分野が特定できず一度質問したところ、6分野学習(音声入力等でのタイプミス/空目と思われる)を指すことが判明。あわせて「WBSは各アプリ作成と勉強を分けて記載」「レベル1は勉強と各アプリ作成として」「勉強のタスクにもタスクIDをそれぞれ振って」との3つの追加要望。data/tasks.jsonの単一root(Lv1「スケジュール管理」)を roots 配列(Lv1「勉強」/Lv1「各アプリ作成」)に分割。従来Lv2だった「6分野の概要を一通りさらう」ラッパーノードは畳んで6分野を直接「勉強」直下のLv2に配置し、各分野の3ステップがLv3の実行タスクとなるよう1階層浅くした(各アプリ作成側の既存ブランチも同じくLv2→Lv3構成のため、両ブランチの深さが揃った)。学習タスク18件にSTU-001〜STU-018のtaskIdを新規付与、各アプリタスク7件にはprogress-tracker-dashboard側の既存の実ID(AIR-001、UST-003〜006、TEX-001/002)をそのままtaskIdとして付与。index.htmlのJS(ROOT単数→ROOTS配列)・統計ラベル・説明文・凡例のLv4表記(実行タスクの深さが変わったため)もあわせて修正。ローカルサーバーでPlaywright目視確認済み。",
-      "issues": [],
+      "issues": [
+        {
+          "id": "ISS-245",
+          "title": "タスクIDの重複(SSC-002が2件)",
+          "content": "SSC-002が「学習スケジュールWBSアプリの新規構築」(SSC-001の子タスク)と本タスクの2件で重複して使われていた。PTDの週次棚卸し(PTD-012)で検出。",
+          "createdAt": "2026-08-22",
+          "status": "解決済み",
+          "resolution": "子タスク側のSSC-002をそのまま残し、本タスクをSSC-005へ採番し直した。(出典: tasks.json SSC-005 note、PTD-012)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
       "note": "2026-08-16: study-schedule main へコミット・push(d3567ce)。スクリーンショットをユーザーへ送付済み。 2026-08-22、共有Routineの週次棚卸し(PTD-012)で検出されたID重複(SSC-002がSSC-001の子タスクと本タスクの2件で重複使用)を解消するため、本タスクのIDをSSC-002からSSC-005へ採番し直した(SSC-001配下の子タスクだったSSC-002=「学習スケジュールWBSアプリの新規構築」を正としてそのまま残した)。"
     },
     {
@@ -5931,6 +6260,24 @@
           "status": "未対応",
           "resolution": "",
           "migratedFrom": "tasks.json issues(2026-11-22移行)"
+        },
+        {
+          "id": "ISS-261",
+          "title": "ローカル生成方式はMac限定で携帯から使えなかった",
+          "content": "生成の自動化はMac上でclaude CLIを動かすローカルサーバー前提のため、携帯などサーバーを起動できない環境では生成できなかった(claude-voice-bridgeもChrome拡張のため携帯では動かない)。",
+          "createdAt": "2026-10-11",
+          "status": "解決済み",
+          "resolution": "既存方式は残したまま、依頼文をコピー→自分のAIに貼り付け→回答を貼り戻す半自動方式を追加し、画面上で両方を選べるようにした(ユーザー指示)。(出典: commit 55f777f、tasks.json PMG-001 detail・checkHistory)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-262",
+          "title": "依頼文の組立・回答解析の処理が2か所に重複している",
+          "content": "半自動方式のbuildMetaPromptClient/parseClaudeOutputClient(index.html)は、server.jsのbuildMetaPrompt/parseClaudeOutputと同じロジックをコピーしたもの。片方だけ直すと出力形式がずれ、表示・履歴記録が共通で動かなくなる恐れがある。",
+          "createdAt": "2026-10-11",
+          "status": "未対応",
+          "resolution": "コミットメッセージに「値を変更する場合はserver.js側の対応する関数も同時に直すこと」と明記。片方だけ変更しないこと。共通化の対応記録はなし。(出典: commit 55f777f メッセージ、index.html buildMetaPromptClient・parseClaudeOutputClient、local-server/server.js buildMetaPrompt・parseClaudeOutput)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
         }
       ],
       "output": "gurii-gabreh/claude-voice-bridge commit 1c1801d、gurii-gabreh/PROMPT-MANAGER commit 55f777f(branch: claude/upbeat-cori-cus3xa)",
@@ -10272,13 +10619,13 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "title": "開発仕様書②〜⑦・課題管理表を実装記録から後埋め",
       "task": "requirements.jsonの各アプリの②basicDesign〜⑦releaseと、tasks.jsonの各タスクのissues(課題管理表)を、各リポジトリのREADME・tasks.json・concept-log.json・git log・error-log.json等を根拠に後埋めする。根拠のない項目は「記録なし」。approvedAtは空、backfilledAtを付ける(2026-09-27の①要件定義後埋めと同じ方式)。",
       "note": "2026-12-30、マネージャールーム経由のユーザー指示「開発仕様書があると思うんだけど、今までの実装記録から、各アプリの内容を埋めてほしいんだけどできる？課題管理表も含めてやってほしい。可能だったら別のルーム作ってそこで更新してほしい」。決定済み: 目的=今後の改修の参考/動いている主要アプリから順に/根拠なしは「記録なし」/作業場所=専用ルーム(都度記録)。12/30 21時台のユーザー選択: 1回目=主要4アプリ(progress-tracker-dashboard③〜⑦・servicenow-sub-agent・study-app・claude-voice-bridge)/mirai-journalは別ルームが記入済みの②〜④に触らず⑤〜⑦だけ埋める/2回目以降=Knowledge-Dashboard・English-Speaking-App・kizashi→supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction→廃止・未着手(ai-research-radar・usage-tracker・English-LevelUp-Reader)。対象外: ai-lab(記入済み)・sn-check-knowledge(構想ルーム作業中)。",
-      "detail": "【1回目(12/30)】主要4アプリ+ai-labの一部。調査はresearchサブエージェント4体を並列(アプリごとに独立のため)、書き込みは司令塔がPython。①開発仕様書: progress-tracker-dashboard(②n=12・③〜⑦)、servicenow-sub-agent・study-app・claude-voice-bridge(②〜⑦、各56項目)を記入(93d1690)。各回答末尾に出典、根拠なしは「記録なし」、status=対応中・backfilledAt=2026-12-30・approvedAtは空。PTDは②n=12が空欄で③以降が画面に出ない状態だったのを解消。ai-labの③#2・④#9(11/21追加項目)も記入し、非表示だったデザイン設計を表示させた(cb11b26、ユーザー了承)。②課題管理表(dcd8680): 過去の問題79件をISS-080〜158として該当タスクへ登録、紐付け先の無い課題用に記録用タスクSTU-005・CVB-008・PTD-180を新設(ユーザー選択)、調査中に見つかった現在の問題5件をISS-159〜163(未対応)で登録、ISS-033・036・046を記録に合わせ解決済みに更新(ユーザー了承)。 ③ai-labの調査で、決定済みのNGワード判定・スパム検知Routine・管理者削除が未実装と判明し、ユーザー指示でISS-164(AIL-001、未対応)として登録。 【2回目(12/30)】開発仕様書: mirai-journal(デザイン設計・⑤〜⑦、②〜④は別ルーム記入済みのため触らず)、Knowledge-Dashboard・English-Speaking-App・kizashi(②〜⑦)を記入(8d9a7bf)。課題: 過去の問題56件と現在の問題4件をISS-165〜224として登録、記録用タスクESA-004を新設、ISS-004・006・011・013を解決済みに更新(いずれもユーザー選択)。",
+      "detail": "【1回目(12/30)】主要4アプリ+ai-labの一部。調査はresearchサブエージェント4体を並列(アプリごとに独立のため)、書き込みは司令塔がPython。①開発仕様書: progress-tracker-dashboard(②n=12・③〜⑦)、servicenow-sub-agent・study-app・claude-voice-bridge(②〜⑦、各56項目)を記入(93d1690)。各回答末尾に出典、根拠なしは「記録なし」、status=対応中・backfilledAt=2026-12-30・approvedAtは空。PTDは②n=12が空欄で③以降が画面に出ない状態だったのを解消。ai-labの③#2・④#9(11/21追加項目)も記入し、非表示だったデザイン設計を表示させた(cb11b26、ユーザー了承)。②課題管理表(dcd8680): 過去の問題79件をISS-080〜158として該当タスクへ登録、紐付け先の無い課題用に記録用タスクSTU-005・CVB-008・PTD-180を新設(ユーザー選択)、調査中に見つかった現在の問題5件をISS-159〜163(未対応)で登録、ISS-033・036・046を記録に合わせ解決済みに更新(ユーザー了承)。 ③ai-labの調査で、決定済みのNGワード判定・スパム検知Routine・管理者削除が未実装と判明し、ユーザー指示でISS-164(AIL-001、未対応)として登録。 【2回目(12/30)】開発仕様書: mirai-journal(デザイン設計・⑤〜⑦、②〜④は別ルーム記入済みのため触らず)、Knowledge-Dashboard・English-Speaking-App・kizashi(②〜⑦)を記入(8d9a7bf)。課題: 過去の問題56件と現在の問題4件をISS-165〜224として登録、記録用タスクESA-004を新設、ISS-004・006・011・013を解決済みに更新(いずれもユーザー選択)。 【3回目(12/30〜31)】開発仕様書: supermarket-price-tracker・gemini-monitor・Study-Schedule(現Task-WBS)・PROMPT-MANAGER・text-extractionの②〜⑦を記入(eb05463)。課題: 過去の問題55件と現在の問題4件をISS-225〜283として登録、入れ物タスクSPT-007・PMG-002・TEX-004を新設(ユーザー選択。残りも同方式で毎回は聞かない)。",
       "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/dashboard.html",
-      "nextAction": "ユーザー確認待ち: 1回目・2回目の内容確認。その後3回目(supermarket-price-tracker・gemini-monitor・Study-Schedule・PROMPT-MANAGER・text-extraction)。",
+      "nextAction": "ユーザー確認待ち: 1〜3回目の内容確認。残り: 廃止・未着手(ai-research-radar・usage-tracker・English-LevelUp-Reader)。",
       "checkHistory": [
         {
           "date": "2026-12-30",
@@ -10565,7 +10912,262 @@
         }
       ],
       "updated": "2026-12-29"
+    },
+    {
+      "id": "SPT-007",
+      "repo": "supermarket-price-tracker",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-233",
+          "title": "携帯画面でヘッダーメニューが崩れる",
+          "content": "携帯電話の画面でアプリを開くとレイアウトが崩れるとユーザーから報告があった(index.html・prices.htmlのヘッダーメニュー)。(関連タスク: PTD-064)",
+          "createdAt": "2026-09-12",
+          "status": "解決済み",
+          "resolution": "既存の@media(max-width:640px)内だけでヘッダーメニューをハンバーガー化(PC幅は変更なし)、375×700/1280×800をPlaywrightで確認(commit 42e8831)。新しいブレークポイントを増やさない・ボタン追加後にヘッダー全体の収まりを再確認する(CL-022)。taskIdはSPT系に該当タスクが無いため、複数リポジトリ横断で対応したPTD-064を使用。(出典: commit 42e8831、tasks.json PTD-064 detail、concept-log.json CL-022)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-234",
+          "title": "Geminiが税込計算などで価格を作り出す疑い",
+          "content": "Code.gsのコメントに、Geminiがチラシの数字ではなく自分で税込計算・割引計算した値(小数点付き)を返す疑いがあると記録されている。発生日・件数の記録は無い。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "プロンプトで「チラシに印刷された数字をそのまま整数で」と指示し、小数点付きの価格は保存前に除外する処理を入れている(このコードが加えられた時期はCode.gsが2026-07-16に初めてgit管理されたより前のため不明)。プロンプトのこのルールと除外処理は外さない。taskIdは該当する既存タスクが無いためnull。(出典: Code.gs analyzeChirashiImages(プロンプト3番・小数点除外のfilterとコメント))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-235",
+          "title": "保存処理の応答を画面で読めない(GASのCORS制約)",
+          "content": "GASのWebアプリがCORSヘッダーを返さないため、価格の保存(POST)はno-corsで送っており応答を読めない。そのため保存に失敗しても画面には「保存しました」と表示される作りになっている。",
+          "createdAt": "記録なし",
+          "status": "保留",
+          "resolution": "コード内コメントで制約として記録されているのみで、対応の記録は無い。taskIdは該当する既存タスクが無いためnull。(出典: js/scraper.js saveToSheet内コメント、js/app.js collectPrices(saveToSheet後にshowSaveStatus(true…)))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-280",
+          "title": "公開リポジトリのindex.htmlに個人PCのフォルダパスが書かれている/Geminiモデル名と収集時刻「分」の食い違い",
+          "content": "①公開中のindex.htmlの、Pythonスクリプトの実行コマンドを案内するモーダル(commandModal)に、ユーザーの個人PCのローカルフォルダパスが2箇所書かれている。このモーダルを開くボタン(btnGetPrice)は今のHTMLに無く、画面からは開けないが、ソースは誰でも読める。②①要件定義n5とCode.gs冒頭のコメントはgemini-2.5-flash-liteだが、実際に使われる定数はGEMINI_MODEL='gemini-2.5-flash'。③自動収集の時刻のうち「分」が使われていない(updateScheduleTriggersは時間単位のatHourでしかトリガーを作らず、コメントにある「分はautoCollect内で判定」の処理も無い)。",
+          "createdAt": "2026-12-31",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。①はstudy-appの「公開リポジトリに実名を含むローカルパスを記載していた」と同種の問題。パス自体はこの記録にも書かない。(出典: supermarket-price-tracker index.html commandModal、Code.gs GEMINI_MODEL・updateScheduleTriggers・autoCollect)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-31",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、supermarket-price-trackerの過去の不具合・教訓のうち、関係するタスクが無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-31、PTD-179でユーザー選択「入れ物を作る」(1・2回目のSTU-005・CVB-008・PTD-180・ESA-004と同じ方式。残りの廃止・未着手アプリも同じ方法で進め、毎回は聞かない)。",
+      "detail": "PTD-179の調査で、各課題の出典を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
+    },
+    {
+      "id": "PMG-002",
+      "repo": "PROMPT-MANAGER",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-249",
+          "title": "User-Agent未設定でchapro.jpに取得をブロックされた",
+          "content": "最初はHTMLを正規表現で取得しようとしたが、User-Agent(ブラウザの名乗り情報)を付けていなかったためブロックされ、空の応答しか返らなかった。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "UrlFetchAppにChromeと同じUser-Agentを付与(fetchOptions関数)。この設定を外さないこと。(出典: HANDOFF.md 3.1節-1、Code.gs fetchOptions・USER_AGENT)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-250",
+          "title": "一覧ページの?page=Nが効かず毎回同じ内容が返った",
+          "content": "一覧ページは実際には無限スクロールで、HTML側のページ指定が機能せず同じ内容を取得し続けていた。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "開発者ツールで見つけたJSON API(/gpt/api/promptBox)に切り替え。countPerPageは30固定で、大きくしても無視される(実測)。HTMLのページ送りに戻さないこと。(出典: HANDOFF.md 3.1節-2、Code.gs collectOnePage・PROMPT_API_URL)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-251",
+          "title": "「1日1,000件」設計でGASの6分制限を超えタイムアウト",
+          "content": "GASは1回6分・1日合計90分の実行上限がある。1日1,000件をまとめて処理する設計にしたところ、ID一覧の収集だけで6分を超えて失敗した。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "「1分おきトリガー・1回1件だけ処理」に全面変更し、1件約11秒×490回≒90分からDAILY_RUN_LIMIT=490で自主停止。1回の実行で複数件まとめて処理する方式に戻さないこと、頻度を上げる変更は事前確認が必要。(出典: HANDOFF.md 3.1節-3・3.2節・5章-8、Code.gs fetchOneCycle・getTodayRunCount・DAILY_RUN_LIMIT)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-252",
+          "title": "同じプロンプトがシートに重複保存された",
+          "content": "一覧のページ間で同じIDが重複して取得され、同一プロンプトがスプレッドシートに複数回保存された。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "ID収集時のSetによる重複除去と、保存前の既存ID照合(existingIds)を追加。(出典: HANDOFF.md 3.1節-4、Code.gs fetchOneCycle(existingIds))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-253",
+          "title": "手動クリア時にヘッダー行を消してしまった",
+          "content": "シートを手動でクリアした際にヘッダー行ごと削除し、データがヘッダーを上書きしたように見える状態になった。",
+          "createdAt": "記録なし",
+          "status": "解決済み",
+          "resolution": "ensureHeaderRow()で保存前に毎回1行目を確認し、無ければ自動復元。手動復旧用にrestoreHeaderNow()も用意。(出典: HANDOFF.md 3.1節-5、Code.gs ensureHeaderRow・restoreHeaderNow)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-254",
+          "title": "履歴保存をGETで送るとURL長の上限を超えて失敗",
+          "content": "生成結果本文と参考プロンプト全文をGETのURLに載せると長さの上限を超え、保存が失敗することが動作確認で判明した。",
+          "createdAt": "2026-07-16",
+          "status": "解決済み",
+          "resolution": "saveHistoryをPOST送信に変更し、Code.gsにdoPost(e){return doGet(e);}を追加。Code.gsをApps Scriptに貼り直して「新しいバージョンとして」再デプロイしないと履歴記録ボタンがエラーになる(再デプロイ忘れに注意)。(出典: HANDOFF.md 4.6節、commit 56c70b7、Code.gs doPost、index.html callGASPost・recordHistory)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-255",
+          "title": "生成履歴シートの「参考プロンプトID」列の名前と中身が不一致",
+          "content": "後で読み返しやすいよう、列にはIDではなく参考プロンプトのタイトル+本文全体を保存する仕様に変えたが、列見出しは「参考プロンプトID」のまま据え置いている。",
+          "createdAt": "2026-07-16",
+          "status": "保留",
+          "resolution": "把握のうえ据え置き(必要ならスプレッドシート側で手動リネーム可とされている)。この列をIDとして扱う処理を書かないこと。(出典: HANDOFF.md 4.6節、commit 56c70b7、Code.gs initSheet(historyHeaders)・index.html recordHistory)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-256",
+          "title": "生成されるプロンプトが専門的・複雑すぎて使えなかった",
+          "content": "生成結果が常に専門的・複雑になりがちで「使えない」というフィードバックがあった。",
+          "createdAt": "2026-07-22",
+          "status": "解決済み",
+          "resolution": "専門性・回答の詳細度スライダー(1〜5、初期値3)を追加し、文言化してメタプロンプトの作成条件に反映。後に出力ボリュームスライダーも追加。(出典: HANDOFF.md 4.7・4.9節、commit df12be7・a286429)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-257",
+          "title": "固定の出力テンプレートが縛りすぎだった",
+          "content": "「タイトル・使い方・使用例・期待できる効果を必ず含める」固定テンプレートが不要な場合がある、という指摘を受けた。",
+          "createdAt": "2026-07-23",
+          "status": "解決済み",
+          "resolution": "「タイトル・使い方・期待できる効果も含めた構成にする」チェックボックス(fullStructure、初期ON)を追加し、OFF時は本文のみ出力。(出典: HANDOFF.md 4.8節、commit c313c61)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-258",
+          "title": "「やりたいこと」入力ステップに要素を詰め込みすぎた",
+          "content": "スライダーや質問ウィザードを追加した結果、Step2に要素が集中しすぎた。",
+          "createdAt": "2026-07-23",
+          "status": "解決済み",
+          "resolution": "レベル関連を新しいStep3「回答レベル設定」に切り出し、以降のStepを繰り下げ。3スライダーは.level-widgetにまとめたが見た目上のまとまりで、2軸同時操作のパッド等ではない。(出典: HANDOFF.md 4.9節、commit a286429)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-259",
+          "title": "参考プロンプトの絞り込みが取得済み最大500件だけが対象",
+          "content": "自動選定・手動選択とも、ブラウザがgetPrompts(pageSize 500)で取得済みの一覧が対象で、約12,400件全体から探しているわけではない。選定も2文字bigramの一致数のみ。",
+          "createdAt": "2026-07-16",
+          "status": "未対応",
+          "resolution": "既知の制約として記載のみ。対応方針の記録なし。(出典: HANDOFF.md 4.5節「既知の制約」、index.html loadRefPrompts・scoreCandidates、manager-room-log.json 2026-10-10(bigramのみと確認))",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-260",
+          "title": "ローカルサーバーのCORSを全許可(*)にしている",
+          "content": "ローカル生成サーバーへの通信はCORS(別サイトからの呼び出し許可)を「*」(全許可)にしている。ローカル限定・認証情報を扱わない前提の簡易対応。",
+          "createdAt": "2026-07-16",
+          "status": "保留",
+          "resolution": "既知の制約として記載のみ。ローカルサーバーに認証情報やスプレッドシート操作を持たせないこと(読み書きはGAS経由に統一する方針)。(出典: HANDOFF.md 4.5節「設計上のポイント」「既知の制約」、local-server/server.js withCors)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-263",
+          "title": "実データ・iPhone実機での動作確認が未実施",
+          "content": "引継ぎ時点で、実データ(当時はテストデータのみ)が溜まってからの動作確認と、iPhone等の実機での表示確認が未実施(レスポンシブ実装はあるが実機未確認)。",
+          "createdAt": "2026-07-16",
+          "status": "未対応",
+          "resolution": "HANDOFF.md 4.4節に未実施タスクとして残っている。完了の記録なし。(出典: HANDOFF.md 4.4節・6章、commit 19f6887)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-282",
+          "title": "mainブランチが無い/引継ぎ資料とコードの食い違い",
+          "content": "①PROMPT-MANAGERにはmainブランチが無く、既定ブランチとGitHub Pagesの公開元がどちらもclaude/upbeat-cori-cus3xaのまま(CLAUDE.mdルール25「mainへの反映」との関係が未整理)。②HANDOFF.mdは「リクエスト間隔のランダム化を実施」と書くが、Code.gsに待機処理も乱数も無い。③Code.gsのコメントは「3分おき」だが実際のトリガーは1分おき。",
+          "createdAt": "2026-12-31",
+          "status": "未対応",
+          "resolution": "未対応(PTD-179の調査中に発見、ユーザー指示で登録)。(出典: PROMPT-MANAGERのgit branch -a、HANDOFF.md、Code.gs)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-31",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、PROMPT-MANAGERの過去の不具合・教訓のうち、関係するタスクが無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-31、PTD-179でユーザー選択「入れ物を作る」(1・2回目のSTU-005・CVB-008・PTD-180・ESA-004と同じ方式。残りの廃止・未着手アプリも同じ方法で進め、毎回は聞かない)。",
+      "detail": "PTD-179の調査で、各課題の出典を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
+    },
+    {
+      "id": "TEX-004",
+      "repo": "text-extraction",
+      "category": "docs",
+      "priority": "低",
+      "status": "対応中",
+      "goal": "課題管理表に、タスク化されていなかった過去の不具合・教訓を残し、改修時に参照できるようにする",
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-264",
+          "title": "Driveのファイル名のまま保存すると画像として読めない",
+          "content": "ダウンロードした画像を元のDriveファイル名(例「.png のコピー」)のまま一時保存したため、拡張子の後に文字が続き、claudeのReadツールが画像と認識できず読み取りに失敗した。",
+          "createdAt": "2026-07-16",
+          "status": "解決済み",
+          "resolution": "一時保存は固定名(image_0.png等、拡張子はMIMEから決定)にし、元のファイル名はシート記録用だけに使うよう変更。今後も元のファイル名をそのまま一時ファイル名に使わないこと。(出典: コミットfb7748e(core/processor.py run_processing)。taskIdがnullなのは、TEX系タスク登録(2026-08-09)より前の初期実装期の修正で、該当タスクが無いため)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-265",
+          "title": "「分類：」で読み取りを止めると正解に届かない",
+          "content": "過去問道場の画面では「分類：」が「正解：」より前に出るため、「分類：で打ち切る」指示だと正解を読む前に止まっていた。「あなたの解答：」と「正解：」の混同の恐れもあった。",
+          "createdAt": "2026-07-16",
+          "status": "解決済み",
+          "resolution": "「解説：」だけを終了の合図にし、「あなたの解答：」は無視するよう指示を明確化。注意: 現行のSKILL.md Step2は「分類：/解説：で読むのを止める」と書かれており、この教訓と表現が食い違う(要確認)。(出典: コミットfb7748e(core/claude_extractor.py PROMPT_TEMPLATE)、SKILL.md Step2。taskIdがnullなのはタスク登録前の修正のため)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-266",
+          "title": "非対話実行でReadツールが権限拒否され全項目が読めない",
+          "content": "Mac上でclaude -pを対話なしで実行すると、Readツールの許可を確認する相手がいないため自動で拒否され、全項目UNREADABLEになっていた(permission_denialsで確認)。",
+          "createdAt": "2026-07-16",
+          "status": "解決済み",
+          "resolution": "--tools ReadでReadツールだけに制限した上で--dangerously-skip-permissions(確認を全て飛ばす設定)を付けた。原因の切り分けのため、失敗時に抽出結果全体とpermission_denialsをログに出すようにもした。(出典: コミットb963523・9c6481c(core/claude_extractor.py extract_from_image)。taskIdがnullなのはタスク登録前の修正のため)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        },
+        {
+          "id": "ISS-267",
+          "title": "処理中に進捗が見えない",
+          "content": "/run(処理実行)が終わるまでログが一切表示されず、処理が進んでいるのか止まっているのか分からなかった。",
+          "createdAt": "2026-07-16",
+          "status": "解決済み",
+          "resolution": "画像1枚ごとの結果をprint(flush)で即時にターミナルへ出すよう変更。(出典: コミットa738258(app.py run)。taskIdがnullなのはタスク登録前の修正のため)",
+          "backfilledFrom": "PTD-179(実装記録から課題管理表を後埋め)"
+        }
+      ],
+      "updated": "2026-12-31",
+      "title": "過去の不具合・教訓の記録(課題管理表の後埋め)",
+      "task": "PTD-179の課題管理表後埋めで見つかった、text-extractionの過去の不具合・教訓のうち、関係するタスクが無いものをまとめて保持する記録用タスク。",
+      "note": "2026-12-31、PTD-179でユーザー選択「入れ物を作る」(1・2回目のSTU-005・CVB-008・PTD-180・ESA-004と同じ方式。残りの廃止・未着手アプリも同じ方法で進め、毎回は聞かない)。",
+      "detail": "PTD-179の調査で、各課題の出典を確認して登録。",
+      "output": null,
+      "nextAction": "ユーザー確認待ち(課題の内容確認)。"
     }
   ],
-  "updatedAt": "2026-12-30"
+  "updatedAt": "2026-12-31"
 }
