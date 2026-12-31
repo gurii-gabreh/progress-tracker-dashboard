@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "description": "様々なAI(Claude Codeの複数ルーム、および外部AI)を使う上での基本設定・オーケストレーション方針をまとめた正本。data/policy.json(タスク運用ルール)とは別軸で、こちらは『どのAIを・どういう役割分担で・どう検証しながら使うか』というAI利用そのものの基本設定を扱う。マネージャールームが司令塔として自動的に読み書き・更新する想定(README運用ルール33参照)。`web`(人が読む箇条書き要約)と`ai`(AIが実際に従う詳細情報)を分けて持つ(2026-08-11、schemaVersion 2。ダッシュボードは`web`のみ表示する)。",
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-31",
   "web": {
     "orchestration": {
       "title": "🧭 オーケストレーション",
@@ -16,7 +16,8 @@
         "【2026-10-03追記】Codex(`codex exec`)への委任は、現時点ではこのマネージャールームのコンテナ内でClaudeが必要と判断した都度手動実行する運用(自動振り分けではない)。独立した視点でのWeb調査・レビュー・並行処理で時短になるタスクは委任を検討してよいが、リポジトリ群の経緯理解が前提の実装はClaude側(このルーム/サブエージェント)が担当する。Codex CLIのログイン状態はセッション(コンテナ)限定で恒久化は未着手(CCX-001参照)。",
         "Codexへの委任の具体例(2026-10-04、mirai-journalのジャーナル分析機能で採用): ユーザーがGemini面談のトランスクリプトをClaudeへ貼り付け→Claudeがcodex execで分析(独立した視点でのレビュー・分析タスク)を委任→Claudeが結果をレビュー→問題なければClaudeが対象リポジトリのJSONへ直接commit、という役割分担。「独立した視点が有効な分析・レビュー作業はCodexに振り、リポジトリの文脈理解やJSON書き込みなど経緯の正確性が必要な最終判断はClaude側が担当する」という、ルール18/CCX-001の委任基準の具体的な適用例。",
         "【2026-11-07追記・実装着手前のタスク分解を可視化】ユーザー指摘「今、何をやってもらっているかが明確になっていなく、最終の成果物しかみていないから」への対応。GitHub製Spec Kit(仕様駆動開発フレームワーク)の`/plan`→`/tasks`の考え方を借り、④詳細設計が固まり実装に着手する前に具体的なタスク分解を行い、TaskCreateツールで明示的にタスク化してからTaskUpdateで進捗(in_progress/completed)を更新する運用に変更した(subagent-role-orchestrationスキル参照)。",
-        "【2026-11-16追記】調べられないサイトはCodexへ依頼する(ユーザー指示)。①Claudeが直接調べる(主要ドメインは環境に許可済み)→②読めなければCodexのログイン状態を確認し、ログイン済みなら`codex --search exec`で依頼→③未ログインならユーザーにログインを依頼→④それでも無理なら検索要約のみが根拠と明記して回答。CodexのWeb検索はOpenAI側のホスト型ツールでコンテナのネットワーク許可リストを経由しないため。採否の最終判断はClaude。"
+        "【2026-11-16追記】調べられないサイトはCodexへ依頼する(ユーザー指示)。①Claudeが直接調べる(主要ドメインは環境に許可済み)→②読めなければCodexのログイン状態を確認し、ログイン済みなら`codex --search exec`で依頼→③未ログインならユーザーにログインを依頼→④それでも無理なら検索要約のみが根拠と明記して回答。CodexのWeb検索はOpenAI側のホスト型ツールでコンテナのネットワーク許可リストを経由しないため。採否の最終判断はClaude。",
+        "【2026-12-31追記】ルームの一覧(ai.roomRegistry)を置き、新しいルームは必ず登録・不要になったら外す。記録はその日の夜にまとめて行い、マネージャールーム以外は作業した日だけ自分で今夜の記録を1回予約する(毎日のルーティンは作らない)。マネージャールームの0時の処理が一覧のルームの記録漏れを確かめる(ユーザー指示)。"
       ],
       "managerRoomRotationNote": "マネージャールームは2026-11-10から、コスト抑制のため週1回を目安に新セッションへ作り直す運用になりました(詳細はCL-059参照)。"
     },
@@ -681,6 +682,18 @@
         "要件定義をClaude側で起動されたら、まず「ChatGPTのProject「アプリ開発」で音声でできる。最後に文字で引き継ぎプロンプトを出させ、Claude Codeのマネージャールームに貼る」と案内し、どちらで行うか選んでもらう(2026-11-23追加、ユーザー指示)",
         "ChatGPTのProjectは3つ: 要件定義「アプリ開発」(docs/chatgpt-project-instructions.md)・「ServiceNow相談」(docs/chatgpt-project-servicenow.md)・「相談(実績・ナレッジ活用)」=相談事に過去の実績・ナレッジも使って解決案を出す(docs/chatgpt-project-consult.md)。共通ルールと最後の引き継ぎプロンプトは同じで、目的と添付だけ変える(2026-11-23追加、ユーザー承認)",
         "ChatGPTのGitHub連携(読むだけ)は、音声会話の最中でも使える(2026-11-23・11/28にユーザーが確認。gurii-gabreh配下の24リポジトリと最新のAGENTS.mdを読めた)。添付ファイルは添付時点の写しなので、GitHubの最新を優先し、添付は読めないときの予備として残す(2026-11-29追加、ユーザー承認)"
+      ]
+    },
+    "roomRegistry": {
+      "title": "🏠 ルーム一覧と記録方法",
+      "overview": "Claude Codeの各ルーム(セッション)と、その作業をtasks.jsonへ記録する方法の一覧です。計画タブはルームの中からしか読めないため、ルームごとに記録方法を決めています。新しいルームは必ず登録し、不要になったら外します(2026-12-31、ユーザー指示。ルール14・room-recordsスキル3a・3b)。",
+      "points": [
+        "記録はその日の夜にまとめて行う。マネージャールームは0時の定期処理、それ以外のルームは作業した日だけ自分で今夜23:50の記録を1回予約する(send_later)。作業の無い日は何も動かない。",
+        "予約は一度動くと自動で無効になるため、毎日のルーティンを作ったり止めたりする必要は無い。",
+        "あまり使わないルームは「その場で記録」も選べる(Felo・Grok・AI Lab構想ルームと同じ)。",
+        "ルームを作ったら一覧に登録する(名前・目的・扱うリポジトリ・記録方法・作成日)。不要になったら一覧から外し、残っている予約があれば消す。",
+        "マネージャールームの0時の処理が、一覧の各ルームについて、前日のコミットがあるのにtasks.jsonへの記録が無ければ記録漏れとして報告する。",
+        "経緯: 深夜の記録処理がマネージャールームの計画タブしか読めず、ServiceNow調査結果相談ルームの作業がtasks.jsonに0件だったことが2026-12-31に分かった。"
       ]
     }
   },
@@ -1454,6 +1467,77 @@
       "citeRuleSource": "data/claude-core-rules.md ルール32(2026-11-01追加、ユーザー指示)"
     },
     "routineLoopReview": "Routineを新設・変更したら、loop-design-checkスキル(.claude/skills/loop-design-check)の5つの壊れ方と3つの禁止線で点検し、web.routineLoopReview.tableに1行追加・更新する。△・×の項目は勝手に直さずユーザーと相談する(2026-11-21追加、ユーザー指示)。",
-    "informationMap": "**どのAIでもGitHubの中身を見るだけで、アプリの内容・開発経緯・最新状態・課題が分かる状態を保つ**ため、情報は次の置き場に書き、置き場を増やさない(2026-11-22追加、ユーザー指示「会話しながらAIとのやり取りをさせる方面にしたい。GitHubの中身を見ればすべて分かるようにしたい」「データは全て1つにまとめたい、大部分のデータがあるのはtasks.json側だよね?それならそっちにまとめたい」)。入口はprogress-tracker-dashboardの`AGENTS.md`(Codex等Claude以外のAIも読む共通の案内)で、このルールと内容を揃えること(食い違いはこのファイルを優先)。\n    - アプリの概要・使い方: 各リポジトリの`README.md`。機能追加・仕様変更のコミットと同じコミットで更新する。\n    - 開発経緯・最新状態・課題・残課題: `data/tasks.json`に一本化する。課題は各タスクの`issues`(課題のリスト。1件ごとに課題ID・件名・内容・発生日・状態〔未対応/対応中/解決済み/保留〕・対応内容)に書き、`data/requirements.json`の`issueLog`など他の場所には新しく書かない(既存の課題76件は2026-11-22にtasks.jsonへ移行済み)。\n    - 作業の履歴: 各リポジトリのコミット履歴(ルール24)。\n    - 要件定義〜設計: `data/requirements.json`。設計判断・教訓: `data/concept-log.json`。日々の相談・決定: `data/manager-room-log.json`(ルール28)。\n    - 自動処理(Routine)・外部の設定の置き場: `data/ai-config.json`の🔄ルーティン関連。Routineの新設・変更・停止、Secretsや設定の追加・廃止のたびに同じ作業の中で更新する。鍵・パスワード・APIキーの値は絶対に書かず、名前と置き場所だけを書く。\n    - 記録のタイミングはルール14の4(作業中は計画のmetadataに材料を残し、深夜の定期処理が一括記録)に従う。\n    - Claude以外のAI(ChatGPT・Codex等)が書き込んでよいのはprogress-tracker-dashboardの`data/inbox/`だけとし、それ以外の正本は書き換えない。記録はClaudeが内容を確認してから行う(重要な判断はルール18の二重確認)。形式は`data/inbox/_template.json`、使い方は`data/inbox/README.md`(2026-11-22変更、ユーザー承認「この形で反映(推奨)」。経緯: 要件定義はChatGPTの音声会話で行い、その結果をClaude Codeへ渡して実装する流れにするため)。\n    - 【2026-11-22追加・実装引き継ぎプロンプト】ChatGPT等で要件定義の聞き取りが終わったら、そのAIは最後に必ず「Claude Codeのマネージャールームへの実装引き継ぎプロンプト」(対象アプリ・新規か既存か・inboxのファイル名・決まった要件・当てはまった過去の懸念と対応・決まっていない点・依頼文「上記をrequirements.jsonに登録し、tasks.jsonに起票して。実装は私の確認後に開始して」)を出力する(ユーザー指示「codex側からclaude codeに連携はできないのかな?難しそうなら、claude codeのマネージャアプリへの実装引継ぎプロンプトを最後に作成することをルール化して」。CodexからClaude Codeへ直接渡す公式の機能は確認できなかったため)。指示文の正本は`docs/chatgpt-project-instructions.md`。Claudeは、このプロンプトを貼られたとき、または毎晩0:05の日次ログ処理で、`status`が「取り込み待ち」のinboxファイルを読み、足りない点を質問したうえで`requirements.json`・`tasks.json`に登録し`status`を「取り込み済み」にする。実装はユーザーの確認後に始める。\n    - 【2026-11-23追加・Claude側で要件定義を起動されたときの案内】新規アプリ構想・要件定義(new-app-kickoff等の*-kickoffスキル、dashboard.htmlの「🆕 新規相談」)をClaude側で起動されたら、聞き取りを始める前に、まず次の旨を回答する: ①要件定義はChatGPTの音声会話でできること、②やる場所は**ChatGPT(アプリ・Web)のProject「アプリ開発」**(指示文と、AGENTS.md・requirements.jsonの添付を設定済み)であること、③流れは「音声で聞き取り→最後に文字で『引き継ぎプロンプトを出して』と頼む→出た【実装引き継ぎ】を**Claude Codeのマネージャールーム**(このルール群を管理しているprogress-tracker-dashboardのルーム)に貼る」であること。そのうえで、ChatGPTで行うか、このままClaudeで行うかをユーザーに選んでもらう(ユーザー指示「多分忘れる可能性もあるから、もしここで要件定義アプリをきどうしたら、chatGPTでできる旨を回答して」「どこのルームでやればできるかも合わせて、ルール化しておいて」)。"
+    "informationMap": "**どのAIでもGitHubの中身を見るだけで、アプリの内容・開発経緯・最新状態・課題が分かる状態を保つ**ため、情報は次の置き場に書き、置き場を増やさない(2026-11-22追加、ユーザー指示「会話しながらAIとのやり取りをさせる方面にしたい。GitHubの中身を見ればすべて分かるようにしたい」「データは全て1つにまとめたい、大部分のデータがあるのはtasks.json側だよね?それならそっちにまとめたい」)。入口はprogress-tracker-dashboardの`AGENTS.md`(Codex等Claude以外のAIも読む共通の案内)で、このルールと内容を揃えること(食い違いはこのファイルを優先)。\n    - アプリの概要・使い方: 各リポジトリの`README.md`。機能追加・仕様変更のコミットと同じコミットで更新する。\n    - 開発経緯・最新状態・課題・残課題: `data/tasks.json`に一本化する。課題は各タスクの`issues`(課題のリスト。1件ごとに課題ID・件名・内容・発生日・状態〔未対応/対応中/解決済み/保留〕・対応内容)に書き、`data/requirements.json`の`issueLog`など他の場所には新しく書かない(既存の課題76件は2026-11-22にtasks.jsonへ移行済み)。\n    - 作業の履歴: 各リポジトリのコミット履歴(ルール24)。\n    - 要件定義〜設計: `data/requirements.json`。設計判断・教訓: `data/concept-log.json`。日々の相談・決定: `data/manager-room-log.json`(ルール28)。\n    - 自動処理(Routine)・外部の設定の置き場: `data/ai-config.json`の🔄ルーティン関連。Routineの新設・変更・停止、Secretsや設定の追加・廃止のたびに同じ作業の中で更新する。鍵・パスワード・APIキーの値は絶対に書かず、名前と置き場所だけを書く。\n    - 記録のタイミングはルール14の4(作業中は計画のmetadataに材料を残し、深夜の定期処理が一括記録)に従う。\n    - Claude以外のAI(ChatGPT・Codex等)が書き込んでよいのはprogress-tracker-dashboardの`data/inbox/`だけとし、それ以外の正本は書き換えない。記録はClaudeが内容を確認してから行う(重要な判断はルール18の二重確認)。形式は`data/inbox/_template.json`、使い方は`data/inbox/README.md`(2026-11-22変更、ユーザー承認「この形で反映(推奨)」。経緯: 要件定義はChatGPTの音声会話で行い、その結果をClaude Codeへ渡して実装する流れにするため)。\n    - 【2026-11-22追加・実装引き継ぎプロンプト】ChatGPT等で要件定義の聞き取りが終わったら、そのAIは最後に必ず「Claude Codeのマネージャールームへの実装引き継ぎプロンプト」(対象アプリ・新規か既存か・inboxのファイル名・決まった要件・当てはまった過去の懸念と対応・決まっていない点・依頼文「上記をrequirements.jsonに登録し、tasks.jsonに起票して。実装は私の確認後に開始して」)を出力する(ユーザー指示「codex側からclaude codeに連携はできないのかな?難しそうなら、claude codeのマネージャアプリへの実装引継ぎプロンプトを最後に作成することをルール化して」。CodexからClaude Codeへ直接渡す公式の機能は確認できなかったため)。指示文の正本は`docs/chatgpt-project-instructions.md`。Claudeは、このプロンプトを貼られたとき、または毎晩0:05の日次ログ処理で、`status`が「取り込み待ち」のinboxファイルを読み、足りない点を質問したうえで`requirements.json`・`tasks.json`に登録し`status`を「取り込み済み」にする。実装はユーザーの確認後に始める。\n    - 【2026-11-23追加・Claude側で要件定義を起動されたときの案内】新規アプリ構想・要件定義(new-app-kickoff等の*-kickoffスキル、dashboard.htmlの「🆕 新規相談」)をClaude側で起動されたら、聞き取りを始める前に、まず次の旨を回答する: ①要件定義はChatGPTの音声会話でできること、②やる場所は**ChatGPT(アプリ・Web)のProject「アプリ開発」**(指示文と、AGENTS.md・requirements.jsonの添付を設定済み)であること、③流れは「音声で聞き取り→最後に文字で『引き継ぎプロンプトを出して』と頼む→出た【実装引き継ぎ】を**Claude Codeのマネージャールーム**(このルール群を管理しているprogress-tracker-dashboardのルーム)に貼る」であること。そのうえで、ChatGPTで行うか、このままClaudeで行うかをユーザーに選んでもらう(ユーザー指示「多分忘れる可能性もあるから、もしここで要件定義アプリをきどうしたら、chatGPTでできる旨を回答して」「どこのルームでやればできるかも合わせて、ルール化しておいて」)。",
+    "roomRegistry": {
+      "addedAt": "2026-12-31",
+      "description": "Claude Codeの各ルーム(セッション)の一覧。新しいルームは必ず登録し、不要になったら外す。計画タブはルームの中からしか読めないため、記録方法(recording)をルームごとに決める。手順はroom-recordsスキル3a・3b、ルールはclaude-core-rules.mdルール14(2026-12-31、ユーザー指示)。",
+      "recordingKinds": {
+        "manager-nightly": "マネージャールームの0時の定期処理が記録する",
+        "self-reserve": "作業した日だけ、ルーム自身が今夜23:50の記録を1回予約(send_later)して記録する",
+        "on-the-spot": "作業のたびにその場でtasks.jsonへ記録する"
+      },
+      "rooms": [
+        {
+          "name": "マネージャールーム(2026-12-11〜)",
+          "sessionId": "session_011sXeDnezcsCBm78iqxinoE",
+          "purpose": "全リポジトリ横断の状況把握・優先度判断・振り分け",
+          "repos": [
+            "progress-tracker-dashboard"
+          ],
+          "recording": "manager-nightly",
+          "createdAt": "2026-12-11",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "ServiceNow調査結果 相談ルーム(常設)",
+          "sessionId": "session_011sXeDn7mRCR6bttiPP7vRg",
+          "purpose": "servicenow-sub-agentの調査結果についての質問・相談・キュレーション依頼",
+          "repos": [
+            "servicenow-sub-agent",
+            "progress-tracker-dashboard"
+          ],
+          "recording": "self-reserve",
+          "createdAt": "2026-11-15",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "Felo 調査結果 取り込みルーム(常設)",
+          "sessionId": "session_011sXeDkoVoMHdTGrqRGDerT",
+          "purpose": "Felo X Researchの調査結果の取り込み",
+          "repos": [
+            "servicenow-sub-agent",
+            "progress-tracker-dashboard"
+          ],
+          "recording": "on-the-spot",
+          "createdAt": "2026-11-15",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "Grok 調査結果 取り込みルーム(常設)",
+          "sessionId": "session_011sXeDnx3JFrHUTsdHJmqbP",
+          "purpose": "Grokの調査結果の取り込み",
+          "repos": [
+            "servicenow-sub-agent",
+            "progress-tracker-dashboard"
+          ],
+          "recording": "on-the-spot",
+          "createdAt": "2026-11-15",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "AI技術公開サイト 構想ルーム",
+          "sessionId": "session_011sXeDjvTxjWcKQoJBPHuFu",
+          "purpose": "AI Lab(ai-lab)の構想・実装",
+          "repos": [
+            "ai-lab",
+            "progress-tracker-dashboard"
+          ],
+          "recording": "on-the-spot",
+          "createdAt": "2026-11-02",
+          "lastRecordedAt": null
+        }
+      ],
+      "note": "2026-12-31時点では、記録方法が分かっているルームだけを登録した。ほかのルーム(SN Check & Knowledge構想ルーム・ジャーナル専用ルーム・開発仕様書・課題管理表 後埋めルーム・daily-maxim関連など)を登録するかはユーザー確認待ち。"
+    }
   }
 }
