@@ -18,7 +18,8 @@
     "PROMPT-MANAGER",
     "ai-lab",
     "sn-check-knowledge",
-    "report-practice"
+    "report-practice",
+    "daily-maxim"
   ],
   "tasks": [
     {
@@ -13063,6 +13064,49 @@
         {
           "date": "2026-12-31",
           "summary": "確認スクリプト(必須項目・指示文の要素・ファイルの有無)で実装前にNGを確認→実装後OK。PlaywrightでPC(1280px)とiPhone 13で、使い方ページのコピーボタン・記録一覧(0件の空表示/テスト用2件でカード2枚・平均点の集計)・横はみ出し無し・コンソールエラー0件を確認。rawReport内の<script>がエスケープされることも確認。GitHub Pages上の表示と実際の練習記録は未確認(リポジトリ未作成のため)"
+        }
+      ],
+      "updated": "2026-12-31"
+    },
+    {
+      "id": "DMX-001",
+      "title": "格言通知サイト(daily-maxim): 今日の格言1件+一覧をGitHub Pagesで公開",
+      "task": "格言をまとめたサイトを作り、毎日1つ届ける。作りながら詳細を決める進め方(最低限の情報で動くサイト→要件定義〜レビュー待ちの項目を詰める)。PC・iPhone両対応",
+      "repo": "daily-maxim",
+      "category": "feature",
+      "priority": "中",
+      "status": "対応中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [
+        {
+          "id": "ISS-286",
+          "title": "このルームからGitHubのリポジトリ作成が拒否された",
+          "content": "2026-12-27、gh api user/repos(非公開指定)でdaily-maximを作成しようとしたがHTTP 403「Resource not accessible by integration」。このセッションのGitHub連携にリポジトリ作成の権限が無い",
+          "createdAt": "2026-12-27",
+          "status": "対応済み",
+          "resolution": "別の方法での再試行はせず、コードをprogress-tracker-dashboardのtmp/daily-maxim/へ一時退避(6df7597)。12/31にユーザーがGitHubでdaily-maxim(公開)を作成→add_repoで接続し全履歴をpush、一時フォルダを削除(7a53be5)",
+          "domains": [
+            "server"
+          ],
+          "types": [
+            "auth-secret"
+          ]
+        }
+      ],
+      "nextAction": "ユーザー確認待ち: ①データ作成ルーム(daily-maxim 格言データ作成(動画→格言)引き継ぎ)へ、今後はgurii-gabreh/daily-maximのdata/quotes.jsonに書くよう連絡するか ②iPhone実機での表示確認 ③タスク一覧アプリへのURL掲載(mirai-journalのMJ-005「別ファイルに登録した格言をランダム表示」が該当の可能性、未確認) ④本当の問題(なぜ毎日格言を届けたいか)の掘り下げとrequirements.jsonへの要件エントリ追加 ⑤日付ハッシュ方式で近い日に同じ格言が出る点の扱い",
+      "note": "2026-12-26 マネージャールーム経由の依頼(ユーザー要望原文「格言をまとめたサイトを作り、毎日ランダムに一個ユーザーの通知で送るサイトを作りたい。とりあえず、今回は作りながら詳細は決めていくスタイルで作っていきたい」)。依頼は自動通知で届いたためユーザー本人に確認して着手。聞き取り結果: まずはカテゴリー関係なくランダム表示/格言はユーザーが送る動画を文字起こし・要約/最初30件/項目は文言・発言者・解説/今日の格言1件+一覧ページ/通知は別ルーム作成中の毎日のタスク一覧アプリにURLを置く。当初は要約を非公開にするためApps Script(自分のみ)+スプレッドシートで作成したが、ユーザー指示「データの保存先はスプレッドシートではなくjsonにできる?前に権限の影響で書き込めないこととかあった」でJSONへ変更。公開リポジトリを選択したためApps Scriptの意味が薄れ、GitHub Pagesだけの構成に変更(ユーザー了承)。公開のため解説は書き直した要約だけ、文字起こしは非公開(ユーザー了承)。動画→格言の作業はユーザー指示で新規ルームを作成して引き継ぎ(さらに「〜引き継ぎ」ルームへ引き継がれ、別ルームが表示をタップで補足説明が開く形に改修・q008まで追加。引き継ぎ文の『pushしない』とは異なりtmp/daily-maximへpushしていた)。本当の問題(rootProblem)はユーザー回答「いやまずは、カテゴリー関係なく、ランダムに表示してほしい」で後回し。",
+      "detail": "index.html(今日の格言: 日本時間の日付からFNVハッシュで番号を決め1日1件固定/?page=listで一覧/textContentで表示しエスケープ)、data/quotes.json({quotes:[{id,text,author,note}]})、test/check.js(Playwright、PC/iPhone 13)、README.md。Apps Script版(17b65ce)→GitHub Pages+JSON版(9b5925d)。リポジトリ作成が403で不可のためprogress-tracker-dashboardのtmp/daily-maxim/に一時退避(6df7597)→12/31ユーザーがリポジトリ作成、全履歴4件(別ルームの29f5ad8・82fe6b2含む)をmainへpush、一時フォルダ削除(7a53be5)、ユーザーがGitHub Pages(main/root)を設定し公開。確認のためDefault環境の許可ホストにgurii-gabreh.github.ioを追加(ユーザー承認)。ルーム一覧のreposをdaily-maxim・progress-tracker-dashboardに更新(ab3afd6)。",
+      "output": "https://github.com/gurii-gabreh/daily-maxim (main 82fe6b2)、公開URL https://gurii-gabreh.github.io/daily-maxim/ 、格言8件",
+      "checkHistory": [
+        {
+          "date": "2026-12-27",
+          "summary": "verify-first: 完成条件(今日の格言1件・同じ日は同じ・一覧全件・PC/iPhone幅)を計画タブに書き、実装前に確認が失敗することを確認(Apps Script版10項目中8NG、Pages版も失敗)→実装後、test/check.js 18項目すべて成功(PC/iPhone 13、30件の仮データ、0件時、エスケープ、JSON形式)"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "daily-maximへ移行後test/check.jsすべて成功(8件、ID重複なし)、一時退避との差分なしを確認。公開URLをPlaywrightで開き、PC/iPhone 13ともHTTP 200・今日の格言1件・一覧8件・横はみ出し無し・エラー0件。iPhone実機は未確認"
         }
       ],
       "updated": "2026-12-31"
