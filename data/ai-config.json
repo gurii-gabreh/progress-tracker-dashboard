@@ -1574,7 +1574,10 @@
           "name": "格言通知サイト 構想ルーム",
           "sessionId": "session_011sXeDjk7cvKVePb2D3gbdQ",
           "purpose": "格言通知サイト(daily-maxim)の構想",
-          "repos": [],
+          "repos": [
+            "daily-maxim",
+            "progress-tracker-dashboard"
+          ],
           "recording": "self-reserve",
           "createdAt": "2026-12-26",
           "lastRecordedAt": null
