@@ -11170,7 +11170,7 @@
           ]
         }
       ],
-      "updated": "2026-12-09",
+      "updated": "2026-12-31",
       "id": "MJ-004",
       "repo": "mirai-journal",
       "status": "対応中",
@@ -11187,6 +11187,10 @@
         {
           "date": "2026-12-09",
           "summary": "verify-first: 完成条件7項目の確認スクリプトで実装前の失敗を確認→実装後に全て成功。Playwrightで全8ページのページエラー0件。専用ルームでの実際の記録は未試験。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "ジャーナル専用ルームで手書きジャーナルを写真から読み取り記録: 12/5〜12/14の10日分(f2cc54f)、12/30追記(51b7857)、12/15〜12/29の15日分(5ae0f41。不確かな読み取り10か所をユーザーに確認してから記録、ルーティン○をroutine-logにも反映)。Codexにログインし3分割で並列分析→Claudeが本文と照合して修正(12/5〜14・12/30: 6か所、49452e2/12/15〜29: 3か所、14d114e)。プロフィールの強み・キャリア候補を追記。全ページのnull_check OK。"
         }
       ],
       "output": "mirai-journal: docs/chatgpt-project-journal.md, docs/manual-entry-template.md, data/journals.json, pages/journal.html, pages/settings.html, README.md"
@@ -12025,6 +12029,30 @@
       ],
       "output": "mirai-journal: pages/tasks.html・journal-input.html・routine-stats.html、js/tasks.js・journal-input.js・routine.js・routine-stats.js、gas/Code.gs・appsscript.json、data/tomorrow-tasks.json・routine-log.json、docs/tomorrow-tasks-setup.md",
       "updated": "2026-12-31"
+    },
+    {
+      "category": "feature",
+      "priority": "中",
+      "goal": null,
+      "steps": null,
+      "subtasks": null,
+      "issues": [],
+      "updated": "2026-12-31",
+      "id": "MJ-006",
+      "repo": "mirai-journal",
+      "status": "対応中",
+      "title": "Claudeでの開発時間(目安)の表示",
+      "task": "ジャーナルに、Claudeを使って開発した時間と内容を記録・表示し、どれだけ作業して自己研鑽したかを明確にする",
+      "note": "ユーザー指示原文:「ジャーナルにclaudeを使って開発して時間もつけてくれるかな? どれだけ作業して自己研鑽したかを明確にしたい」「Claude開発だけ」「ルーティン集計に追加」「過去も自動の目安で埋める」「この案で追加」「今後は、別のルーティン処理によりtask.jsonデータに処理の対応時間と内容が明記される。それをもとに、記録することはできるよね?」「ほかのルームで実装しているから、必要事項をまとめてくれる?それも併せて実装してもらう」「実装後に知らせる」。",
+      "detail": "・scripts/dev_log.py: GitHub検索APIで、その日(JST)のgurii-gabrehのリポジトリへのコミット(Claude作成=author-email noreply@anthropic.comと本人名義)を集め、サイト画面からの保存「(画面から)」・bot・毎晩の記録コミット(日次ログ・ルーム日次記録・各アプリ作成:)を除外。保存と保存の間が60分以内なら続けて作業とみなし、かたまりごとに15分を足して作業時間の目安を出す。アプリごとの最初・最後の保存時刻・回数・保存メッセージも記録。\n・data/dev-log.json: 2026-10-04〜12-30を埋め戻し(88日、合計約97時間。ルームの情報は無し)。\n・ジャーナル一覧の「選んだ日の記録」に開発時間・時間帯・アプリ別の作業内容、ルーティン集計に週・月の合計と日ごとの棒グラフ、表に「開発(目安)」列を追加。dev-log.jsonが無くても他の表示は壊れない。\n・当初案の「毎晩0時のマネージャールーム日次ログに手順9c(list_sessionsで当日更新ルームを記録)を追加」は、承認待ちで止まった後、ユーザーが他ルームでtasks.jsonに作業時間を書く仕組みを実装中と判明したため取りやめ(トリガーは未変更)。\n・代わりに依頼事項docs/work-log-requirements.mdをまとめた: tasks.json最上位にworkLog配列(date/room/sessionId/spans/minutes/timeSource/taskIds/summary/recordedAt)、ルーム×日で1件(タスクごとに書くと二重計上になるため)、会話の記録の時刻で60分ルール、定期処理の時間は除く、読めなければコミットの時刻で目安。",
+      "nextAction": "ユーザー確認待ち: 他ルームでtasks.jsonのworkLogを実装後に知らせてもらう→ジャーナル側でworkLogを読む方式に切り替え(workLogが無い日はdev-log.jsonの目安で表示)。あわせて本番画面での表示確認。",
+      "checkHistory": [
+        {
+          "date": "2026-12-31",
+          "summary": "ui_dev_test.js(PC・iPhone 13): 12/30・12/29のパネルに開発時間(4時間20分・3時間41分)、アプリを開くと作業内容、12月合計23時間49分(開発した日17日)、棒31本・触れると内訳、表に開発(目安)列、横スクロールなし、ページエラー0、dev-log無しでも壊れない→全てOK。既存のnull_check・ui_jlist_test・ui_stats_test・static_checkも全てOK。6e3ff7fのClaude-Session行のURLを誤記(中身に影響なし、main履歴書き換えになるため未修正)。"
+        }
+      ],
+      "output": "mirai-journal: scripts/dev_log.py, data/dev-log.json, pages/journal.html, pages/routine-stats.html, js/routine-stats.js, README.md, docs/work-log-requirements.md(6e3ff7f, 1a03354)"
     },
     {
       "category": "governance",
