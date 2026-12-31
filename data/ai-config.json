@@ -1589,10 +1589,13 @@
           "name": "SN PDI作業で実装確認ルーム12/15",
           "sessionId": "session_011sXeDmBBGrzrDkfPjvqev1",
           "purpose": "ServiceNow PDIでの実装の実機確認",
-          "repos": [],
-          "recording": "self-reserve",
+          "repos": [
+            "sn-check-knowledge",
+            "progress-tracker-dashboard"
+          ],
+          "recording": "on-the-spot",
           "createdAt": "2026-12-14",
-          "lastRecordedAt": null
+          "lastRecordedAt": "2026-12-31"
         },
         {
           "name": "あとで見るメモ(案A) 構想ルーム",

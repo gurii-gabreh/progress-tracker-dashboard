@@ -11707,7 +11707,7 @@
       "steps": null,
       "subtasks": null,
       "issues": [],
-      "updated": "2026-12-15",
+      "updated": "2026-12-31",
       "title": "Service Portalにページを作り、自作ウィジェットでリンクを追加する手順をPDI(dev2*****)で検証",
       "task": "PDIにページsnk_link_testを作り、テスト用の自作ウィジェット「SNK Link Sample」(Body HTML templateに<a href=\"?id=sc_home\">)を置いて、ポータルのウィジェットへリンクを追加する手順を実地で確かめる",
       "note": "2026-12-14〜15、SN Check & Knowledge構想ルーム(session_011sXeDpEyYze3oUuBxgnYn1)でのユーザー相談「ポータルにあるウィジェットにリンクを追加したい。実際にSNを操作してどうやってやるかを調べて」「実際にポータルにページを作り、そこにリンクを追加しろ」。対象=Service Portal(/sp)の既存ウィジェットの中。作るのは自作ウィジェットだけ(Icon Linkは使わない、ユーザー選択)。PDIはdev2*****(以前のservicenow-sub-agent用dev3*****とは別、ユーザー選択)。",
@@ -11730,6 +11730,10 @@
         {
           "date": "2026-12-15",
           "summary": "手順2: request_credential(Basic)の結果はsaved。環境のネットワークシークレットにPDIのホスト宛て1件の登録を確認。読み取りだけのREST(sp_portalの一覧)を3回試したが、すべてHTTP 401「User is not authenticated / Required to provide Auth information」。PDIはJSONで応答しており休止中ではない。原因(フォームでの保存失敗/ユーザー名・パスワードの誤り/アカウントのロック等)は未特定。ユーザーに確認中。PDIへの作成・変更はまだしていない。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "記録方法の変更連絡(ServiceNow調査結果相談ルーム)を受け、最新のroom-recordsスキル(3a・3b)を取り込み。ルーム一覧のこのルームはrepos空・self-reserveだったため、ユーザー確認のうえrepos=[sn-check-knowledge, progress-tracker-dashboard]、recording=on-the-spot(12/15の都度記録を継続)に修正。PTD-173は12/15のBasic認証401の件でユーザー確認待ちのまま。"
         }
       ]
     },
