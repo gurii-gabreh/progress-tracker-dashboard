@@ -3927,7 +3927,7 @@
           {
             "n": 1,
             "question": "システム全体構成(オンプレ/クラウド/サーバー・DB・外部サービス等の全体図)",
-            "answer": "ブラウザ(PC/iPhone)→GitHub Pagesの静的サイト(HTML/CSS/JS、フレームワーク無し)。閲覧はGitHub上のJSON(raw.githubusercontent.com)またはGAS経由で読む。保存はGAS Webアプリ(doPost、自分として実行・全員がアクセス可)へ送り、GASがGitHub Contents APIでJSONを書き換え、CalendarAppでGoogleカレンダー(GASを公開したアカウントの既定のカレンダー)を更新する。ジャーナル専用ルーム(Claude Code、クラウド)はGitから直接JSONを更新し、カレンダー反映が必要なときはGASの同期を呼ぶ。分析はCodex→Claude確認。"
+            "answer": "ブラウザ(PC/iPhone)→GitHub Pagesの静的サイト(HTML/CSS/JS、フレームワーク無し)。閲覧はGitHub上のJSON(raw.githubusercontent.com)またはGAS経由で読む。保存はGAS Webアプリ(doPost、自分として実行・全員がアクセス可)へ送り、GASがGitHub Contents APIでJSONを書き換え、CalendarAppでGoogleカレンダー(GASを公開したアカウントの既定のカレンダー)を更新する。ジャーナル専用ルーム(Claude Code、クラウド)はGitから直接JSONを更新し、カレンダー反映が必要なときはGASの同期を呼ぶ。分析はCodex→Claude確認。 【2026-12-31】予定はGASが作るアプリ専用のGoogleカレンダー「ジャーナルタスク」(黄色)に入れる(ユーザー指定)。Googleカレンダーの「マイカレンダー」のチェックでアプリの予定だけ表示/非表示にできる。"
           },
           {
             "n": 2,
@@ -3952,7 +3952,7 @@
           {
             "n": 6,
             "question": "外部インタフェース設計(他システム・外部APIとの連携方式)(外部APIを新規に選定する場合は、無料・認証不要のAPIを優先する方針(claude-core-rules.mdルール9)に沿って、github.com/public-apis/public-apisの一覧を参考にする。2026-11-01追加、ユーザー指示)",
-            "answer": "GitHub Contents API(GET/PUT、更新は版shaが必須・不一致は409、fine-grainedトークンのContents読み書き権限、mirai-journalのみ)。Google CalendarApp(createEvent/createAllDayEvent/getEventById/getEvents/setTitle/setTime/setAllDayDate/deleteEvent)。いずれも無料。"
+            "answer": "GitHub Contents API(GET/PUT、更新は版shaが必須・不一致は409、fine-grainedトークンのContents読み書き権限、mirai-journalのみ)。Google CalendarApp(createEvent/createAllDayEvent/getEventById/getEvents/setTitle/setTime/setAllDayDate/deleteEvent)。いずれも無料。 【2026-12-31】CalendarApp.getCalendarsByName/createCalendar(name, {color})・Calendar.getEventById/getEvents/getColorも使用。"
           },
           {
             "n": 7,
@@ -4014,7 +4014,7 @@
           {
             "n": 2,
             "question": "ユニット内部のアルゴリズム・処理ロジック設計",
-            "answer": "保存: GitHubから最新を読む→(タスクは画面の版shaと一致を確認)→カレンダー操作→GitHubへ書き込み。書き込みが409(衝突)なら作った予定を消し、変えた予定名・日時を元に戻す。予定が本当にあるかは、getEventByIdで取れても、その日の前後のgetEventsに入っているかで確かめ、無ければ作り直す(カレンダー側で削除した予定もgetEventByIdで取れてしまうことを実測で確認)。同期(syncCalendar)は予定IDが無い/削除済みのタスクを作り直し、完了と予定名のずれを直す。反映0件なら書き込まない。ジャーナル入力: 同じ日は日報欄に追記、習慣は同名を上書き、明日やることは翌日のタスクとして登録、今日やったことはroutine-log.jsonにも反映。集計: 週は月曜はじまり、達成率=今日までの日数のうち○の日数(記録の無い日は未実施)。 【2026-12-30変更、ユーザー指定】カレンダー側で削除された予定は作り直さず、タスクを「削除」(status=削除、deletedBy=calendar)にする。確認するのはタスク入力を開いたとき(一覧の読み込み)・同期・編集/完了の操作時。アプリでの削除(action=delete、合言葉必須)は「削除」状態で残し、JSONの書き込みが成功してからカレンダーの予定を消す。restoreで削除前の状態に戻し予定を作り直す。ルームでの削除はstatusを削除にして同期を呼ぶ(同期が残っている予定を消す)。"
+            "answer": "保存: GitHubから最新を読む→(タスクは画面の版shaと一致を確認)→カレンダー操作→GitHubへ書き込み。書き込みが409(衝突)なら作った予定を消し、変えた予定名・日時を元に戻す。予定が本当にあるかは、getEventByIdで取れても、その日の前後のgetEventsに入っているかで確かめ、無ければ作り直す(カレンダー側で削除した予定もgetEventByIdで取れてしまうことを実測で確認)。同期(syncCalendar)は予定IDが無い/削除済みのタスクを作り直し、完了と予定名のずれを直す。反映0件なら書き込まない。ジャーナル入力: 同じ日は日報欄に追記、習慣は同名を上書き、明日やることは翌日のタスクとして登録、今日やったことはroutine-log.jsonにも反映。集計: 週は月曜はじまり、達成率=今日までの日数のうち○の日数(記録の無い日は未実施)。 【2026-12-30変更、ユーザー指定】カレンダー側で削除された予定は作り直さず、タスクを「削除」(status=削除、deletedBy=calendar)にする。確認するのはタスク入力を開いたとき(一覧の読み込み)・同期・編集/完了の操作時。アプリでの削除(action=delete、合言葉必須)は「削除」状態で残し、JSONの書き込みが成功してからカレンダーの予定を消す。restoreで削除前の状態に戻し予定を作り直す。ルームでの削除はstatusを削除にして同期を呼ぶ(同期が残っている予定を消す)。 【2026-12-31】appCal_()で専用カレンダーを取得(無ければ黄色で作成)。findLive_()は専用→既定のカレンダーの順に探し、既定にある予定(移行前)は同期のときに専用カレンダーへ移す(新しく作り、JSON書き込み成功後に元を削除)。タスクIDは時刻+乱数。"
           },
           {
             "n": 3,
