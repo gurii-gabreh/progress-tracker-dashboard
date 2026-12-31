@@ -6353,6 +6353,35 @@
       "保留"
     ]
   },
+  "pastCaseReviewSchema": {
+    "description": "過去事例との比較(2026-12-31追加、PTD-182、ユーザー指示「案が出てきたら、昔の問題と比較して問題ないかを問い合わせとしてほしい、その後する場合は照らし合わせてほしい」「開発仕様書にも、課題管理表の下に過去事例との比較を作り、比較した調査結果を一覧化したい」。保存先はユーザー選択でrequirements.json)。requirements[].pastCaseReviews(配列、無ければ0件扱い)に、past-case-reviewスキルで案を過去の課題(tasks.jsonのissues)・教訓(concept-log.json)・技術の懸念(tech-stack-catalog.json)・error-logと照らし合わせた結果を、1行=案1件×過去事例1件で記録する。案の時点でid〜countermeasure・status=問い合わせ中を書き、ユーザーの判断でuserDecision・status=了承済み、実装後にpostCheck*・status=照合済みを書き足す。ダッシュボードの開発仕様書「🔍 過去事例との比較」が閲覧専用で表示する。idはrequirements.json全体で一意のPCR-NNN。",
+    "fields": [
+      "id",
+      "reviewedAt",
+      "taskId",
+      "proposal",
+      "pastCaseId",
+      "pastCaseSummary",
+      "risk",
+      "countermeasure",
+      "userDecision",
+      "status",
+      "postCheckMethod",
+      "postCheckResult",
+      "postCheckedAt"
+    ],
+    "riskValues": [
+      "起きうる",
+      "起きない(理由を書く)",
+      "要確認"
+    ],
+    "statusValues": [
+      "問い合わせ中",
+      "了承済み",
+      "照合済み",
+      "見送り"
+    ]
+  },
   "functionalRequirementsChecklist": {
     "description": "③機能要件タブ(2026-10-25追加、ユーザー指示「基本設計の下に機能要件のアイコン作ってそこに表示」)の聞き取り項目。要件定義・基本設計の既存項目で抜粋可能な内容(使用システム=基本設計#1、セキュリティ=要件定義#11、認証方法=要件定義#12、データ構造=基本設計#8、使用ケースから見える機能=要件定義#17)はここには含めない。要件定義・基本設計のどちらにも該当項目が無い内容だけをここに追加し、requirements[].functionalRequirements.answersへ記録する(basicDesignと同じ{n, question, answer}形式)。②基本設計の全項目入力が完了するまで、ダッシュボードの機能要件タブ自体は抜粋内容を表示しない(ユーザー指示「基本設計まで入力が完了したら、機能要件側のビューにも表示するようにして」)。",
     "items": [
@@ -6559,5 +6588,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-30"
+  "updatedAt": "2026-12-31"
 }

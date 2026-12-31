@@ -1566,6 +1566,11 @@
               <button type="button" class="manager-subview-btn" id="appdev-stage-btn-ops" data-stage="ops">🔧 運用・保守</button>
               <button type="button" class="manager-subview-btn" id="appdev-stage-btn-release" data-stage="release">🚀 リリース・移行</button>
               <button type="button" class="manager-subview-btn" id="appdev-stage-btn-issuelog" data-stage="issueLog">📝 課題管理表</button>
+              <!-- 2026-12-31追加(PTD-182)、ユーザー指示「開発仕様書にも、課題管理表の下に過去事例との比較を作り、
+                   そこに比較した調査結果を一覧化する仕様にしたい」。past-case-reviewスキルで、案を過去の課題・教訓と
+                   照らし合わせた結果(requirements[].pastCaseReviews、ユーザー選択で保存先はrequirements.json)を
+                   閲覧専用で一覧表示する。課題管理表と同じ表・詳細モーダルの作りを再利用(rule23)。両対応(ユーザー選択)。 -->
+              <button type="button" class="manager-subview-btn" id="appdev-stage-btn-pastcase" data-stage="pastCaseReview">🔍 過去事例との比較</button>
               <!-- 2026-11-07追加、ユーザー指示「今の開発資料にガントチャートのWBSを作成してほしい。今までやった
                    処理も、一件ずつのタスクに分けて表示してほしい。課題となったりしたものは課題管理表に明記され
                    ていると思うから、詳細は課題管理表で確認にしてほしい」。段階別フロー図と同じく専用データファイル
@@ -1595,6 +1600,7 @@
               <div id="appdev-ops" style="display:none;"></div>
               <div id="appdev-release" style="display:none;"></div>
               <div id="appdev-issuelog" style="display:none;"></div>
+              <div id="appdev-pastcase" style="display:none;"></div>
               <div id="appdev-wbs" style="display:none;"></div>
               <div id="appdev-errorlog" style="display:none;"></div>
               <div id="appdev-reviewqueue" style="display:none;"></div>
@@ -5642,6 +5648,7 @@
     ops: { panel: "appdev-ops", btn: "appdev-stage-btn-ops", render: () => renderAppDevOps() },
     release: { panel: "appdev-release", btn: "appdev-stage-btn-release", render: () => renderAppDevRelease() },
     issueLog: { panel: "appdev-issuelog", btn: "appdev-stage-btn-issuelog", render: () => renderAppDevIssueLog() },
+    pastCaseReview: { panel: "appdev-pastcase", btn: "appdev-stage-btn-pastcase", render: () => renderAppDevPastCaseReview() },
     wbs: { panel: "appdev-wbs", btn: "appdev-stage-btn-wbs", render: () => renderAppDevWbs() },
     errorLog: { panel: "appdev-errorlog", btn: "appdev-stage-btn-errorlog", render: () => renderAppDevErrorLog() },
     reviewQueue: { panel: "appdev-reviewqueue", btn: "appdev-stage-btn-reviewqueue", render: () => renderAppDevReviewQueue() },
@@ -6571,6 +6578,85 @@
         if (e.key === "Enter") showIssueLogDetailModal(issues[Number(tr.dataset.issuelogIndex)]);
       });
     });
+  }
+
+  // 2026-12-31追加(PTD-182)。過去事例との比較(requirements[].pastCaseReviews)を一覧表示する。
+  // 1行=案1件×過去事例1件。課題管理表(renderAppDevIssueLog)と同じ表・モーダルの作りを再利用(rule23)。
+  function renderAppDevPastCaseReview() {
+    const box = document.getElementById("appdev-pastcase");
+    if (!box) return;
+    const repo = devDocsSelectedRepo();
+    const req = REQUIREMENTS.requirements.find((r) => r.repo === repo) || { repo, title: repo };
+    const reviews = Array.isArray(req.pastCaseReviews) ? req.pastCaseReviews : [];
+    const checked = reviews.filter((r) => r.postCheckResult).length;
+    const headHtml = `
+      <div class="devdocs-head">
+        <h3>${escapeHtmlForDevDocs(req.title || req.repo || "")}</h3>
+        <span class="devdocs-tag repo">${escapeHtmlForDevDocs(req.repo || "")}</span>
+        <span class="devdocs-tag">比較: ${reviews.length}件</span>
+        <span class="devdocs-tag">実装後の照合済み: ${checked}件</span>
+      </div>`;
+    if (!reviews.length) {
+      box.innerHTML = `${headHtml}<div class="empty">このアプリの過去事例との比較はまだありません。実装・改修・新規アプリの案を出すときに、Claudeが過去の課題・教訓と照らし合わせた結果(past-case-reviewスキル)がここに一覧表示されます(data/requirements.jsonのpastCaseReviews、2026-12-31〜)。</div>`;
+      return;
+    }
+    const sorted = reviews.slice().sort((a, b) => String(b.reviewedAt || "").localeCompare(String(a.reviewedAt || "")));
+    box.innerHTML = `
+      ${headHtml}
+      <div class="research-table-wrap">
+        <table class="research-table">
+          <thead><tr><th style="white-space:nowrap;">比較ID</th><th style="white-space:nowrap;">照合日</th><th style="white-space:nowrap;">タスクID</th><th style="min-width:12em;">案</th><th style="white-space:nowrap;">過去事例</th><th style="min-width:14em;">過去に起きたこと</th><th style="min-width:8em;">今回起きうるか</th><th style="min-width:14em;">対策</th><th style="white-space:nowrap;">状態</th><th style="min-width:10em;">実装後の照合</th></tr></thead>
+          <tbody>
+            ${sorted.map((r, idx) => `
+              <tr class="pastcase-row" data-pastcase-index="${idx}" tabindex="0">
+                <td>${escapeHtmlForDevDocs(r.id || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.reviewedAt || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.taskId || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.proposal || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.pastCaseId || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.pastCaseSummary || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.risk || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.countermeasure || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.status || "")}</td>
+                <td>${escapeHtmlForDevDocs(r.postCheckResult || "未照合")}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    box.querySelectorAll(".pastcase-row").forEach((tr) => {
+      const open = () => showPastCaseDetailModal(sorted[Number(tr.dataset.pastcaseIndex)]);
+      tr.addEventListener("click", open);
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+    });
+  }
+
+  function showPastCaseDetailModal(r) {
+    const root = document.getElementById("modal-root");
+    if (!root || !r) return;
+    const row = (label, v) => `<p><b>${label}:</b><br>${escapeHtmlForDevDocs(v || "(未記入)")}</p>`;
+    root.innerHTML = `
+      <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h2>${escapeHtmlForDevDocs((r.id ? r.id + " " : "") + (r.proposal || ""))}</h2>
+            <button class="modal-close" id="modal-close" aria-label="閉じる">×</button>
+          </div>
+          <div class="modal-body">
+            <p><b>照合日:</b> ${escapeHtmlForDevDocs(r.reviewedAt || "")} / <b>タスクID:</b> ${escapeHtmlForDevDocs(r.taskId || "")} / <b>状態:</b> ${escapeHtmlForDevDocs(r.status || "")}</p>
+            ${row("過去事例", r.pastCaseId)}
+            ${row("過去に起きたこと", r.pastCaseSummary)}
+            ${row("今回の案で起きうるか", r.risk)}
+            ${row("案での対策", r.countermeasure)}
+            ${row("ユーザーの判断", r.userDecision)}
+            ${row("実装後の確認方法", r.postCheckMethod)}
+            ${row("実装後の照合結果", r.postCheckResult)}
+            ${row("照合日(実装後)", r.postCheckedAt)}
+          </div>
+        </div>
+      </div>`;
+    const closeModal = () => { root.innerHTML = ""; };
+    document.getElementById("modal-overlay").addEventListener("click", (e) => { if (e.target.id === "modal-overlay") closeModal(); });
+    document.getElementById("modal-close").addEventListener("click", closeModal);
   }
 
   // 既存のmodal-overlay/modal-box/modal-header/modal-bodyパターンをそのまま再利用する(rule23、
