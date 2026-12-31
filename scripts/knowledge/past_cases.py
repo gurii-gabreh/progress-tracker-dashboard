@@ -12,7 +12,8 @@
 
 検索対象(正本は一切変更しない。読み取りのみ):
   - data/tasks.json の各タスクの issues(課題管理表。subtasks は親の repo を継承)
-  - data/requirements.json の ②基本設計〜⑦リリースの回答と pastCaseReviews(過去事例との比較)
+  - data/requirements.json の ②基本設計〜⑦リリースの回答と pastCaseReviews(過去事例との比較)、
+    concerns(陥りやすい問題 CN-xxx、新規アプリ構想で照合している一覧)
   - data/concept-log.json(横断の教訓)
   - data/tech-stack-catalog.json(技術ごとの懸念箇所・使っているアプリ)
   - 各アプリの data/error-log.json(--error-logs 指定時のみ、raw.githubusercontent.com から取得)
@@ -163,6 +164,7 @@ def main() -> int:
     specs = collect_spec_answers(reqs)
     reviews = collect_reviews(reqs)
     concepts = collect_concepts(load("concept-log.json"))
+    pitfalls = (load("requirements.json").get("concerns") or {}).get("items") or []
 
     target = {norm_repo(r) for r in args.repo}
     techs = find_techs(catalog, args.tech) if args.tech else []
@@ -181,6 +183,7 @@ def main() -> int:
         "keywordIssues": [i for i in issues if keywords and norm_repo(i["repo"]) not in target and hit(issue_text(i), keywords)],
         "keywordReviews": [r for r in reviews if keywords and norm_repo(r["repo"]) not in target and hit(json.dumps(r, ensure_ascii=False), keywords)],
         "keywordConcepts": [c for c in concepts if keywords and hit(" ".join(str(c.get(k) or "") for k in ("concept", "context", "note")), keywords)],
+        "keywordPitfalls": [c for c in pitfalls if keywords and hit(json.dumps(c, ensure_ascii=False), keywords)],
         "keywordSpecs": [s for s in specs if keywords and hit(s["answer"], keywords)],
         "errorLogs": {},
     }
@@ -218,6 +221,9 @@ def main() -> int:
         print(f"\n## 教訓 concept-log(キーワード一致)({len(result['keywordConcepts'])}件)")
         for c in result["keywordConcepts"]:
             print(f"- {c.get('id')} [{c.get('category')}] {short(c.get('concept'), 80)}")
+        print(f"\n## 陥りやすい問題 concerns(キーワード一致)({len(result['keywordPitfalls'])}件)")
+        for c in result["keywordPitfalls"]:
+            print(f"- {c.get('id')} {short(c.get('trend'), 100)}")
         print(f"\n## 開発仕様書②〜⑦(キーワード一致)({len(result['keywordSpecs'])}件)")
         for s in result["keywordSpecs"][:40]:
             print(f"- [{s['repo']}] {s['stage']} #{s['n']} {short(s['answer'], 100)}")
