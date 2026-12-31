@@ -39,6 +39,7 @@ new-app-kickoffが①を終えたその場のルームから②へ自然に継�
 3. **参考情報を読む**: 選択したアプリの`requirements[].answers`(①要件定義の回答)、既存の
    `basicDesign`(途中まで入力済みの場合がある)、`data/concept-log.json`・
    `data/policy.json`・対象リポジトリ自身の既存実装(README・ソースコード)を確認する。
+   あわせて、**他人の失敗談(設計の失敗)も確かめる**(2026-12-31追加、ユーザー指示「他の人の失敗談をもとに開発時に失敗しないようにしたい」「AI側の実装時も失敗した情報を考慮して実装してもらいたい」)。progress-tracker-dashboardで`python3 scripts/knowledge/search_knowledge.py "<作るもの・直すものを一文で>" --failures --top 5`を実行し(初回は`pip install fastembed`、検索モデルの初回ダウンロードあり)、servicenow-sub-agentが集めた他人の失敗談(カテゴリ11: dev.to・Qiita・Zennの障害振り返り・デバッグ記録)から似たものを探す。`--failures`を外せば、自分たちの教訓(concept-log.json)・過去のタスク(tasks.json)も同時に出る。当てはまる失敗があれば、その記事のURLを開いて中身を読み、「この失敗をしないために何を確かめるか」を設計の聞き取りの中でユーザーに伝える(当てはまらなければ「該当なし」と書く)。失敗談の多くは未検証の生データ(英語が多い)なので参考扱いとし、採用するかは自分で判断する。回答には、参考にした記事と、採用した/しなかった理由を書く(ルール23と同じ考え方)。
 
 4. **`data/requirements.json`の`basicDesignChecklist.items`を1つずつ順に確認する**
    (new-app-kickoffの①要件定義と同じ聞き取りスタイルをrule23で踏襲)。項目数・内容が変わっても

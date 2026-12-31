@@ -336,7 +336,7 @@
             },
             {
               "path": "data/vector-index.json",
-              "purpose": "主要JSON群(tasks.json・concept-log.json等)の埋め込みベクトル検索インデックス"
+              "purpose": "主要JSON群(tasks.json・concept-log.json等)の埋め込みベクトル検索インデックス。2026-12-31からservicenow-sub-agentのカテゴリ11(開発の失敗談)は未要約分も全件含む(search_knowledge.py --failuresで絞り込み、実装前の手順書から使う)"
             },
             {
               "path": "data/test-patterns.json",
@@ -1229,7 +1229,7 @@
             },
             {
               "path": "data/vector-index.json",
-              "purpose": "主要JSON群(tasks.json・concept-log.json等)の埋め込みベクトル検索インデックス"
+              "purpose": "主要JSON群(tasks.json・concept-log.json等)の埋め込みベクトル検索インデックス。2026-12-31からservicenow-sub-agentのカテゴリ11(開発の失敗談)は未要約分も全件含む(search_knowledge.py --failuresで絞り込み、実装前の手順書から使う)"
             },
             {
               "path": "data/test-patterns.json",

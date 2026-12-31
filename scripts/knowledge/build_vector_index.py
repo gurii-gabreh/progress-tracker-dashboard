@@ -32,6 +32,12 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import os
+
+# 2026-12-31追加: Hugging FaceのXet経由のダウンロード先(cas-server.xethub.hf.co)はクラウドの
+# Claude Codeセッションのネットワーク設定で許可されていないため、通常のダウンロード経路を使う
+# (huggingface_hubの公式の環境変数。GitHub Actions上の動作には影響しない)。
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 import time
 import urllib.error
 import urllib.request
@@ -241,24 +247,41 @@ def chunks_from_sn_research_items(data: dict) -> list[dict]:
     """PTD-058: ServiceNowが自動収集した生データは英語の断片が大量(2026-09-02時点で
     2,000件超)にあり、そのまま全件をチャンク化すると索引がノイズだらけになる。
     Claudeが日本語要約(summaryJa等)を付与済み=curated:trueの項目だけをナレッジ化する
-    (curated:falseの生データは対象外。要約が進むにつれてチャンクも自然に増えていく)。"""
+    (curated:falseの生データは対象外。要約が進むにつれてチャンクも自然に増えていく)。
+
+    2026-12-31追記(ユーザー指示「他の人の失敗談をもとに、AIの実装時も失敗した情報を考慮して
+    実装してもらいたい」): 例外として、カテゴリ11(開発の失敗談・よくあるエラー)だけは
+    curated:falseの生データ(タイトル+rawSummary)も対象にする。実装前の手順書(verify-first・
+    *-kickoff・loop-design-check)から、作るものに似た他人の失敗をこの検索で引けるようにするため。
+    カテゴリ11は失敗談専用の情報源(dev.to debugging/postmortem・Qiita・Zenn postmortem)なので、
+    全件入れてもノイズになりにくい。sourceを分けて、未検証の生データであることを検索結果に出す。"""
     chunks = []
     categories = data.get("categories", {})
     for item in data.get("items", []):
-        if not item.get("curated"):
+        is_failure_story = str(item.get("category", "")) == "11"
+        if not item.get("curated") and not is_failure_story:
             continue
         sys_id = item.get("sysId", "")
-        parts = [
-            item.get("title", ""),
-            categories.get(str(item.get("category", "")), ""),
-            item.get("summaryJa", ""),
-            "\n".join(item.get("pointsJa", []) or []),
-            item.get("applicableTechJa", ""),
-        ]
+        if item.get("curated"):
+            parts = [
+                item.get("title", ""),
+                categories.get(str(item.get("category", "")), ""),
+                item.get("summaryJa", ""),
+                "\n".join(item.get("pointsJa", []) or []),
+                item.get("applicableTechJa", ""),
+            ]
+            source = "research-items.json (servicenow-sub-agent)"
+        else:
+            parts = [
+                item.get("title", ""),
+                categories.get("11", ""),
+                (item.get("rawSummary", "") or "")[:1500],
+            ]
+            source = "research-items.json (servicenow-sub-agent・失敗談/未要約の生データ)"
         text = "\n".join(p for p in parts if p)
         chunk = make_chunk(
             chunk_id=f"sn-research-items:{sys_id}",
-            source="research-items.json (servicenow-sub-agent)",
+            source=source,
             ref=item.get("sourceUrl", "") or sys_id,
             text=text,
         )
@@ -327,7 +350,7 @@ def main() -> int:
         result_chunks.append(chunk)
 
     output = {
-        "description": "既存の正本JSON(tasks.json[タスク本体と課題issues]・requirements.json[②〜⑦と過去事例との比較]・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:trueのみ])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
+        "description": "既存の正本JSON(tasks.json[タスク本体と課題issues]・requirements.json[②〜⑦と過去事例との比較]・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:true、およびカテゴリ11(開発の失敗談)は未要約の生データも])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
         "model": EMBED_MODEL,
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "chunkCount": len(result_chunks),

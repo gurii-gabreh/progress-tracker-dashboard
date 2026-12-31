@@ -21,12 +21,19 @@ import argparse
 import json
 import math
 import sys
+import os
+
+# 2026-12-31追加: Hugging FaceのXet経由のダウンロード先(cas-server.xethub.hf.co)はクラウドの
+# Claude Codeセッションのネットワーク設定で許可されていないため、通常のダウンロード経路を使う
+# (huggingface_hubの公式の環境変数。GitHub Actions上の動作には影響しない)。
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INDEX_JSON = REPO_ROOT / "data" / "vector-index.json"
 
 EMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+FAILURE_LABEL = "開発の失敗談・よくあるエラー"  # research-items.jsonのカテゴリ11の名前(チャンク本文に入る)
 
 
 def embed_query(text: str) -> list[float]:
@@ -49,6 +56,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="ナレッジのベクトル検索")
     parser.add_argument("query", help="検索したい内容(自然文)")
     parser.add_argument("--top", type=int, default=5, help="上位何件を表示するか(既定5件)")
+    # 2026-12-31追加: 実装前の手順書(verify-first・*-kickoff・loop-design-check)から、
+    # 他人の失敗談(servicenow-sub-agentのカテゴリ11)だけを引くためのオプション。
+    parser.add_argument("--failures", action="store_true",
+                        help="開発の失敗談(research-items.jsonのカテゴリ11)だけに絞って検索する")
     args = parser.parse_args()
 
     if not INDEX_JSON.exists():
@@ -66,6 +77,7 @@ def main() -> int:
     scored = [
         (cosine_similarity(query_vec, c["embedding"]), c)
         for c in chunks if c.get("embedding")
+        and (not args.failures or FAILURE_LABEL in c.get("text", ""))
     ]
     scored.sort(key=lambda x: x[0], reverse=True)
 

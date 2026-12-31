@@ -603,6 +603,13 @@ WebSearchで調査するスケジュールRoutine。名前が紛らわしいの�
   (`python3 scripts/knowledge/search_knowledge.py "検索したい内容"`)
 - `.github/workflows/build-vector-index.yml`: 毎日1回(03:00 JST)、および`tasks.json`等の変更時に
   自動実行し、`data/vector-index.json`を更新してcommit・pushする
+- 【2026-12-31追加】servicenow-sub-agentの`research-items.json`は、日本語要約済み(curated:true)の記事に加え、
+  **カテゴリ11(開発の失敗談・よくあるエラー)は未要約の生データも全件**検索対象にした(約860件)。
+  `python3 scripts/knowledge/search_knowledge.py "作るもの" --failures`で他人の失敗談だけに絞れる。
+  実装前の手順書(verify-first・new-app-kickoff・basic-design-kickoff・loop-design-check)が、着手前にこの検索で
+  似た失敗を確かめる(ユーザー指示「他の人の失敗談をもとに、AIの実装時も失敗した情報を考慮して実装してもらいたい」)。
+  クラウドのClaude Codeセッションでは、検索モデルのダウンロードに`us.aws.cdn.hf.co`の許可が必要(Default環境に追加済み)。
+  スクリプトは`HF_HUB_DISABLE_XET=1`を既定にしており、許可されていない`cas-server.xethub.hf.co`は使わない。
 
 **セットアップ(ユーザー側の作業)**: 不要。当初はGemini Embedding APIを使う設計だったが、
 外部AI企業のAPIキー登録が必要になる点をユーザーに事前確認せず進めていたことが判明したため、
