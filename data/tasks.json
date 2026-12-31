@@ -859,11 +859,11 @@
       "task": "格言系ショート動画からの文字起こし",
       "priority": "中",
       "status": "対応中",
-      "updated": "2026-12-29",
+      "updated": "2026-12-31",
       "category": "manual",
-      "note": "2026-12-27〜29、作業ルームから派生したルームで実施。ユーザー指示の経緯:「送ったら要約して」→「動画単位でまとめて(報告を動画ごとに)」→「言いたいことのメインをタイトルに、補足説明をつける」→「今の格言も動画ごとにまとめて」→「勝手に格言を分けないで(動画1本=格言1件)」→「動画自体は削除してね、文言だけ見せる」→「コミットする」。発言者は動画内で名前が出ない場合は推測せず『発言者不明』(ユーザー了承済み)。",
-      "detail": "格言サイトdaily-maxim用のデータを動画から作成。faster-whisperは音声認識モデルの配布サーバー(cas-server.xethub.hf.co / us.aws.cdn.hf.co)がネットワーク設定で拒否され使えなかったため、ユーザー選択により動画の字幕を画像として切り出して読む方式に変更(格言の場面は1秒3枚で文言を確認)。データ形式は id/text/author/note のまま、text=動画で言いたいことのメイン(字幕の文言)、note=自分の言葉で書き直した補足説明(著作権配慮、文字起こし全文は保存しない)。サイト(tmp/daily-maxim/index.html)は1件を<details>で開閉式にし初期は閉じた状態に改修、test/check.jsに開閉確認を追加。",
-      "output": "tmp/daily-maxim/data/quotes.json(7件)、tmp/daily-maxim/index.html、tmp/daily-maxim/test/check.js(コミット d36e19e)",
+      "note": "2026-12-27〜29、作業ルームから派生したルームで実施。ユーザー指示の経緯:「送ったら要約して」→「動画単位でまとめて(報告を動画ごとに)」→「言いたいことのメインをタイトルに、補足説明をつける」→「今の格言も動画ごとにまとめて」→「勝手に格言を分けないで(動画1本=格言1件)」→「動画自体は削除してね、文言だけ見せる」→「コミットする」。発言者は動画内で名前が出ない場合は推測せず『発言者不明』(ユーザー了承済み)。 2026-12-30: ユーザー指示「これ、codex側で対応するようにしたい」→引き継ぎプロンプト作成。書き込み先は「inboxでお願い」、statusは定期処理9bの誤登録を避けるため「格言取り込み待ち」(ユーザー選択)、inbox READMEに追記。Web版Codexに動画を添付できるかが公式資料で確認できず、ユーザーがWhisper Webで文字起こしした文字をClaudeに貼る流れに変更(ユーザー選択「文字をClaudeに貼る」、理由はClaudeの使用量節約)。q008は「裏面」→「恨み」の読み替えを「案のまま登録」で了承。2026-12-31: 記録方法がself-reserveに変わり、ルーム一覧のreposをprogress-tracker-dashboardに登録(ユーザー確認)。",
+      "detail": "格言サイトdaily-maxim用のデータを動画から作成。faster-whisperは音声認識モデルの配布サーバー(cas-server.xethub.hf.co / us.aws.cdn.hf.co)がネットワーク設定で拒否され使えなかったため、ユーザー選択により動画の字幕を画像として切り出して読む方式に変更(格言の場面は1秒3枚で文言を確認)。データ形式は id/text/author/note のまま、text=動画で言いたいことのメイン(字幕の文言)、note=自分の言葉で書き直した補足説明(著作権配慮、文字起こし全文は保存しない)。サイト(tmp/daily-maxim/index.html)は1件を<details>で開閉式にし初期は閉じた状態に改修、test/check.jsに開閉確認を追加。 【2026-12-30〜31】Codex向け引き継ぎ(data/inbox/YYYY-MM-DD-daily-maxim-quotes.json、type daily-maxim-quotes、status 格言取り込み待ち)をdata/inbox/README.mdに明記(689d4d2)し、Whisper Web方式へ変えたため「現在は未使用」と追記(8da534b)。Whisper Web(ブラウザ内で動く文字起こし)の文字からq008「本当の勝利とはやり返すことではなく、恨みに使う力を自分の人生を進める力に変えること」(発言者不明)を登録(d962709)。ai-config.jsonのroomRegistryでこのルームのreposを登録(ee4292f)。",
+      "output": "tmp/daily-maxim/data/quotes.json(8件、q001〜q008)、tmp/daily-maxim/index.html、tmp/daily-maxim/test/check.js(コミット d36e19e・d962709)、data/inbox/README.md(格言データの受け渡し、689d4d2・8da534b)",
       "issues": [
         {
           "id": "ISS-077",
@@ -904,13 +904,35 @@
           "types": [
             "data-quality"
           ]
+        },
+        {
+          "id": "ISS-285",
+          "title": "Whisper Webの文字起こしに聞き間違いと繰り返しが多い",
+          "content": "q008の動画で、「恨み」が「裏面」、「カワウソ」が「カワース」、「ビーバー」が「B-B」となり、0:43〜1:06は「それが、」の繰り返しで内容が取れなかった。",
+          "createdAt": "2026-12-30",
+          "status": "未対応",
+          "resolution": "話の流れから読み替えた案を出し、ユーザー了承で登録。精度向上として、言語に日本語を指定・大きめのモデルを選ぶ案を案内(第三者情報、未検証)。",
+          "domains": [
+            "ai-llm"
+          ],
+          "types": [
+            "data-quality"
+          ]
         }
       ],
-      "nextAction": "ユーザーから動画が届くたびに、動画1本=格言1件で tmp/daily-maxim/data/quotes.json に追加する(現在7件、目安30件)。daily-maximの公開リポジトリができたら tmp/daily-maxim の中身を移す。",
+      "nextAction": "ユーザーがWhisper Webの文字起こしを貼るたびに、動画1本=格言1件で案(要約+タイトル)を出し、確認後に tmp/daily-maxim/data/quotes.json へ追加する(次はq009、目安30件)。daily-maximの公開リポジトリができたら tmp/daily-maxim の中身を移す。",
       "checkHistory": [
         {
           "date": "2026-12-29",
           "result": "node test/check.js 全項目成功(PC幅・iPhone幅、開閉・一覧・0件・JSON形式)。quotes.jsonは7件・ID連番・重複なし・空欄なし。"
+        },
+        {
+          "date": "2026-12-30",
+          "result": "q008追加後に node tmp/daily-maxim/test/check.js 全項目成功(8件・ID重複なし)。inbox READMEの追記を確認し、定期処理9b・ai-config.json・room-recordsスキルが「取り込み待ち」完全一致のみ扱うことを確認(夜間処理で実際に飛ばされるかは格言ファイル未投入のため未確認)。"
+        },
+        {
+          "date": "2026-12-31",
+          "result": "ai-config.jsonのroomRegistry更新後、JSONとして読めることを確認。今夜の記録をsend_laterで予約し、同名の予約が無いことを事前確認。"
         }
       ]
     },
