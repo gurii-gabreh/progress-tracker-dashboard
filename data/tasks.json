@@ -10485,10 +10485,14 @@
         {
           "date": "2026-12-30",
           "summary": "本物で確認済み: 保存→カレンダー登録、✅付け外し、編集、終日、削除の作り直し→削除状態への仕様変更、アプリで削除→カレンダーから削除(a118ff5)、カレンダー側で削除→開いたとき「削除」(2e81447)、本物のカレンダーでの自動テスト8項目。未確認: ルーティンのチェックの連動・ジャーナル入力からの保存・iPhoneでの保存(GitHubに記録なし)。ユーザーが12/30に「MJ-005を完了にしてよい」と了承(未確認点を承知のうえ)。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "完了後の追加確認(本物): 12/31 09:01にユーザーがジャーナル入力から保存→journals.json(98c6771)・ルーティンの記録(8285639、5項目○)・明日やることの翌日タスク(08a6326)を確認し、calendarCheckで終日予定(12/31)がカレンダーにあることを確認。タスク入力→ジャーナル方向のルーティン連動とiPhone保存は引き続き未確認。同日、ジャーナル一覧に選んだ日の記録欄・記録一覧の折りたたみ、明日やることの内容欄を追加(mirai-journal b9aeaf4、ユーザー依頼)。"
         }
       ],
       "output": "mirai-journal: pages/tasks.html・journal-input.html・routine-stats.html、js/tasks.js・journal-input.js・routine.js・routine-stats.js、gas/Code.gs・appsscript.json、data/tomorrow-tasks.json・routine-log.json、docs/tomorrow-tasks-setup.md",
-      "updated": "2026-12-30"
+      "updated": "2026-12-31"
     },
     {
       "category": "governance",
