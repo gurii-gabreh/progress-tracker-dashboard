@@ -1535,9 +1535,78 @@
           "recording": "on-the-spot",
           "createdAt": "2026-11-02",
           "lastRecordedAt": null
+        },
+        {
+          "name": "開発仕様書・課題管理表 後埋めルーム",
+          "sessionId": "session_011sXeDkSitaQcQXNZbahWf6",
+          "purpose": "開発仕様書・課題管理表の後埋め、過去事例照合(PTD-182)",
+          "repos": [
+            "progress-tracker-dashboard"
+          ],
+          "recording": "self-reserve",
+          "createdAt": "2026-12-30",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "SN Check & Knowledge 構想ルーム",
+          "sessionId": "session_011sXeDpEyYze3oUuBxgnYn1",
+          "purpose": "ServiceNowの質問・実績検索アプリ(SN Check & Knowledge)の構想・実装",
+          "repos": [],
+          "recording": "self-reserve",
+          "createdAt": "2026-12-12",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "ジャーナル専用ルーム(mirai-journal)",
+          "sessionId": "session_011sXeDp9xvpmKV2Xc1BsjDM",
+          "purpose": "mirai-journalのジャーナル入力・分析",
+          "repos": [
+            "mirai-journal"
+          ],
+          "recording": "self-reserve",
+          "createdAt": "2026-12-09",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "格言通知サイト 構想ルーム",
+          "sessionId": "session_011sXeDjk7cvKVePb2D3gbdQ",
+          "purpose": "格言通知サイト(daily-maxim)の構想",
+          "repos": [],
+          "recording": "self-reserve",
+          "createdAt": "2026-12-26",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "daily-maxim 格言データ作成(動画→格言)引き継ぎ",
+          "sessionId": "session_011sXeDkeEw25eoGR56huqts",
+          "purpose": "動画から格言データ(quotes.json)を作る作業。今の動画の送り先",
+          "repos": [],
+          "recording": "self-reserve",
+          "createdAt": "2026-12-29",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "SN PDI作業で実装確認ルーム12/15",
+          "sessionId": "session_011sXeDmBBGrzrDkfPjvqev1",
+          "purpose": "ServiceNow PDIでの実装の実機確認",
+          "repos": [],
+          "recording": "self-reserve",
+          "createdAt": "2026-12-14",
+          "lastRecordedAt": null
+        },
+        {
+          "name": "あとで見るメモ(案A) 構想ルーム",
+          "sessionId": "session_011sXeDnR2ytHMGBDRtht8xw",
+          "purpose": "あとで見るメモ(PTD-135)の構想",
+          "repos": [
+            "progress-tracker-dashboard"
+          ],
+          "recording": "self-reserve",
+          "createdAt": "2026-11-15",
+          "lastRecordedAt": null
         }
       ],
-      "note": "2026-12-31時点では、記録方法が分かっているルームだけを登録した。ほかのルーム(SN Check & Knowledge構想ルーム・ジャーナル専用ルーム・開発仕様書・課題管理表 後埋めルーム・daily-maxim関連など)を登録するかはユーザー確認待ち。"
+      "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。"
     }
   }
 }
