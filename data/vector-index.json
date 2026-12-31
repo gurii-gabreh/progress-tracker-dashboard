@@ -182360,7 +182360,7 @@
       "id": "issue:ISS-163",
       "source": "tasks.json issues",
       "ref": "servicenow-sub-agent/PTD-058/ISS-163",
-      "text": "[servicenow-sub-agent] servicenow-sub-agentのREADMEに古い記述が残っている\nREADMEに、実装済みなのに「エクスポートの自動化まで実装していない」(204行目付近)、u_categoryのChoiceが「1〜10」のまま、インスタンス名がdev395932のまま(PDI作り直し後の名前は未確認)、Scheduled Job冒頭・READMEの「手動貼り付けが必要」という古い記述がある。\n未対応(PTD-179の調査中に発見)。(出典: servicenow-sub-agent README.md、PTD-124・125)",
+      "text": "[servicenow-sub-agent] servicenow-sub-agentのREADMEに古い記述が残っている\nREADMEに、実装済みなのに「エクスポートの自動化まで実装していない」(204行目付近)、u_categoryのChoiceが「1〜10」のまま、インスタンス名がdev3*****のまま(PDI作り直し後の名前は未確認)、Scheduled Job冒頭・READMEの「手動貼り付けが必要」という古い記述がある。\n未対応(PTD-179の調査中に発見)。(出典: servicenow-sub-agent README.md、PTD-124・125)",
       "hash": "a76fd2f29fc7c5d8",
       "embedding": [
         -0.30368,

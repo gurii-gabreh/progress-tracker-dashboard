@@ -5907,7 +5907,7 @@
         {
           "id": "ISS-163",
           "title": "servicenow-sub-agentのREADMEに古い記述が残っている",
-          "content": "READMEに、実装済みなのに「エクスポートの自動化まで実装していない」(204行目付近)、u_categoryのChoiceが「1〜10」のまま、インスタンス名がdev395932のまま(PDI作り直し後の名前は未確認)、Scheduled Job冒頭・READMEの「手動貼り付けが必要」という古い記述がある。",
+          "content": "READMEに、実装済みなのに「エクスポートの自動化まで実装していない」(204行目付近)、u_categoryのChoiceが「1〜10」のまま、インスタンス名がdev3*****のまま(PDI作り直し後の名前は未確認)、Scheduled Job冒頭・READMEの「手動貼り付けが必要」という古い記述がある。",
           "createdAt": "2026-12-30",
           "status": "未対応",
           "resolution": "未対応(PTD-179の調査中に発見)。(出典: servicenow-sub-agent README.md、PTD-124・125)",
@@ -11734,6 +11734,10 @@
         {
           "date": "2026-12-31",
           "summary": "記録方法の変更連絡(ServiceNow調査結果相談ルーム)を受け、最新のroom-recordsスキル(3a・3b)を取り込み。ルーム一覧のこのルームはrepos空・self-reserveだったため、ユーザー確認のうえrepos=[sn-check-knowledge, progress-tracker-dashboard]、recording=on-the-spot(12/15の都度記録を継続)に修正。PTD-173は12/15のBasic認証401の件でユーザー確認待ちのまま。"
+        },
+        {
+          "date": "2026-12-31",
+          "summary": "12/30に別ルームがPTD-179の記録でtasks.jsonへ書いたPDIのホスト名1か所を、12/15の方針(公開リポジトリには書かない・既存も伏せる)に沿って伏せ字に置き換え(ユーザー承認)。"
         }
       ]
     },
