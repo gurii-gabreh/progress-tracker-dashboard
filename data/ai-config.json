@@ -239,7 +239,7 @@
         {
           "name": "past-case-review",
           "repo": "gurii-gabreh/progress-tracker-dashboard",
-          "summary": "実装・改修・新規アプリの案を、同じアプリ・同じ技術の過去の課題・教訓・陥りやすい問題・error-logと照らし合わせ(scripts/knowledge/past_cases.py)、【過去事例照合】の表を付けて相談で問い合わせる。実装後は同じ一覧で照らし合わせ、requirements.jsonのpastCaseReviews(開発仕様書「🔍 過去事例との比較」)に記録する。2026-12-31、ユーザー指示(PTD-182)。ルール23の詳しい手順。"
+          "summary": "実装・改修・新規アプリの案を、同じアプリ・同じ技術の過去の課題・教訓・陥りやすい問題・error-logと照らし合わせ(①意味検索search_knowledge.py→②past_cases.pyの一覧→③--showで全文の3段階で、必要な分だけ読む)、【過去事例照合】の表を付けて相談で問い合わせる。実装後は同じ一覧で照らし合わせ、requirements.jsonのpastCaseReviews(開発仕様書「🔍 過去事例との比較」)に記録する。2026-12-31、ユーザー指示(PTD-182)。ルール23の詳しい手順。"
         }
       ]
     },
@@ -533,7 +533,7 @@
         "対策として、claude-core-rules.mdルール23に『実装・提案前にconcept-log.jsonの関連エントリを確認し、活かした/活かさなかった理由を回答に明記する』を追記。見落とし防止のため、progress-tracker-dashboardの.claude/settings.jsonにPreToolUseフック(Edit|Write発火、.claude/hooks/concept-log-reminder.sh)を設定し、実装・編集のたびに機械的にリマインドする(2026-10-05追加)。",
         "④内面化はアプリの実装だけでは完結せず、最終的にユーザー自身がその知識を使って行動を変えるかどうかに依存する。アプリ側でできるのは、結合された知識を適切なタイミングで提示するところまで。",
         "【2026-11-02追記・確認対象の拡大】AI Lab(ai-lab)の④詳細設計相談でのユーザー指示を受け、実装前に確認する対象をconcept-log.jsonだけでなく、他アプリのrequirements.json(basicDesign/detailedDesign等、類似機能の実装実績)・関連アプリ自身のdata/error-log.json(存在する場合、過去のエラーと対策)にも拡大した(claude-core-rules.mdルール23)。",
-        "【過去事例照合】実装・改修・新規アプリの案を出すときは、同じアプリ・同じ技術の過去の課題や教訓と照らし合わせた表を案と一緒に相談として出し、了承を得てから実装します。実装後は同じ一覧で対策できたかを照らし合わせて報告し、結果は開発仕様書の「🔍 過去事例との比較」に一覧で残ります。データ更新・文書修正だけの作業は対象外です(2026-12-31追加、ユーザー指示。出典: data/claude-core-rules.md ルール23の2026-12-31追記、PTD-182)。"
+        "【過去事例照合】実装・改修・新規アプリの案を出すときは、同じアプリ・同じ技術の過去の課題や教訓と照らし合わせた表を案と一緒に相談として出し(探し方は、①意味の近い失敗を上位だけ探す→②同じアプリ・同じ技術の課題を一覧で漏れなく確認→③関係するものだけ全文を読む、の3段階)、了承を得てから実装します。実装後は同じ一覧で対策できたかを照らし合わせて報告し、結果は開発仕様書の「🔍 過去事例との比較」に一覧で残ります。データ更新・文書修正だけの作業は対象外です(2026-12-31追加、ユーザー指示。出典: data/claude-core-rules.md ルール23の2026-12-31追記、PTD-182)。"
       ]
     },
     "managerRoomDailyLog": {
@@ -776,7 +776,7 @@
       "nightlyBatchRecording": "作業中はtasks.json・credit-log.json・Task-WBSへ記録せず、計画タブ(TaskCreate/TaskUpdate)のmetadataにtaskId・detail・note・commits・checkedを書いておき、深夜の定期処理(マネージャールーム0:05の日次ログ、アプリ作成ルーム23時台のルーム日次記録)が一括で記録する。ユーザー作業中の処理時間を短くするため。実装のcommit・mainへの反映はその場で行い、後回しにするのは記録だけ。完了への変更はルール30どおりユーザー確認が必要(2026-11-21追加、ユーザー指示、claude-core-rules.mdルール14の4追記)。 計画タブの説明欄には①経緯②今の状態③決めてほしいこと/次にやることを必ず書き、完了項目は深夜の記録後に計画タブから削除する(2026-11-21同日追記、ユーザー指示)。",
       "askUserQuestionFirst": "その場でユーザーに決めてほしい相談は、AskUserQuestion(Claude Code標準の選択肢の画面、1回最大4問・各2〜4択)で出し、タップだけで答えられるようにする。回答まで作業が止まるため、溜まっている相談の一括提示には使わず、それらは文章で一覧にして「日時+番号」で答えてもらう(2026-11-21追加、ユーザー相談「相談の内容を簡単にコピーする方法ってないかな、いちいちドラッグしてやるのが面倒」、claude-core-rules.mdルール14の2追記)。",
       "findRealProblem": "要件定義・機能追加・改修の相談では、言われた要望(表面的な内容・解決策の指定)をそのまま作業に移さず、着手前に「なぜ必要か」を繰り返し聞いて、本当に困っていること(根本の問題・目的)を確かめる。解決策ありきになっていないか、別のやり方の方が困りごとを解けないかを確認し、確かめた結果を相談・記録に残す。新規アプリはrequirements.jsonのinterviewChecklist.babokPerspectivesのrootProblem観点で見直す(2026-12-19追加、ユーザー指示「要件定義時は表面的な内容でなく本当の問題を見極めるところを追加して。機能追加時なども」、claude-core-rules.mdルール15追記)",
-      "pastCaseReview": "実装・改修・新規アプリの案を出すときは、past-case-reviewスキルの手順で、同じアプリ・同じ技術の過去の課題(tasks.jsonのissues)・教訓(concept-log.json)・陥りやすい問題(requirements.jsonのconcerns)・技術の懸念(tech-stack-catalog.json)・error-logを scripts/knowledge/past_cases.py で検索し、【過去事例照合】の表(過去事例ID/過去に起きたこと/今回の案で起きうるか/案での対策)を案と一緒に【相談】で示して了承を得てから実装する。了承した対策はverify-firstの完成条件に加え、実装後は同じ一覧で対策できたかを照らし合わせて報告する。結果はrequirements.jsonのpastCaseReviews(開発仕様書「🔍 過去事例との比較」)に記録する。データ更新・文書修正だけの作業は対象外。背景: 開発仕様書・課題管理表の後埋め(PTD-179)で、GASの手動再デプロイ忘れ・文書とコードのずれ・mainに入っていない変更などの同じ失敗がアプリをまたいで繰り返されていると分かったため(2026-12-31追加、ユーザー指示。出典: data/claude-core-rules.md ルール23の2026-12-31追記、PTD-182)。"
+      "pastCaseReview": "実装・改修・新規アプリの案を出すときは、past-case-reviewスキルの手順で、同じアプリ・同じ技術の過去の課題(tasks.jsonのissues)・教訓(concept-log.json)・陥りやすい問題(requirements.jsonのconcerns)・技術の懸念(tech-stack-catalog.json)・error-logを 3段階で検索し(①意味検索 scripts/knowledge/search_knowledge.py で言い回しの違う似た失敗を上位数件、②scripts/knowledge/past_cases.py の一覧で同じアプリ・同じ技術の課題の漏れを確認、③--show で関係するIDだけ全文。2026-12-31追加、ユーザー指示「意味検索を最初の手順に」)、【過去事例照合】の表(過去事例ID/過去に起きたこと/今回の案で起きうるか/案での対策)を案と一緒に【相談】で示して了承を得てから実装する。了承した対策はverify-firstの完成条件に加え、実装後は同じ一覧で対策できたかを照らし合わせて報告する。結果はrequirements.jsonのpastCaseReviews(開発仕様書「🔍 過去事例との比較」)に記録する。データ更新・文書修正だけの作業は対象外。背景: 開発仕様書・課題管理表の後埋め(PTD-179)で、GASの手動再デプロイ忘れ・文書とコードのずれ・mainに入っていない変更などの同じ失敗がアプリをまたいで繰り返されていると分かったため(2026-12-31追加、ユーザー指示。出典: data/claude-core-rules.md ルール23の2026-12-31追記、PTD-182)。"
     },
     "informationSourcing": {
       "rule": "調査結果や実装のもとにする情報は、公式サイトなど信頼できる情報源からの根拠のある情報を使用すること。もし確認できない場合は、その情報を使用せず、根拠となる情報がない旨を報告すること。",
@@ -849,7 +849,7 @@
         "counterpoint": "分割すれば常によいわけではない。複数ファイルへの書き込みが本来1つの操作としてアトミックであるべき場合は、同じコミット内でまとめてcommitすることでgit上の原子性は保てる(ファイルを分けても、1コミットに含めれば整合性は損なわれない)。"
       },
       "hostingPrivacyPrinciple": "公開ホスティングとGitHubアカウントの紐付けに関する方針。GitHub Pagesで独自ドメインを使う場合、DNSのCNAMEレコードは誰でも照会できる公開情報であるため、ドメインからGitHubアカウント名が特定され、そのアカウントが所有する他の公開リポジトリ(progress-tracker-dashboardのような内部管理用リポジトリを含む)まで閲覧されてしまうリスクがある。(ai-labの独自ドメイン設定時、2026-11-08にユーザーとの会話で発覚。)このリスクへの対応として、外部公開を目的とするサイトはGitHub Pagesでのホスティングを避け、独自サーバー(例: Xサーバー)上の専用サブドメインへ、GitHub Actions経由のFTPS自動デプロイで公開する方式を標準とする。開発・バージョン管理は引き続きGitHubリポジトリ上で行い、mainへのpushをトリガーに自動反映することで、開発体験(Claude Codeによる直接のgit操作)は変えずに公開経路だけを切り替える。デプロイ用の認証情報(FTPアカウント等)は、対象ディレクトリのみに権限を絞った専用アカウントを発行し、万が一GitHub Secretsが漏洩した場合の被害範囲を限定する。複数のアプリで同じパターンを使い回す場合も、アプリごとに専用のサブドメイン・専用FTPアカウントを個別に用意する(使い回さない)。",
-      "stagedReading": "ナレッジや大きいデータ(tasks.json約1.2MB・requirements.json約0.8MB・concept-log.json・manager-room-log.json等)は、ReadやWebFetchで全体を開いて読まない。まず一覧(ID・題名・状態)だけを出し、必要なIDだけ全文を読む。課題・教訓・陥りやすい問題・技術の懸念は scripts/knowledge/past_cases.py(既定=一覧、--show ID,IDで全文、--domain/--type/--status/--limitで絞り込み、--list-categoriesで定義)、その他のJSONはPythonやjqで必要なキーだけ取り出す。新しく課題(tasks.jsonのissues)を登録するときは、domains(分野、concept-logのカテゴリキー、0〜2個)とtypes(失敗の型、1〜3個)を必ず付ける(定義はrequirements.jsonのissueCategories)。背景: 過去事例照合の検索結果が1回約5万バイトあり、案のたびに読むとクレジットが無視できないため。2段階化で同じ検索例が約1.2万バイト、絞り込みで約0.6万バイトになった(2026-12-31追加、ユーザー指示「データ構造を必要な分だけ読む仕様に変えたい」。出典: data/claude-core-rules.md ルール22の2026-12-31追記、PTD-182)。"
+      "stagedReading": "ナレッジや大きいデータ(tasks.json約1.2MB・requirements.json約0.8MB・concept-log.json・manager-room-log.json等)は、ReadやWebFetchで全体を開いて読まない。まず一覧(ID・題名・状態)だけを出し、必要なIDだけ全文を読む。意味の近いものを探すときはまず scripts/knowledge/search_knowledge.py(チャンク索引から上位数件だけ、出力約1.5KB)。課題・教訓・陥りやすい問題・技術の懸念の一覧は scripts/knowledge/past_cases.py(既定=一覧、--show ID,IDで全文、--domain/--type/--status/--limitで絞り込み、--list-categoriesで定義)、その他のJSONはPythonやjqで必要なキーだけ取り出す。新しく課題(tasks.jsonのissues)を登録するときは、domains(分野、concept-logのカテゴリキー、0〜2個)とtypes(失敗の型、1〜3個)を必ず付ける(定義はrequirements.jsonのissueCategories)。背景: 過去事例照合の検索結果が1回約5万バイトあり、案のたびに読むとクレジットが無視できないため。2段階化で同じ検索例が約1.2万バイト、絞り込みで約0.6万バイトになった(2026-12-31追加、ユーザー指示「データ構造を必要な分だけ読む仕様に変えたい」。出典: data/claude-core-rules.md ルール22の2026-12-31追記、PTD-182)。"
     },
     "customSkills": {
       "storageLocation": "各リポジトリの.claude/skills/<スキル名>/SKILL.md(git管理下、GitHub上が正本)。ai-config.json側にはインデックス(一覧)のみを持ち、SKILL.mdの中身を二重管理しない。",
@@ -1057,7 +1057,7 @@
           "repo": "gurii-gabreh/progress-tracker-dashboard",
           "path": ".claude/skills/past-case-review/SKILL.md",
           "createdAt": "2026-12-31",
-          "summary": "実装・改修・新規アプリの案を、同じアプリ・同じ技術の過去の課題・教訓・陥りやすい問題・error-logと照らし合わせ(scripts/knowledge/past_cases.py)、【過去事例照合】の表を付けて相談で問い合わせる。実装後は同じ一覧で照らし合わせ、requirements.jsonのpastCaseReviews(開発仕様書「🔍 過去事例との比較」)に記録する。2026-12-31、ユーザー指示(PTD-182)。ルール23の詳しい手順。"
+          "summary": "実装・改修・新規アプリの案を、同じアプリ・同じ技術の過去の課題・教訓・陥りやすい問題・error-logと照らし合わせ(①意味検索search_knowledge.py→②past_cases.pyの一覧→③--showで全文の3段階で、必要な分だけ読む)、【過去事例照合】の表を付けて相談で問い合わせる。実装後は同じ一覧で照らし合わせ、requirements.jsonのpastCaseReviews(開発仕様書「🔍 過去事例との比較」)に記録する。2026-12-31、ユーザー指示(PTD-182)。ルール23の詳しい手順。"
         }
       ],
       "note": "新しく定型作業をスキル化した場合は、このregistry配列にエントリを追記すること(SKILL.md本体は各リポジトリ側で管理し、ここへ複製しない)。加えて、そのスキルがチャット文言による固定の起動フレーズを持つ場合は、claude-voice-bridgeリポジトリのdata/templates.jsonにも\"type\": \"skill\"付きで追記すること(サイドパネルの「🔧 スキル呼び出し文言」の折りたたみに反映させるため。claude-core-rules.mdルール27、2026-09-19追加)。 triggerTypeフィールド: \"user\"はチャットへの固定フレーズでユーザーが能動的に呼び出すスキル(claude-voice-bridgeのdata/templates.jsonにも登録)、\"ai\"は依頼内容・状況をAIが判断して自分で適用するスキル(2026-09-19追加)。"
