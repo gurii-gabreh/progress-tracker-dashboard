@@ -9,6 +9,7 @@ on:
     paths:
       - "data/tasks.json"
       - "data/concept-log.json"
+      - "data/requirements.json"
       - "data/ai-list.json"
   workflow_dispatch: {}
 

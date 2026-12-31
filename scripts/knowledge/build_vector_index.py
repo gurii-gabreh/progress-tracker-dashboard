@@ -3,7 +3,8 @@
 data/vector-index.json を生成・更新するスクリプト。
 
 CL-003(data/concept-log.json)で合意した方針の実装:
-  - 既存の正本JSON(tasks.json・concept-log.json・ai-list.json・
+  - 既存の正本JSON(tasks.json[課題issues含む]・requirements.json[②〜⑦・過去事例との比較、2026-12-31追加]・
+    concept-log.json・ai-list.json・
     ai-research-radarのresearch-log.json)には一切変更を加えない。
   - そこからチャンク(検索単位のテキスト断片)を抽出し、ローカルのオープン
     ソース埋め込みモデル(fastembed、sentence-transformers/paraphrase-
@@ -39,6 +40,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TASKS_JSON = REPO_ROOT / "data" / "tasks.json"
 CONCEPT_LOG_JSON = REPO_ROOT / "data" / "concept-log.json"
+REQUIREMENTS_JSON = REPO_ROOT / "data" / "requirements.json"
 AI_LIST_JSON = REPO_ROOT / "data" / "ai-list.json"
 OUTPUT_JSON = REPO_ROOT / "data" / "vector-index.json"
 
@@ -116,6 +118,69 @@ def chunks_from_tasks(data: dict) -> list[dict]:
                 walk(node["subtasks"])
 
     walk(data.get("tasks", []))
+    return chunks
+
+
+# ---- チャンク抽出: data/tasks.json の issues(課題管理表) ----
+# 2026-12-31追加(PTD-181、過去事例照合の土台)。課題は1件ずつ別チャンクにする
+# (埋め込みモデルは先頭128トークン程度しか見ないため、まとめると後ろの課題が検索に効かない)。
+def chunks_from_task_issues(data: dict) -> list[dict]:
+    chunks = []
+
+    def walk(nodes, inherited_repo):
+        for node in nodes:
+            repo = node.get("repo") or inherited_repo or ""
+            task_id = node.get("id", "")
+            for idx, it in enumerate(node.get("issues") or []):
+                if isinstance(it, str):
+                    it = {"title": it, "content": it}
+                issue_id = it.get("id") or f"{task_id}-{idx + 1}"
+                parts = [f"[{repo}] {it.get('title', '')}", it.get("content", ""), it.get("resolution", "")]
+                chunk = make_chunk(
+                    chunk_id=f"issue:{issue_id}",
+                    source="tasks.json issues",
+                    ref=f"{repo}/{task_id}/{issue_id}",
+                    text="\n".join(p for p in parts if p),
+                )
+                if chunk:
+                    chunks.append(chunk)
+            if node.get("subtasks"):
+                walk(node["subtasks"], repo)
+
+    walk(data.get("tasks", []), None)
+    return chunks
+
+
+# ---- チャンク抽出: data/requirements.json の②〜⑦と過去事例との比較 ----
+# 2026-12-31追加(PTD-181)。回答1件ずつを別チャンクにする(理由は上と同じ)。
+REQ_STAGES = ["basicDesign", "functionalRequirements", "detailedDesign", "designSpec", "test", "ops", "release"]
+
+
+def chunks_from_requirements(data: dict) -> list[dict]:
+    chunks = []
+    for req in data.get("requirements", []):
+        repo = req.get("repo", "")
+        req_id = req.get("id", "")
+        for stage in REQ_STAGES:
+            for a in ((req.get(stage) or {}).get("answers") or []):
+                chunk = make_chunk(
+                    chunk_id=f"spec:{req_id}:{stage}:{a.get('n')}",
+                    source="requirements.json",
+                    ref=f"{repo}/{stage}#{a.get('n')}",
+                    text=f"[{repo}] {a.get('question', '')}\n{a.get('answer', '')}",
+                )
+                if chunk:
+                    chunks.append(chunk)
+        for rv in req.get("pastCaseReviews") or []:
+            parts = [f"[{repo}] {rv.get('proposal', '')}", rv.get("pastCaseSummary", ""), rv.get("countermeasure", ""), rv.get("postCheckResult", "")]
+            chunk = make_chunk(
+                chunk_id=f"review:{rv.get('id', '')}",
+                source="requirements.json pastCaseReviews",
+                ref=f"{repo}/{rv.get('id', '')}",
+                text="\n".join(p for p in parts if p),
+            )
+            if chunk:
+                chunks.append(chunk)
     return chunks
 
 
@@ -217,12 +282,23 @@ def _get_embed_model():
 def embed_text(text: str) -> list[float]:
     model = _get_embed_model()
     vec = next(model.embed([text[:8000]]))  # 過大なチャンクを安全側に切り詰める
-    return vec.tolist()
+    return round_vector(vec.tolist())
+
+
+# 2026-12-31追加(PTD-181、ユーザー選択「数値を丸めて小さく」)。小数点以下5桁に丸めて
+# vector-index.jsonのサイズを抑える(課題・仕様書の追加で約10MB→約24MBになる見込みだったため)。
+EMBED_DECIMALS = 5
+
+
+def round_vector(vec: list[float]) -> list[float]:
+    return [round(float(x), EMBED_DECIMALS) for x in vec]
 
 
 def main() -> int:
     all_chunks = []
     all_chunks += chunks_from_tasks(load_json(TASKS_JSON))
+    all_chunks += chunks_from_task_issues(load_json(TASKS_JSON))
+    all_chunks += chunks_from_requirements(load_json(REQUIREMENTS_JSON))
     all_chunks += chunks_from_concept_log(load_json(CONCEPT_LOG_JSON))
     all_chunks += chunks_from_ai_list(load_json(AI_LIST_JSON))
     all_chunks += chunks_from_research_log(fetch_remote_json(RESEARCH_LOG_URL))
@@ -239,7 +315,7 @@ def main() -> int:
         prior = existing_by_id.get(chunk["id"])
         if prior and prior.get("hash") == chunk["hash"] and prior.get("embedding"):
             # 内容が変わっていないので、既存の埋め込みをそのまま再利用する(API呼び出し節約)
-            chunk["embedding"] = prior["embedding"]
+            chunk["embedding"] = round_vector(prior["embedding"])  # 既存分も丸める(2026-12-31)
             reused_count += 1
         else:
             try:
@@ -251,7 +327,7 @@ def main() -> int:
         result_chunks.append(chunk)
 
     output = {
-        "description": "既存の正本JSON(tasks.json・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:trueのみ])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
+        "description": "既存の正本JSON(tasks.json[タスク本体と課題issues]・requirements.json[②〜⑦と過去事例との比較]・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:trueのみ])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
         "model": EMBED_MODEL,
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "chunkCount": len(result_chunks),

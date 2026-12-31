@@ -1,10 +1,11 @@
 {
   "schema": "tech stack catalog v1",
-  "description": "これまで管理対象リポジトリ群で実際に使用したシステム・プラットフォームの一覧(2026-11-02新設、ユーザー指示「開発資料にcloudflareのような今まで使用したシステム一覧を作っておきたい。こういうシステムが来たときはこれを使うみたいなことができる」)。基本設計(data/requirements.jsonのbasicDesignChecklist#3インフラ・基盤要件)の参照先として使う。各システムの無料枠・条件は変化するため、verifiedAtとconfidence(official=公式ドキュメントで確認/secondary=二次情報のみ、公式未確認)を必ず付与し、古くなったら都度確認し直す。",
+  "description": "これまで管理対象リポジトリ群で実際に使用したシステム・プラットフォームの一覧(2026-11-02新設、ユーザー指示「開発資料にcloudflareのような今まで使用したシステム一覧を作っておきたい。こういうシステムが来たときはこれを使うみたいなことができる」)。基本設計(data/requirements.jsonのbasicDesignChecklist#3インフラ・基盤要件)の参照先として使う。searchKeywordsは過去事例照合(scripts/knowledge/past_cases.py --tech、past-case-reviewスキル)でその技術に関係する課題を探すためのキーワード(2026-12-31追加、PTD-181)。各システムの無料枠・条件は変化するため、verifiedAtとconfidence(official=公式ドキュメントで確認/secondary=二次情報のみ、公式未確認)を必ず付与し、古くなったら都度確認し直す。",
   "lastReviewedAt": "2026-11-02",
   "systems": [
     {
       "id": "github-pages-actions",
+      "searchKeywords": ["GitHub Pages", "GitHub Actions", "Pages", "workflow", "ワークフロー", "既定ブランチ"],
       "name": "GitHub Pages + GitHub Actions",
       "category": "静的ホスティング + 自動化(CI/CD)",
       "bestFor": "サーバー側処理が不要な静的サイト(HTML/CSS/JS、JSONを直接fetchして表示するダッシュボード等)。mainへのpushをトリガーに自動デプロイできるため、このセッション(Claude Code)だけでcommit→push→公開まで完全に完結できるのが最大の利点。",
@@ -24,6 +25,7 @@
     },
     {
       "id": "google-apps-script-sheets",
+      "searchKeywords": ["GAS", "Apps Script", "Code.gs", "code.gs", "スプレッドシート", "再デプロイ", "doPost", "doGet"],
       "name": "Google Apps Script(GAS) + Google Sheets",
       "category": "軽量バックエンド + スプレッドシートDB",
       "bestFor": "スプレッドシートを人が直接見る/編集するUIとして使いたい場合。Webアプリとしてデプロイすれば、認証無しの簡易API(doGet/doPost)としても使える。",
@@ -45,6 +47,7 @@
     },
     {
       "id": "cloudflare-workers-d1-pages",
+      "searchKeywords": ["Cloudflare", "Workers", "D1", "wrangler"],
       "name": "Cloudflare Workers + D1 + Pages + Workers AI",
       "category": "サーバーレスバックエンド + SQLiteデータベース + AI推論",
       "bestFor": "本格的なサーバー側処理(認証・暗号化・定期cron・AI推論)が必要なアプリ。D1はSQLite互換のリレーショナルDBとして使える。",
@@ -60,6 +63,7 @@
     },
     {
       "id": "servicenow-pdi",
+      "searchKeywords": ["ServiceNow", "PDI", "Scheduled Job", "REST Message"],
       "name": "ServiceNow PDI(Personal Developer Instance)",
       "category": "無料開発者インスタンス(Scheduled Job・REST連携)",
       "bestFor": "定期実行(Scheduled Job)でAPI/RSSから情報を自動収集し、GitHub Actionsへエクスポートするパイプライン。",
@@ -75,6 +79,7 @@
     },
     {
       "id": "line-messaging-api",
+      "searchKeywords": ["LINE"],
       "name": "LINE Messaging API",
       "category": "メッセージング連携(無料コミュニケーションプラン)",
       "bestFor": "ユーザーへのプッシュ通知・Bot的な応答機能。",
