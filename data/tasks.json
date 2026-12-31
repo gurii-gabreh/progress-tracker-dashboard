@@ -889,7 +889,7 @@
           "resolution": "別手段での削除は試していない。環境が片付けられるとファイルも消える。アプリ側に残るかは未確認。",
           "domains": [],
           "types": [
-            "other"
+            "environment"
           ]
         },
         {
@@ -901,7 +901,7 @@
           "resolution": "補足説明はテロップの範囲だけで記載。理由まで載せるには音声の文字起こしが必要。",
           "domains": [],
           "types": [
-            "other"
+            "data-quality"
           ]
         }
       ],
@@ -3293,7 +3293,7 @@
             "db"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         },
         {
@@ -3426,7 +3426,7 @@
             "architecture"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         },
         {
@@ -3441,7 +3441,7 @@
             "db"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         }
       ],
@@ -5679,7 +5679,7 @@
             "testing"
           ],
           "types": [
-            "other"
+            "environment"
           ]
         },
         {
@@ -6352,7 +6352,7 @@
           "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
           "domains": [],
           "types": [
-            "other"
+            "data-quality"
           ]
         },
         {
@@ -6762,7 +6762,7 @@
             "db"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         },
         {
@@ -6823,7 +6823,7 @@
             "db"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         },
         {
@@ -6962,7 +6962,7 @@
             "testing"
           ],
           "types": [
-            "other"
+            "environment"
           ]
         }
       ],
@@ -8302,7 +8302,7 @@
             "testing"
           ],
           "types": [
-            "other"
+            "environment"
           ]
         }
       ],
@@ -8884,7 +8884,7 @@
             "ai-llm"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         }
       ],
@@ -9115,7 +9115,7 @@
             "testing"
           ],
           "types": [
-            "other"
+            "environment"
           ]
         },
         {
@@ -9131,7 +9131,7 @@
             "security"
           ],
           "types": [
-            "other"
+            "environment"
           ]
         },
         {
@@ -9239,7 +9239,7 @@
             "security"
           ],
           "types": [
-            "other"
+            "environment"
           ]
         },
         {
@@ -12883,7 +12883,7 @@
             "architecture"
           ],
           "types": [
-            "other"
+            "data-quality"
           ]
         },
         {
