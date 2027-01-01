@@ -1,5 +1,2 @@
 __pycache__/
 *.pyc
-
-# daily-maxim のテスト(check.js)が毎回作り直す画面キャプチャ
-tmp/daily-maxim/test/out/
