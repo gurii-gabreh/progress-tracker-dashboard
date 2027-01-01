@@ -1,7 +1,7 @@
 {
   "schema": "tech stack catalog v1",
   "description": "これまで管理対象リポジトリ群で実際に使用したシステム・プラットフォームの一覧(2026-11-02新設、ユーザー指示「開発資料にcloudflareのような今まで使用したシステム一覧を作っておきたい。こういうシステムが来たときはこれを使うみたいなことができる」)。基本設計(data/requirements.jsonのbasicDesignChecklist#3インフラ・基盤要件)の参照先として使う。searchKeywordsは過去事例照合(scripts/knowledge/past_cases.py --tech、past-case-reviewスキル)でその技術に関係する課題を探すためのキーワード(2026-12-31追加、PTD-182)。各システムの無料枠・条件は変化するため、verifiedAtとconfidence(official=公式ドキュメントで確認/secondary=二次情報のみ、公式未確認)を必ず付与し、古くなったら都度確認し直す。",
-  "lastReviewedAt": "2026-11-02",
+  "lastReviewedAt": "2027-01-01",
   "systems": [
     {
       "id": "github-pages-actions",
@@ -17,7 +17,7 @@
         { "repo": "claude-voice-bridge", "note": "拡張機能に関連する公開ページ" },
         { "repo": "Task-WBS", "note": "WBSカレンダー表示" }
       ],
-      "concerns": "サーバー側処理(APIキーを隠した外部連携・Webhook受信・認証・定期cron)ができない。データはJSONファイルをgit管理する形になるため、大規模なリレーショナル検索には不向き。",
+      "concerns": "サーバー側処理(APIキーを隠した外部連携・Webhook受信・認証・定期cron)ができない。データはJSONファイルをgit管理する形になるため、大規模なリレーショナル検索には不向き。【2027-01-01追記、横断の教訓CL-093・CL-096】①既定ブランチ・Pagesの配信元がmainでない/作業ブランチが統合されないために変更が届かない事例が5アプリである(ISS-180・ISS-184・ISS-222・ISS-276・ISS-282等)。作業前にgit branch -aと既定ブランチを確かめ、Pagesの配信元はGitHub Actionsにする。②Actionsの失敗が気づかれず続いた事例がある(ISS-080: CROSS_REPO_PAT失効、ISS-023: 日次push14回連続失敗)。失敗を人が見る場所へ出す仕組みまで作る。③新しく作るファイルの差分判定はgit add後のgit diff --cached --quietで行う(ISS-085・CL-016)。同じファイルへ書く処理はconcurrencyで同時実行を防ぐ(ISS-084)。",
       "setupNeeded": "リポジトリのPages設定を有効化するだけ(初回のみユーザー側でON)。以降の更新はClaude Code側のgit push+Actionsで完結し、追加のユーザー操作は不要。",
       "officialDocs": ["https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits"],
       "verifiedAt": "2026-11-02",
@@ -39,7 +39,7 @@
         { "repo": "supermarket-price-tracker", "note": "Code.gs" },
         { "repo": "prompt-manager", "note": "Code.gs" }
       ],
-      "concerns": "コード変更のたびに手動での再デプロイが必要(GitHubと自動連携していない)。ghGetJson_/ghPut_パターンはファイル全体を読んで全体を書き戻す方式のため、頻繁に書くログと滅多に書かないデータを同居させると非効率(data/claude-core-rules.mdルール29参照)。",
+      "concerns": "コード変更のたびに手動での再デプロイが必要(GitHubと自動連携していない)。ghGetJson_/ghPut_パターンはファイル全体を読んで全体を書き戻す方式のため、頻繁に書くログと滅多に書かないデータを同居させると非効率(data/claude-core-rules.mdルール29参照)。【2027-01-01追記、横断の教訓CL-092】この再デプロイ漏れは7アプリで繰り返し起きている(ISS-049・ISS-017・ISS-232・ISS-237・ISS-156・ISS-062・ISS-072・ISS-173)。GASを変えたら、再デプロイの完了と、再デプロイ後のURLでの動作(GitHubへの実際の書き込みまで)を確かめるまで完了扱いにしない。",
       "setupNeeded": "初回のGASエディタでのデプロイ(ウェブアプリとして公開、アクセス権限設定)はユーザー側で行う必要がある。コード自体はClaude Codeが書ける。",
       "officialDocs": [],
       "verifiedAt": "2026-11-02",
