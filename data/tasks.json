@@ -13057,7 +13057,7 @@
         {
           "date": "2027-01-01",
           "start": "11:44",
-          "end": "11:52",
+          "end": "11:47",
           "room": "開発仕様書・課題管理表 後埋めルーム",
           "timeSource": "conversation",
           "summary": "ユーザー指示「教訓まとめに進んで」でCL-092〜096を追加・tech-stack-catalog更新(bfafe74)。past_cases.py --keyword 再デプロイでCL-092が出ることを確認。ダッシュボードの②〜⑦・課題管理表は変化なし。ページエラー1件はTask-WBSの埋め込みページ(gurii-gabreh.github.io/Task-WBS のfmtShort)由来で、今回の変更を戻しても出るため既存の問題(原因調査は未実施)。"
