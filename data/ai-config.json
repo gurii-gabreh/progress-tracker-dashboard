@@ -1650,7 +1650,7 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2027-01-01",
-          "lastRecordedAt": null
+          "lastRecordedAt": "2027-01-01"
         }
       ],
       "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。",
