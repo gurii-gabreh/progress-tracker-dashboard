@@ -5665,8 +5665,8 @@
               "title": "CROSS_REPO_PATが期限切れで他リポジトリへのCLAUDE.md配布が失敗し続けている",
               "content": "sync-claude-md.ymlの実行で、CROSS_REPO_PATが401エラーになり、progress-tracker-dashboard以外の全リポジトリへのルール配布が失敗している。2026-09-12に分かり、2026-11-21(ルール33追加時)・2026-12-09(CLAUDE.md短縮時)も他リポジトリ分は失敗した。ルールを変えても、他のリポジトリのCLAUDE.mdは古いまま残る。",
               "createdAt": "2026-09-12",
-              "status": "未対応",
-              "resolution": "ユーザーが新しいトークンを発行し、Secretsへ登録し直す必要がある(AIは実行できない)。PTD-063(未着手)で追跡中。登録し直した後はsync-claude-md.ymlのログで全リポジトリが『updated』または『already up to date』になったことを確かめる。(出典: tasks.json PTD-063 checkHistory(2026-09-12・2026-12-11)、PTD-146 detail、PTD-156 checkHistory 2026-12-09、scripts/sync_claude_md.py TARGETS)",
+              "status": "解決済み",
+              "resolution": "【2027-01-01 方針変更で終了(ユーザー了承)】合鍵(CROSS_REPO_PAT)は作り直さず、共通ルールが変わるたびにマネージャールームが作業ルームへ割り振って各リポジトリのCLAUDE.mdを手動で更新する方針になった(01/01、ServiceNow調査結果相談ルームでのユーザー指示「その都度更新にしたい」)。PTD-063で11リポジトリを手動でそろえ、自身を含む12件がraw・APIの両方で正本と一致することを確認済み。sync-claude-md.ymlを無効にするか残すかはマネージャールームで確認中の別件。/ 旧記載: ユーザーが新しいトークンを発行し、Secretsへ登録し直す必要がある(AIは実行できない)。PTD-063(未着手)で追跡中。登録し直した後はsync-claude-md.ymlのログで全リポジトリが『updated』または『already up to date』になったことを確かめる。(出典: tasks.json PTD-063 checkHistory(2026-09-12・2026-12-11)、PTD-146 detail、PTD-156 checkHistory 2026-12-09、scripts/sync_claude_md.py TARGETS)",
               "backfilledFrom": "PTD-179(2026-12-30、実装記録から課題管理表を後埋め)",
               "domains": [
                 "security"
