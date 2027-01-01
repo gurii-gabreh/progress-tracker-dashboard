@@ -1,7 +1,7 @@
 {
   "description": "既存の正本JSON(tasks.json[タスク本体と課題issues]・requirements.json[②〜⑦と過去事例との比較]・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:true、およびカテゴリ11(開発の失敗談)は未要約の生データも])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-  "generatedAt": "2027-01-01T03:27:30Z",
+  "generatedAt": "2027-01-01T03:28:24Z",
   "chunkCount": 2827,
   "chunks": [
     {
@@ -183539,8 +183539,8 @@
       "id": "issue:ISS-080",
       "source": "tasks.json issues",
       "ref": "progress-tracker-dashboard/PTD-063/ISS-080",
-      "text": "[progress-tracker-dashboard] CROSS_REPO_PATが期限切れで他リポジトリへのCLAUDE.md配布が失敗し続けている\nsync-claude-md.ymlの実行で、CROSS_REPO_PATが401エラーになり、progress-tracker-dashboard以外の全リポジトリへのルール配布が失敗している。2026-09-12に分かり、2026-11-21(ルール33追加時)・2026-12-09(CLAUDE.md短縮時)も他リポジトリ分は失敗した。ルールを変えても、他のリポジトリのCLAUDE.mdは古いまま残る。\nユーザーが新しいトークンを発行し、Secretsへ登録し直す必要がある(AIは実行できない)。PTD-063(未着手)で追跡中。登録し直した後はsync-claude-md.ymlのログで全リポジトリが『updated』または『already up to date』になったことを確かめる。(出典: tasks.json PTD-063 checkHistory(2026-09-12・2026-12-11)、PTD-146 detail、PTD-156 checkHistory 2026-12-09、scripts/sync_claude_md.py TARGETS)",
-      "hash": "6fdce6eb095c10c9",
+      "text": "[progress-tracker-dashboard] CROSS_REPO_PATが期限切れで他リポジトリへのCLAUDE.md配布が失敗し続けている\nsync-claude-md.ymlの実行で、CROSS_REPO_PATが401エラーになり、progress-tracker-dashboard以外の全リポジトリへのルール配布が失敗している。2026-09-12に分かり、2026-11-21(ルール33追加時)・2026-12-09(CLAUDE.md短縮時)も他リポジトリ分は失敗した。ルールを変えても、他のリポジトリのCLAUDE.mdは古いまま残る。\n【2027-01-01 方針変更で終了(ユーザー了承)】合鍵(CROSS_REPO_PAT)は作り直さず、共通ルールが変わるたびにマネージャールームが作業ルームへ割り振って各リポジトリのCLAUDE.mdを手動で更新する方針になった(01/01、ServiceNow調査結果相談ルームでのユーザー指示「その都度更新にしたい」)。PTD-063で11リポジトリを手動でそろえ、自身を含む12件がraw・APIの両方で正本と一致することを確認済み。sync-claude-md.ymlを無効にするか残すかはマネージャールームで確認中の別件。/ 旧記載: ユーザーが新しいトークンを発行し、Secretsへ登録し直す必要がある(AIは実行できない)。PTD-063(未着手)で追跡中。登録し直した後はsync-claude-md.ymlのログで全リポジトリが『updated』または『already up to date』になったことを確かめる。(出典: tasks.json PTD-063 checkHistory(2026-09-12・2026-12-11)、PTD-146 detail、PTD-156 checkHistory 2026-12-09、scripts/sync_claude_md.py TARGETS)",
+      "hash": "b3f661702273f13e",
       "embedding": [
         -0.27383,
         -0.18078,
