@@ -5631,12 +5631,12 @@
           "task": "CROSS_REPO_PATの失効を修正し、sync-claude-md.ymlを正常化する",
           "title": "CROSS_REPO_PAT失効の修正",
           "priority": "中",
-          "status": "未着手",
+          "status": "完了",
           "category": "manual",
           "updated": "2027-01-01",
           "content": "GitHub Actionsのsync-claude-md.ymlが、CROSS_REPO_PAT(他リポジトリのCLAUDE.mdを更新するための個人アクセストークン)の認証エラー(401 Bad Credentials)で、直近3回連続(2026-09-06×2、2026-09-12)失敗し続けている。progress-tracker-dashboard自身は既定のGITHUB_TOKENで更新できるが、kizashi・supermarket-price-tracker・gemini-monitor・ai-research-radar・Knowledge-Dashboard・study-app・servicenow-sub-agentの7リポジトリへは反映されていない。",
           "note": "2026-09-12、ルール23・24追加の反映確認中に発覚。ユーザー作業タスク: GitHubの個人アクセストークン設定画面(Settings → Developer settings → Personal access tokens)で新しいトークンを発行し、このリポジトリのSecrets(Settings → Secrets and variables → Actions → CROSS_REPO_PAT)に登録し直す必要がある。AI側からは実行できない。完了後、再度sync-claude-md.ymlの実行結果を確認する。",
-          "nextAction": "ユーザー作業: CROSS_REPO_PATの作り直しとSecrets更新。完了後に相談ルームがsync-claude-md.ymlを再実行して確認。ユーザー確認待ち: TARGETSにmirai-journal・ai-lab・daily-maxim・claude-voice-bridgeを加えるか。",
+          "nextAction": "なし(2027-01-01完了)。自動同期の仕組み(sync-claude-md.ymlを無効にするか残すか、0時の定期処理への「その都度更新」手順の追加)はマネージャールームでユーザー確認中の別件。",
           "checkHistory": [
             {
               "date": "2026-09-12",
@@ -5653,10 +5653,10 @@
             {
               "date": "2027-01-01",
               "start": "11:44",
-              "end": "12:19",
+              "end": "12:27",
               "room": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
               "timeSource": "conversation",
-              "summary": "マネージャールームの依頼(ユーザー確認済み)で、CLAUDE.mdのCORE-RULES目印の間を正本data/claude-core-rules.md(03e41b5)に手動でそろえた。更新: kizashi(bd66cbf)・supermarket-price-tracker(ae42efd)・gemini-monitor(707d746)・ai-research-radar(04aebe6)・study-app(e7c87aa)・servicenow-sub-agent(a7a88da)・Knowledge-Dashboard(ed40c31、既定ブランチがmainでなくclaude/spreadsheet-list-dashboard-te7yvsのため、main側を更新)。確認テストで、新規4リポジトリもルール14更新(03e41b5)より前に作られ1段落欠けていたため、ユーザー確認の上でそろえた: mirai-journal(6162d46)・ai-lab(a2ea819)・daily-maxim(d3704aa)・claude-voice-bridge(b037921)。scripts/sync_claude_md.pyと同じ形式(START行・改行・正本・改行・END行)で、目印の外は変更なしを機械的に確認。確認テスト: 11リポジトリ+progress-tracker-dashboard自身の計12件すべて、raw.githubusercontent.comとGitHub APIの両方で目印の間が正本と完全一致(Knowledge-Dashboardのrawは最初CDNキャッシュで旧版、数分後に一致)。自動同期(CROSS_REPO_PAT)自体は未修正のまま。"
+              "summary": "マネージャールームの依頼(ユーザー確認済み)で、CLAUDE.mdのCORE-RULES目印の間を正本data/claude-core-rules.md(03e41b5)に手動でそろえた。更新: kizashi(bd66cbf)・supermarket-price-tracker(ae42efd)・gemini-monitor(707d746)・ai-research-radar(04aebe6)・study-app(e7c87aa)・servicenow-sub-agent(a7a88da)・Knowledge-Dashboard(ed40c31、既定ブランチがmainでなくclaude/spreadsheet-list-dashboard-te7yvsのため、main側を更新)。確認テストで、新規4リポジトリもルール14更新(03e41b5)より前に作られ1段落欠けていたため、ユーザー確認の上でそろえた: mirai-journal(6162d46)・ai-lab(a2ea819)・daily-maxim(d3704aa)・claude-voice-bridge(b037921)。scripts/sync_claude_md.pyと同じ形式(START行・改行・正本・改行・END行)で、目印の外は変更なしを機械的に確認。確認テスト: 11リポジトリ+progress-tracker-dashboard自身の計12件すべて、raw.githubusercontent.comとGitHub APIの両方で目印の間が正本と完全一致(Knowledge-Dashboardのrawは最初CDNキャッシュで旧版、数分後に一致)。自動同期(CROSS_REPO_PAT)自体は未修正のまま。 ユーザーが01/01に完了を了承(「合鍵は作らず、その都度更新」の方針のもとで、CLAUDE.mdを最新にする目的は達成したため)。"
             }
           ],
           "issues": [

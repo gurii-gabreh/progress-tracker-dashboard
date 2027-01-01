@@ -1402,6 +1402,12 @@
       "repo": "mirai-journal",
       "task": "MJ-005: タスク入力+Googleカレンダー登録+完了チェック、ジャーナル入力、ルーティン集計、削除の連動",
       "note": "ユーザーが12/30に完了を了承。ルーティン連動・ジャーナル入力からの保存・iPhone保存は本物で未確認のまま完了(tasks.jsonのcheckHistoryに記載)。"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-063: 各リポジトリのCLAUDE.md共通ルールを最新の正本にそろえる(CROSS_REPO_PAT失効の代替対応)",
+      "note": "ユーザーが01/01に完了を了承。11リポジトリを手動で更新し、自身を含む12件がraw・APIで正本と一致。合鍵(CROSS_REPO_PAT)は作り直さない方針。"
     }
   ]
 }
