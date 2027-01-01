@@ -33,7 +33,7 @@ claude-core-rules.mdルール14・28の詳しい手順。経緯・旧文面は`d
   - マネージャールーム: 0時の定期処理「マネージャールーム日次ログ(全履歴)」が記録する。
   - それ以外のルーム: **作業した日だけ、自分で今夜の記録を1回予約する**(下記3a)。毎日のルーティンは作らない(作業の無い日にも動いてクレジットを使うため。2026-12-02に各ルームの毎晩のルーティンを止めた経緯がある)。
 - statusを「完了」にするのは、ユーザーが明示的に了承したものだけ(ルール30)。
-- 例外: Felo・Grok・AI Lab構想ルームのように、ユーザーが「その場で記録」を選んだルームは、処理のたびにtasks.jsonへ記録する(ルーム一覧の`recording`を`on-the-spot`にする)。
+- 例外: Felo・Grok・AI Lab構想ルームのように、ユーザーが「その場で記録」を選んだルームは、処理のたびにtasks.jsonへ記録する(ルーム一覧の`recording`を`on-the-spot`にする)。その場で記録するときも、下記3cの開始・終了時刻(`start`・`end`・`room`・`timeSource`)を書く。
 
 ### 3a. 今夜の記録の予約(作業した日だけ)
 
@@ -51,9 +51,43 @@ claude-core-rules.mdルール14・28の詳しい手順。経緯・旧文面は`d
 1. 主な材料は計画タブ(TaskList)の各項目のmetadata(taskId/detail/note/commits/checked)。不足分は今日の会話とコミット(git log --since=今日0時JST)で補う。
 2. taskIdが"new"の項目は4.の手順で採番して追加する(detail/note/checkHistoryを空欄にしない)。既存タスクはdetail/note/checkHistory(今日の日付で1件)/nextAction/output/updatedを更新する。返事待ちの相談はnextActionに「ユーザー確認待ち: …」と書く。
 3. statusを「完了」にするのはユーザーが明示的に了承したものだけ。完了にしたらcredit-log.jsonへ1行追記する。意味のある判断はconcept-log.jsonにも記録する。
-4. ai-config.jsonのai.roomRegistryのこのルームのlastRecordedAtを今日にする。
-5. Pythonで書き込み、JSONの妥当性とtasks.jsonのID重複0件を確かめてからmainへcommit・push(コミットメッセージに「ルーム日次記録(<ルーム名>)」)。拒否されたらpull --rebaseして最大3回。失敗したら計画タブの項目を消さずに報告する。
-6. 記録とpushが成功した項目のうちstatusがcompletedのものだけ、計画タブから削除する(status: deleted)。
+4. 今日扱った各タスクのcheckHistoryの今日の件に、start・end・room・timeSourceを書く(room-recordsスキル3cの手順。時刻はこのルームの会話の記録のtimestampから、定期処理・予約の時刻は入れない。同じタスク×日付×ルームは1件だけ)。
+5. ai-config.jsonのai.roomRegistryのこのルームのlastRecordedAtを今日にする。
+6. Pythonで書き込み、JSONの妥当性とtasks.jsonのID重複0件、同じタスク×日付×ルームの件の重複0件を確かめてからmainへcommit・push(コミットメッセージに「ルーム日次記録(<ルーム名>)」)。拒否されたらpull --rebaseして最大3回。失敗したら計画タブの項目を消さずに報告する。
+7. 記録とpushが成功した項目のうちstatusがcompletedのものだけ、計画タブから削除する(status: deleted)。
+```
+
+### 3c. 各タスクの開始・終了時刻(2027-01-01追加)
+
+2027-01-01、ユーザー指示「こっちが聞きたいのは開始時間と終了時間がわかればいい」「各タスクの開始時間終了時間(その日の一番最後のやり取り時間)を記録できるか明記させろ。また、日付が変わったら、またその日の開始時刻終了時刻をかかせるようにしろ」。依頼事項の正本はgurii-gabreh/mirai-journalの`docs/work-log-requirements.md`(fb47d07)。マネージャールームの0時の処理、3aの今夜の記録、その場で記録(on-the-spot)のどれでも同じ項目を書く。
+
+1. 書く場所: tasks.jsonの、その日に扱った各タスクの`checkHistory`の**その日の1件**。
+   ```json
+   {"date": "2027-01-01", "summary": "その日にやったこと", "start": "09:12", "end": "15:30", "room": "ジャーナル専用ルーム(mirai-journal)", "timeSource": "conversation"}
+   ```
+   - `start`: その日、そのタスクについて最初にやり取りした時刻(JST、HH:MM)
+   - `end`: その日、そのタスクについて最後にやり取りした時刻(JST、HH:MM)
+   - `room`: ルーム名(ai.roomRegistryの`name`)
+   - `timeSource`: `conversation`(会話の記録の時刻)か`commits`(会話の記録が読めなかったときのコミットの時刻)
+2. 日付ごとに1件。翌日も扱ったら翌日の日付で新しい1件を追加する(前の日の件は書き換えない)。日付をまたいで続けて作業したら、前の日の件の`end`を`24:00`、翌日の件の`start`を`00:00`にする。
+3. 同じ日・同じタスク・同じルームの件が既にあれば追加せず、`start`(早いほう)・`end`(遅いほう)・`summary`を更新する(再実行で増やさない)。複数のルームが同じ日に同じタスクを扱ったら、ルームごとに1件(`room`で区別)。
+4. 時刻の決め方:
+   1. 会話の記録から(優先): そのルーム自身の会話の記録(`~/.claude/projects/<作業ディレクトリ>/<セッション>.jsonl`の各行の`timestamp`、UTCなのでJSTに直す)から、その日(JST)にそのタスクについてユーザーとやり取りした発言の最初と最後の時刻を取る。**定期処理・予約(今夜の記録・0時の処理など)が動いた時刻は入れない**。どの発言がどのタスクか分けられないときは、その日のルーム全体の最初と最後の時刻を書き、`summary`に「タスク別に分けられないためルーム全体の時刻」と書く。
+   - 会話の記録の読み方の注意(2027-01-01、マネージャールームで実際の記録から確かめた): `type`が`user`の行のうち、`<task-notification>`で始まるもの(定期処理・予約の通知)、`Base directory for this skill`で始まるもの(スキルの読み込み)、`SYSTEM NOTIFICATION`・`worker process was restarted`を含むものは除く。一方、選択肢の画面への回答(`Your questions have been answered`/`The user answered`)と作業中に届いた発言(`The user sent a new message`)は`tool_result`の中に入っているので、これも「やり取り」として数える(数えないと`end`が早くなる)。
+   2. 会話の記録が読めないとき: その日のそのタスクのコミット(`Claude-Session`の行でルームを見分ける)の最初と最後の時刻を書き、`timeSource`を`commits`にする。
+   3. どちらも無ければ`start`・`end`を書かず、`summary`に理由を書く。**推測で作らない**。
+5. 書き込みはPythonで行い、JSONの妥当性、ID重複0件、同じタスク×日付×ルームの件の重複0件を確かめてからpushする。
+
+確認用の例(同じタスク×日付×ルームの重複):
+
+```python
+import json, collections
+t = json.load(open('data/tasks.json'))['tasks']
+def walk(ts):
+    for x in ts:
+        yield x; yield from walk(x.get('subtasks') or [])
+keys = [(x['id'], c.get('date'), c.get('room')) for x in walk(t) for c in (x.get('checkHistory') or []) if c.get('room')]
+assert not [k for k, v in collections.Counter(keys).items() if v > 1]
 ```
 
 ### 3b. ルーム一覧(ai-config.jsonのai.roomRegistry)

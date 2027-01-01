@@ -544,7 +544,8 @@
         "対象はこのマネージャールーム(CCRセッション)自身の会話。claude-voice-bridge経由のroom-log.json/weekly-digest.jsonとは別物",
         "要約に加えて、毎回3つの記録漏れチェックも行う: ①tasks.jsonで完了なのにdetail空欄のタスクが無いか、②credit-log.jsonの記録漏れが無いか、③Task-WBSの「各アプリ作成」ノードとPTD側の未完了タスクに差分が無いか",
         "差分・漏れが見つかった場合はその場で埋め、health-checks.json(🔄ルーティンタブ「実行結果」参照)の該当チェックを更新する",
-        "対象の会話が無かった日は「(この日は対象の会話なし)」の1件だけ追記して終了する(エラーではない)"
+        "対象の会話が無かった日は「(この日は対象の会話なし)」の1件だけ追記して終了する(エラーではない)",
+        "2027-01-01追加: 前日に扱った各タスクのcheckHistoryのその日の件に、開始・終了時刻(start・end)・room・timeSourceを書く(会話の記録のtimestampから。定期処理の時刻は除く。room-recordsスキル3c)。"
       ]
     },
     "claudeMdCheck": {
@@ -693,6 +694,7 @@
         "あまり使わないルームは「その場で記録」も選べる(Felo・Grok・AI Lab構想ルームと同じ)。",
         "ルームを作ったら一覧に登録する(名前・目的・扱うリポジトリ・記録方法・作成日)。不要になったら一覧から外し、残っている予約があれば消す。",
         "マネージャールームの0時の処理が、一覧の各ルームについて、前日のコミットがあるのにtasks.jsonへの記録が無ければ記録漏れとして報告する。",
+        "夜の記録(0時・23:50の予約・その場で記録のどれでも)では、その日に扱った各タスクのcheckHistoryのその日の1件に、開始時刻start・終了時刻end(その日の最後のやり取り)・ルーム名room・時刻の出どころtimeSourceを書く。日付が変わったら新しい1件。時刻は会話の記録から取り、定期処理の時刻は入れない。推測では書かない(2027-01-01追加、ユーザー指示。room-recordsスキル3c)。",
         "経緯: 深夜の記録処理がマネージャールームの計画タブしか読めず、ServiceNow調査結果相談ルームの作業がtasks.jsonに0件だったことが2026-12-31に分かった。"
       ]
     }
@@ -1630,7 +1632,14 @@
           "lastRecordedAt": "2026-12-31"
         }
       ],
-      "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。"
+      "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。",
+      "workTimeRecording": {
+        "addedAt": "2027-01-01",
+        "summary": "各タスクのcheckHistoryのその日の1件にstart/end(JST HH:MM)・room・timeSource(conversation/commits)を書く。日付ごとに1件、同じタスク×日付×ルームは1件だけ。時刻はルーム自身の会話の記録(~/.claude/projects/…/*.jsonlのtimestamp)から、定期処理・予約の時刻は除く。読めなければコミット時刻、どちらも無ければ書かずに理由を書く。",
+        "source": "gurii-gabreh/mirai-journal docs/work-log-requirements.md (fb47d07)",
+        "procedure": "room-recordsスキル3c、claude-core-rules.mdルール14",
+        "consumer": "mirai-journalがtasks.jsonを読み、日ごとのタスク別作業時間を表示する(同書6.)"
+      }
     }
   }
 }
