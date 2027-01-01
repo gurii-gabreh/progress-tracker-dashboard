@@ -13138,9 +13138,9 @@
           ]
         }
       ],
-      "nextAction": "ユーザー確認待ち: ①データ作成ルーム(daily-maxim 格言データ作成(動画→格言)引き継ぎ)へ、今後はgurii-gabreh/daily-maximのdata/quotes.jsonに書くよう連絡するか ②iPhone実機での表示確認 ③タスク一覧アプリへのURL掲載(mirai-journalのMJ-005「別ファイルに登録した格言をランダム表示」が該当の可能性、未確認) ④本当の問題(なぜ毎日格言を届けたいか)の掘り下げとrequirements.jsonへの要件エントリ追加 ⑤日付ハッシュ方式で近い日に同じ格言が出る点の扱い",
+      "nextAction": "ユーザー確認待ち: ①iPhone実機での表示確認 ②タスク一覧アプリへのURL掲載(mirai-journalのMJ-005「別ファイルに登録した格言をランダム表示」が該当の可能性、未確認) ③本当の問題(なぜ毎日格言を届けたいか)の掘り下げとrequirements.jsonへの要件エントリ追加 ④日付ハッシュ方式で近い日に同じ格言が出る点の扱い",
       "note": "2026-12-26 マネージャールーム経由の依頼(ユーザー要望原文「格言をまとめたサイトを作り、毎日ランダムに一個ユーザーの通知で送るサイトを作りたい。とりあえず、今回は作りながら詳細は決めていくスタイルで作っていきたい」)。依頼は自動通知で届いたためユーザー本人に確認して着手。聞き取り結果: まずはカテゴリー関係なくランダム表示/格言はユーザーが送る動画を文字起こし・要約/最初30件/項目は文言・発言者・解説/今日の格言1件+一覧ページ/通知は別ルーム作成中の毎日のタスク一覧アプリにURLを置く。当初は要約を非公開にするためApps Script(自分のみ)+スプレッドシートで作成したが、ユーザー指示「データの保存先はスプレッドシートではなくjsonにできる?前に権限の影響で書き込めないこととかあった」でJSONへ変更。公開リポジトリを選択したためApps Scriptの意味が薄れ、GitHub Pagesだけの構成に変更(ユーザー了承)。公開のため解説は書き直した要約だけ、文字起こしは非公開(ユーザー了承)。動画→格言の作業はユーザー指示で新規ルームを作成して引き継ぎ(さらに「〜引き継ぎ」ルームへ引き継がれ、別ルームが表示をタップで補足説明が開く形に改修・q008まで追加。引き継ぎ文の『pushしない』とは異なりtmp/daily-maximへpushしていた)。本当の問題(rootProblem)はユーザー回答「いやまずは、カテゴリー関係なく、ランダムに表示してほしい」で後回し。",
-      "detail": "index.html(今日の格言: 日本時間の日付からFNVハッシュで番号を決め1日1件固定/?page=listで一覧/textContentで表示しエスケープ)、data/quotes.json({quotes:[{id,text,author,note}]})、test/check.js(Playwright、PC/iPhone 13)、README.md。Apps Script版(17b65ce)→GitHub Pages+JSON版(9b5925d)。リポジトリ作成が403で不可のためprogress-tracker-dashboardのtmp/daily-maxim/に一時退避(6df7597)→12/31ユーザーがリポジトリ作成、全履歴4件(別ルームの29f5ad8・82fe6b2含む)をmainへpush、一時フォルダ削除(7a53be5)、ユーザーがGitHub Pages(main/root)を設定し公開。確認のためDefault環境の許可ホストにgurii-gabreh.github.ioを追加(ユーザー承認)。ルーム一覧のreposをdaily-maxim・progress-tracker-dashboardに更新(ab3afd6)。",
+      "detail": "index.html(今日の格言: 日本時間の日付からFNVハッシュで番号を決め1日1件固定/?page=listで一覧/textContentで表示しエスケープ)、data/quotes.json({quotes:[{id,text,author,note}]})、test/check.js(Playwright、PC/iPhone 13)、README.md。Apps Script版(17b65ce)→GitHub Pages+JSON版(9b5925d)。リポジトリ作成が403で不可のためprogress-tracker-dashboardのtmp/daily-maxim/に一時退避(6df7597)→12/31ユーザーがリポジトリ作成、全履歴4件(別ルームの29f5ad8・82fe6b2含む)をmainへpush、一時フォルダ削除(7a53be5)、ユーザーがGitHub Pages(main/root)を設定し公開。確認のためDefault環境の許可ホストにgurii-gabreh.github.ioを追加(ユーザー承認)。ルーム一覧のreposをdaily-maxim・progress-tracker-dashboardに更新(ab3afd6)。 2027-01-01、データ作成ルームへ移行先を連絡(今後はdaily-maximのdata/quotes.jsonへ書く)。",
       "output": "https://github.com/gurii-gabreh/daily-maxim (main 82fe6b2)、公開URL https://gurii-gabreh.github.io/daily-maxim/ 、格言8件",
       "checkHistory": [
         {
@@ -13150,9 +13150,17 @@
         {
           "date": "2026-12-31",
           "summary": "daily-maximへ移行後test/check.jsすべて成功(8件、ID重複なし)、一時退避との差分なしを確認。公開URLをPlaywrightで開き、PC/iPhone 13ともHTTP 200・今日の格言1件・一覧8件・横はみ出し無し・エラー0件。iPhone実機は未確認"
+        },
+        {
+          "date": "2027-01-01",
+          "summary": "ユーザー指示「連絡して」で、データ作成ルーム(daily-maxim 格言データ作成(動画→格言)引き継ぎ、session_011sXeDkeEw25eoGR56huqts)へ移行先(gurii-gabreh/daily-maximのdata/quotes.json、tmp/daily-maxim/は削除済み、pushはユーザー確認後)をcreate_trigger→fire_trigger(SUCCEEDED)→delete_triggerで連絡。その日のユーザーとのやり取りはこの1回のみ(開始・終了とも同じ時刻)",
+          "start": "00:49",
+          "end": "00:49",
+          "room": "格言通知サイト 構想ルーム",
+          "timeSource": "conversation"
         }
       ],
-      "updated": "2026-12-31"
+      "updated": "2027-01-01"
     },
     {
       "id": "PTD-183",
