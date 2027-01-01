@@ -1652,6 +1652,19 @@
           "recording": "on-the-spot",
           "createdAt": "2027-01-01",
           "lastRecordedAt": "2027-01-01"
+        },
+        {
+          "name": "タスクWBS刷新 作業ルーム(PTD-190)",
+          "sessionId": "session_011sXeDmJU4uNtvJ5thTjAEu",
+          "purpose": "🧭タスクWBSの全面刷新(タスクスケジュール+マネージャーアプリ統合、Task-WBSデータのtasks.jsonへの一元化、ルーム紐づけ、AI側のタスク自動登録ルール)の実装",
+          "repos": [
+            "progress-tracker-dashboard",
+            "Task-WBS"
+          ],
+          "recording": "self-reserve",
+          "createdAt": "2027-01-02",
+          "lastRecordedAt": null,
+          "note": "2027-01-02、ユーザー「推奨案で進める」によりマネージャールームがcreate_sessionで作成(PTD-190)。"
         }
       ],
       "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。",
