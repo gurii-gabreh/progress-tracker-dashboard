@@ -1630,6 +1630,27 @@
           "recording": "on-the-spot",
           "createdAt": "2026-12-31",
           "lastRecordedAt": "2026-12-31"
+        },
+        {
+          "name": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
+          "sessionId": "session_011sXeDpFmwDUTBBw2steJZt",
+          "purpose": "CROSS_REPO_PAT失効で自動同期が止まっていた各リポジトリのCLAUDE.md(CORE-RULES目印の間)を最新の正本data/claude-core-rules.mdにそろえる(PTD-063)",
+          "repos": [
+            "kizashi",
+            "supermarket-price-tracker",
+            "gemini-monitor",
+            "ai-research-radar",
+            "Knowledge-Dashboard",
+            "study-app",
+            "servicenow-sub-agent",
+            "mirai-journal",
+            "ai-lab",
+            "daily-maxim",
+            "claude-voice-bridge"
+          ],
+          "recording": "on-the-spot",
+          "createdAt": "2027-01-01",
+          "lastRecordedAt": null
         }
       ],
       "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。",
