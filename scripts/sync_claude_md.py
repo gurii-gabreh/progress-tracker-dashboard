@@ -32,6 +32,11 @@ TARGETS = {
     "gurii-gabreh/Knowledge-Dashboard": "CROSS_REPO_PAT",
     "gurii-gabreh/study-app": "CROSS_REPO_PAT",
     "gurii-gabreh/servicenow-sub-agent": "CROSS_REPO_PAT",
+    # 2026-12-31追加(ユーザー指示「4つとも加える」)
+    "gurii-gabreh/mirai-journal": "CROSS_REPO_PAT",
+    "gurii-gabreh/ai-lab": "CROSS_REPO_PAT",
+    "gurii-gabreh/daily-maxim": "CROSS_REPO_PAT",
+    "gurii-gabreh/claude-voice-bridge": "CROSS_REPO_PAT",
 }
 
 
