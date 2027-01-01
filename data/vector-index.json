@@ -1,7 +1,7 @@
 {
   "description": "既存の正本JSON(tasks.json[タスク本体と課題issues]・requirements.json[②〜⑦と過去事例との比較]・concept-log.json・ai-list.json・ai-research-radarのresearch-log.json・servicenow-sub-agentのresearch-items.json[日本語要約済みcurated:true、およびカテゴリ11(開発の失敗談)は未要約の生データも])から抽出したチャンクを、ローカルの埋め込みモデル(fastembed、sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)でベクトル化したもの。scripts/knowledge/build_vector_index.pyによる自動生成。正本側は一切変更しない一方向の派生データ。検索はscripts/knowledge/search_knowledge.py(コサイン類似度の総当たり)で行う。外部AI企業のAPIキーは不要。",
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-  "generatedAt": "2027-01-01T03:20:39Z",
+  "generatedAt": "2027-01-01T03:27:30Z",
   "chunkCount": 2827,
   "chunks": [
     {
