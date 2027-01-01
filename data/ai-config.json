@@ -1480,15 +1480,16 @@
       },
       "rooms": [
         {
-          "name": "マネージャールーム(2026-12-11〜)",
-          "sessionId": "session_011sXeDnezcsCBm78iqxinoE",
+          "name": "マネージャールーム(2027-01-02〜)",
+          "sessionId": "session_011sXeDmFtYai26kAXNWTXSq",
           "purpose": "全リポジトリ横断の状況把握・優先度判断・振り分け",
           "repos": [
             "progress-tracker-dashboard"
           ],
           "recording": "manager-nightly",
-          "createdAt": "2026-12-11",
-          "lastRecordedAt": "2027-01-01"
+          "createdAt": "2027-01-02",
+          "lastRecordedAt": "2027-01-01",
+          "note": "2027-01-02、ユーザー指示「マネージャールームを作り直して」で旧session_011sXeDnezcsCBm78iqxinoE(マネージャールーム(2026-12-11〜))から付け替え。定期処理3本(日次ログtrig_01Y3GR9jqqr8pRCLvwXykdPM・CLAUDE.md毎日0時trig_019vTUe1EphWepY2rPhzKzbp・土日12時trig_013ESg9V2SCNxemDHqod366Q)を新ルームへ作り直し、旧3本は削除。"
         },
         {
           "name": "ServiceNow調査結果 相談ルーム(常設)",
