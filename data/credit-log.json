@@ -1408,6 +1408,30 @@
       "repo": "progress-tracker-dashboard",
       "task": "PTD-063: 各リポジトリのCLAUDE.md共通ルールを最新の正本にそろえる(CROSS_REPO_PAT失効の代替対応)",
       "note": "ユーザーが01/01に完了を了承。11リポジトリを手動で更新し、自身を含む12件がraw・APIで正本と一致。合鍵(CROSS_REPO_PAT)は作り直さない方針。"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-136: キュレーション時の⭐おすすめ印(AI最新情報に読み取り専用の⭐列)",
+      "note": "⭐AIおすすめ列(AI最新情報+5表)。ユーザーが01/01に完了を了承"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-184: 他人の失敗談(カテゴリ11)をAIの実装前確認に生かす",
+      "note": "他人の失敗談を実装前の確認に生かす(案A・B)。ユーザーが01/01に完了を了承"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-183: ルール18追記: 調べられないサイトはCodexへ依頼する",
+      "note": "ルール18に、調べられないサイトはCodexへ頼む手順を追記。ユーザー了承の条件(全リポジトリへの反映)を満たし完了"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-185: ルーム一覧(roomRegistry)と「作業した日だけ今夜の記録を予約する」方式",
+      "note": "ルーム一覧と、作業した日だけ今夜の記録を予約する方式。ユーザー了承の条件(9cの追加・全リポジトリへの反映)を満たし完了"
     }
   ]
 }
