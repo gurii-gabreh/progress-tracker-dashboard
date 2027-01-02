@@ -19888,9 +19888,25 @@
       "repo": "progress-tracker-dashboard",
       "wbsCategory": "アプリ作成",
       "category": "feature",
-      "note": "",
-      "detail": "",
-      "issues": [],
+      "note": "2027-01-02 02:49、マネージャールームからの実装依頼「タスクWBS刷新(PTD-190)」。ユーザー回答: 02:56「この計画で進める」、10:01「移行してmainへ反映」「decisionへ移す・状態は変えない」、11:13「状態はその場・実績は夜」・ルール35文面「この文面で更新」、11:20 ルーム役割「この案で書き込む」・テンプレート「直す」、13:56「完了にする」。続きの改善はPTD-191・PTD-192。",
+      "detail": "【実装内容】\n- 正本をtasks.jsonに一本化: Task-WBSのデータを移行し(バックアップ後)、Task-WBSは読み取り専用の記録にした。wbsCategory項目を追加、STU-005等のID重複はSTU-037〜041へ付け替え(本文も置換)。\n- スキーマ(data/tasks.schema.json)・検証(scripts/tasks/validate_tasks.py、GitHub Actions validate-tasks.yml)・共通更新スクリプト(scripts/task_update.py: 取り込み→検証→push、拒否時は再試行)。\n- 閲覧画面wbs/: 📋一覧・💬ルーム別・📅ガント・🔴判断待ち・⚙️管理、詳細モーダル、ルームへのリンク、再開ボタン。\n- GASの手動機能とGAS_TOKENを画面から撤去(gas/Code.gsと履歴には値が残る→ISS-159、停止はユーザー作業)。\n- AI側ルール: claude-core-rules.mdルール35、room-records 3d、ルーム一覧15件に役割・アカウントを記入、templates.jsの手順を更新。\n- 過去事例照合 PCR-011〜018。\n【確認】e2e 33件(本番)合格、validate 0エラー。",
+      "issues": [
+        {
+          "id": "ISS-287",
+          "title": "Task-WBS移行時にnextActionをdecision.reasonへ複製し、同じ文章が22件重複した",
+          "content": "2027-01-02、PTD-190のデータ移行で、判断待ちタスクの理由欄(decision.reason)にnextActionの文をそのまま写したため、22件で同じ長文が2か所に表示された。PTD-191の調査で発見。",
+          "createdAt": "2027-01-02",
+          "status": "解決済み",
+          "resolution": "PTD-191で理由欄を「何について何件の判断が必要か」の短い要約に書き直し、validate_tasks.pyに同じ文章の重複を警告するチェックを追加。画面でも同じ文を1か所だけ表示。やってはいけないこと: 移行で別の項目へ文章を丸ごと写す。",
+          "domains": [
+            "db"
+          ],
+          "types": [
+            "sync",
+            "process"
+          ]
+        }
+      ],
       "relatedTasks": [
         {
           "id": "PTD-128"
@@ -19903,11 +19919,20 @@
       "schedule": {
         "start": "2027-01-02",
         "plannedEnd": null,
-        "actualEnd": null,
+        "actualEnd": "2027-01-02",
         "source": "作業ルーム(2027-01-02)"
       },
       "updated": "2027-01-02",
-      "checkHistory": [],
+      "checkHistory": [
+        {
+          "date": "2027-01-02",
+          "summary": "Task-WBSからtasks.jsonへの移行、閲覧画面wbs/、GAS撤去、ルール35を実装しmainへ反映。本番e2e 33件合格。ユーザー了承で完了。",
+          "start": "02:49",
+          "end": "13:56",
+          "room": "タスクWBS刷新 作業ルーム(PTD-190)",
+          "timeSource": "conversation"
+        }
+      ],
       "rooms": [
         {
           "roomKey": "session_011sXeDmJU4uNtvJ5thTjAEu",
@@ -19933,8 +19958,8 @@
           "repo": "progress-tracker-dashboard",
           "wbsCategory": "アプリ作成",
           "category": "feature",
-          "note": "",
-          "detail": "",
+          "note": "2027-01-02 12:50、ユーザーが貼り付けた依頼文「タスクWBSの文章・視認性・判断事項のUI改善依頼」。12:55回答「この構成で進める」「既存項目を活かす」「未完了は全部・完了は名前だけ」「根拠があるものだけ書く」、13:56ルール文面「この文面で更新」、21:28「PTD-191を完了にする」。残作業: needsReview 29件の確認。",
+          "detail": "【実装内容】\n- データ構造: title(30文字以内)・goal・currentSummary・blockers・nextActions(担当AI/ユーザー)・decision.questions(1問1論点、選択肢・推奨{optionIds,reason,basis}・revision)・legacy(元の値)・needsReview。\n- 検証: validate_tasks.pyに文章の警告(文字数・重複・①②の詰め込み・ID不整合)、自己テスト24件。\n- 画面: 詳細を目的→状況→判断→AI残作業→ルーム→折りたたみの順に。質問カード(単一/複数/はい・いいえ/自由記述/その他/保留)、回答済み件数、📋回答コピー(質問ID@版、失敗時は手動コピー欄)、💬ルームを開く。16px・44pxタップ・ダーク対応。\n- 既存379件の整理: サブエージェント11体が案を作成→restructure_ptd191.pyで機械チェック(変更禁止項目・根拠のない推奨・数値の消失)→私が確認(重複したユーザー作業12件削除、STU-005-Q2を回答済み)→反映。推奨案はPTD-171-Q2の1件だけ。needsReview 29件。\n- ルール: claude-core-rules.mdルール35「文章の書き方」、room-records 3e、ai-config writingRules。PCR-019〜023。\n【確認】本番でe2e191 66件・既存33件合格、全386件スイープ(390px)で横スクロール・重複文・エラー0件、文章の警告235→19件。",
           "issues": [],
           "relatedTasks": [
             {
@@ -19945,11 +19970,20 @@
           "schedule": {
             "start": "2027-01-02",
             "plannedEnd": null,
-            "actualEnd": null,
+            "actualEnd": "2027-01-02",
             "source": "作業ルーム(2027-01-02)"
           },
           "updated": "2027-01-02",
-          "checkHistory": [],
+          "checkHistory": [
+            {
+              "date": "2027-01-02",
+              "summary": "詳細画面・質問カード・回答コピー・文章ルール・既存379件の整理を実装しmainへ反映。本番e2e 66+33件合格。ユーザー了承で完了。",
+              "start": "12:50",
+              "end": "21:28",
+              "room": "タスクWBS刷新 作業ルーム(PTD-190)",
+              "timeSource": "conversation"
+            }
+          ],
           "rooms": [
             {
               "roomKey": "session_011sXeDmJU4uNtvJ5thTjAEu",
@@ -19971,7 +20005,8 @@
               "assignee": "AI",
               "status": "pending"
             }
-          ]
+          ],
+          "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/wbs/#task=MJ-006"
         },
         {
           "id": "PTD-192",
@@ -19987,10 +20022,19 @@
             "AIL-001"
           ],
           "currentSummary": "調査済み。チェックの保存先・ルームURLの置き場所・経緯の補完範囲について判断待ち(4件)。",
-          "nextAction": "ユーザー確認待ち: 保存方式・ルーム情報の置き場所・経緯補完の範囲・進め方",
+          "nextAction": "ユーザー確認待ち: 更新ボタン方式・GASの作り直し・経緯リンクの動き・非公開リポジトリの作成(01/02 22:48の相談は回答前に中断)",
           "note": "2027-01-02 22時台、ユーザーが貼り付けた依頼文『タスクWBS追加改善依頼(チェック操作・経緯の可視化・Claudeルーム連携の改善)』による。モデルケースはAIL-001。",
           "issues": [],
-          "checkHistory": [],
+          "checkHistory": [
+            {
+              "date": "2027-01-02",
+              "summary": "依頼を受けて調査(チェックは表示だけ、ルーム登録は2件だけ、保存方式の候補)。回答: 保存はGASで更新ボタン方式を希望、ルームURLは非公開へ、経緯は未完了だけ+未確認部分はルームへのリンク、AIL-001で見本→全体。",
+              "start": "22:21",
+              "end": "22:31",
+              "room": "タスクWBS刷新 作業ルーム(PTD-190)",
+              "timeSource": "conversation"
+            }
+          ],
           "rooms": [
             {
               "roomKey": "session_011sXeDmJU4uNtvJ5thTjAEu",
@@ -20004,10 +20048,12 @@
             "reason": "保存方式・ルーム情報の置き場所・経緯補完の範囲・進め方の4件",
             "recommendation": "",
             "since": "2027-01-02"
-          }
+          },
+          "detail": "【調査結果(01/02)】\n- 「あなたの作業」の四角は表示だけで、保存機能は無い(wbs/app.jsのactList)。\n- 対応ルームが登録されているのは386件中2件(PTD-190・191)。ルール35はこれから作業するタスクだけに登録する決まりで、過去分の埋め戻しをしていなかった。画面はroomsが無いときcheckHistoryのルーム名を使うが、記録があるのは数件。親子の集約も無い。\n- 保存方式の候補: GitHub REST APIはどのオリジンからもCORSに対応(公式docs)。GitHubのOAuthデバイスフローはブラウザ向けではない。既存アプリの方式(GAS+合言葉、CL-072 sha で上書き防止)が使える。\n- 既存ルームを入力欄に文を入れた状態で開く方法は、公式ヘルプに記載なし(新規セッションのclaude://code/new?q=だけ)。"
         }
       ],
-      "currentSummary": "新しいタスクWBS画面を公開し、tasks.jsonを正本に一本化した。ユーザー了承により完了。"
+      "currentSummary": "新しいタスクWBS画面を公開し、tasks.jsonを正本に一本化した。ユーザー了承により完了。",
+      "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/wbs/"
     }
   ],
   "updatedAt": "2027-01-02",
