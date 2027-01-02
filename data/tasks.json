@@ -228,12 +228,14 @@
                 {
                   "title": "次回Routine実行でテストコメントを追加する",
                   "assignee": "AI",
-                  "status": "pending"
+                  "status": "pending",
+                  "id": "PTD-006-A1"
                 },
                 {
                   "title": "トリガー発火後、コメントタブに反映されたか確かめる",
                   "assignee": "AI",
-                  "status": "pending"
+                  "status": "pending",
+                  "id": "PTD-006-A2"
                 }
               ]
             }
@@ -1208,22 +1210,26 @@
         {
           "title": "Whisper Webで文字起こしした文字を貼る",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-023-A1"
         },
         {
           "title": "動画1本=格言1件で案(要約+タイトル)を出す",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-023-A2"
         },
         {
           "title": "確認後に tmp/daily-maxim/data/quotes.json へ追加する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-023-A3"
         },
         {
           "title": "daily-maximの公開リポジトリができたら、tmp/daily-maxim の中身を移す",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-023-A4"
         }
       ],
       "legacy": {
@@ -2775,7 +2781,8 @@
                 {
                   "title": "Apps Scriptエディタへの貼り付け保存・再デプロイ・GEMINI_API_KEY設定の実施状況を伝える",
                   "assignee": "ユーザー",
-                  "status": "pending"
+                  "status": "pending",
+                  "id": "SPT-006-A1"
                 }
               ]
             }
@@ -5160,12 +5167,14 @@
             {
               "title": "Uncle Bobのブログ記事「The Clean Architecture」と関連講演動画で学ぶ",
               "assignee": "ユーザー",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIE-014-A1"
             },
             {
               "title": "kizashiかprogress-tracker-dashboardを選び、層構造と依存の向きを紙かFigJamで図に描く",
               "assignee": "ユーザー",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIE-014-A2"
             }
           ]
         },
@@ -5244,7 +5253,8 @@
             {
               "title": "kizashi等の自分のプロジェクトで、SQLインジェクション・XSS・認証まわりの穴を探す",
               "assignee": "ユーザー",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIE-017-A1"
             }
           ]
         },
@@ -6766,7 +6776,8 @@
         {
           "title": "承認待ちで止まった作業ルームと操作(Drive閲覧以外も含む)を伝える",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-045-A1"
         }
       ],
       "needsReview": "許可リスト修正を未展開の残りリポジトリへ広げるかは記録から判断できない(記録は「残り5リポジトリ」だが名前は6件並んでいる)"
@@ -7227,12 +7238,14 @@
             {
               "title": "実装に進めてよいか判断する",
               "assignee": "ユーザー",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-061-A1"
             },
             {
               "title": "ゴーサイン後、worker-room(新規セッション)へ実装を依頼する",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-061-A2"
             }
           ],
           "needsReview": "statusは判断待ちだがdecision(needed等)が未設定のため、判断事項の質問は作っていない。",
@@ -7280,12 +7293,14 @@
             {
               "title": "research-item-curationスキルでキュレーションを続ける",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-062-A1"
             },
             {
               "title": "十分な件数になったら、サイトの表示変更をユーザーに提案する",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-062-A2"
             }
           ],
           "needsReview": "「十分な件数」の目安が記録に無い。",
@@ -7529,13 +7544,15 @@
         {
           "title": "Reddit・YouTubeのAPIアカウントを作り、認証情報をservicenow-sub-agentのGitHub Actions Secretsへ登録する(チャットに貼らない)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-054-A1"
         },
         {
           "title": "worker-roomへ実装を依頼する",
           "assignee": "AI",
           "room": "manager-room",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-054-A2"
         }
       ],
       "legacy": {
@@ -7573,7 +7590,8 @@
         {
           "title": "使い方(例: 特定のAI関連記事の閲覧数トレンドを追う等)をユーザーに相談する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-055-A1"
         }
       ],
       "legacy": {
@@ -7643,17 +7661,20 @@
         {
           "title": "Codexへの委任はBashからcodex execで行う(新しいセッションでは毎回codex login --device-authが必要)",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "CCX-001-A1"
         },
         {
           "title": "依頼受領→プラン作成→Codexへ実装委任→レビュー→報告の流れの細部を運用で詰める",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "CCX-001-A2"
         },
         {
           "title": "プラグインのコマンドが読み込まれない原因は、必要になったら調べる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "CCX-001-A3"
         }
       ],
       "legacy": {
@@ -7782,22 +7803,26 @@
         {
           "title": "Settings > Pagesで「GitHub Actions」をソースに選ぶ(1回限り)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-058-A1"
         },
         {
           "title": "設定後、deploy-pages.ymlを再実行して公開する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-058-A2"
         },
         {
           "title": "残り約2,340件(未要約分)の日本語要約を、日次のバックフィルで追加していく",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-058-A3"
         },
         {
           "title": "キュレーション済み23件の内容を見て、指摘があれば伝える",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-058-A4"
         }
       ],
       "legacy": {
@@ -8021,22 +8046,26 @@
         {
           "title": "prototype/whisper-test.htmlを自分のPCで試す(精度・速度・tiny/base比較)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "ELR-001-A1"
         },
         {
           "title": "検証結果を受けて、発音チェック機能を本実装するか決める",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "ELR-001-A2"
         },
         {
           "title": "レベル2-10のコンテンツを作る",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "ELR-001-A3"
         },
         {
           "title": "最終動作確認をする",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "ELR-001-A4"
         }
       ],
       "legacy": {
@@ -8523,7 +8552,8 @@
         {
           "title": "chrome://extensionsでリロード後、抽出ボタンの動作を確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "CVB-001-A1"
         }
       ],
       "needsReview": "detailの未確認事項(抽出ボタンの実ブラウザ確認)が、2026-09-29のユーザーの動作確認で解消したかは記録から判断できない。"
@@ -8627,7 +8657,8 @@
         {
           "title": "長めの面談を試し、文字起こしが欠けずに保存されるか確かめる",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "CVB-002-A1"
         }
       ]
     },
@@ -8721,13 +8752,15 @@
         {
           "title": "GitHub Actions(.github/workflows/servicenow-setup.yml、dry_run=false)を実行し、REST Message「AI Research - Devpost」作成とScheduled Jobのコード最新化をServiceNow PDIへ反映する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-065-A1"
         },
         {
           "title": "category 7(ハッカソン)の入賞発表済みアイテムがある程度溜まったら、hackathon-winner-curationスキルでの要約実行を提案する(少ないうちは提案しない。2026-09-29ユーザー指示)",
           "assignee": "AI",
           "room": "マネージャールーム",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-065-A2"
         }
       ],
       "legacy": {
@@ -9479,19 +9512,22 @@
           "title": "生成履歴のJSON化(data/history.json)の進め方をユーザーと決める",
           "assignee": "ユーザー",
           "room": "manager-room",
-          "status": "pending"
+          "status": "pending",
+          "id": "PMG-001-A1"
         },
         {
           "title": "過去データの移行の進め方をユーザーと決める",
           "assignee": "ユーザー",
           "room": "manager-room",
-          "status": "pending"
+          "status": "pending",
+          "id": "PMG-001-A2"
         },
         {
           "title": "質問ウィザード/プレビューの最終的な扱いをユーザーと決める",
           "assignee": "ユーザー",
           "room": "manager-room",
-          "status": "pending"
+          "status": "pending",
+          "id": "PMG-001-A3"
         }
       ],
       "legacy": {
@@ -9557,12 +9593,14 @@
         {
           "title": "各リポジトリのREADME/HANDOFF等から既知の連携関係を洗い出す(母集団はtasks.jsonのknownRepos)",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-073-A1"
         },
         {
           "title": "PTD-072と同じMermaidでの自動描画を検討する(どのデータを正本にするか含む)",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-073-A2"
         }
       ],
       "legacy": {
@@ -10245,12 +10283,14 @@
         {
           "title": "完了してよいか確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-088-A1"
         },
         {
           "title": "承認後、statusを完了へ更新する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-088-A2"
         }
       ],
       "legacy": {
@@ -10426,17 +10466,20 @@
         {
           "title": "check_fetch_log.mjsで、新クエリ(publishedAfter付き)がエラー無く動いているか確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-090-A1"
         },
         {
           "title": "確認結果をユーザーへ報告する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-090-A2"
         },
         {
           "title": "完了にしてよいか確認する(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-090-A3"
         }
       ],
       "legacy": {
@@ -10636,17 +10679,20 @@
         {
           "title": "優先度・着手タイミングをユーザーに確認する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-091-A1"
         },
         {
           "title": "実際のページHTMLを取得して、新しい記事一覧のマークアップ構造を確認する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-091-A2"
         },
         {
           "title": "fetchAnthropicNewsHtml()の抽出用正規表現を更新する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-091-A3"
         }
       ],
       "legacy": {
@@ -10827,7 +10873,8 @@
         {
           "title": "完了にしてよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-095-A1"
         }
       ],
       "legacy": {
@@ -10950,12 +10997,14 @@
         {
           "title": "記入した基本設計11項目・課題7件の内容を確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-098-A1"
         },
         {
           "title": "完了してよいか確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-098-A2"
         }
       ],
       "legacy": {
@@ -11021,7 +11070,8 @@
         {
           "title": "完了にしてよいか確認する(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-099-A1"
         }
       ]
     },
@@ -11065,7 +11115,8 @@
         {
           "title": "完了にしてよいか答える(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-100-A1"
         }
       ],
       "legacy": {
@@ -11111,7 +11162,8 @@
         {
           "title": "固定フレーズ(【基本設計相談】【機能要件相談】)で実際に起動して動作を確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-101-A1"
         }
       ],
       "legacy": {
@@ -11159,12 +11211,14 @@
         {
           "title": "完了にしてよいか確認する(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-102-A1"
         },
         {
           "title": "より正確な情報源が見つかったらdetailedDesignChecklistを更新する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-102-A2"
         }
       ],
       "legacy": {
@@ -11253,12 +11307,14 @@
         {
           "title": "完了にしてよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-104-A1"
         },
         {
           "title": "今後new-app-kickoff等で見つかる懸念もissueLogへ記録する運用に変えるか決める",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-104-A2"
         }
       ],
       "legacy": {
@@ -11350,17 +11406,20 @@
         {
           "title": "sync-claude-md.ymlで全管理対象リポジトリのCLAUDE.mdに反映されたか確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-106-A1"
         },
         {
           "title": "次の16アプリ遡及適用タスクでこのパターンを使い、実運用で問題が無いか確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-106-A2"
         },
         {
           "title": "完了してよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-106-A3"
         }
       ],
       "legacy": {
@@ -11405,7 +11464,8 @@
         {
           "title": "完了してよいか確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-107-A1"
         }
       ],
       "legacy": {
@@ -11484,17 +11544,20 @@
         {
           "title": "完了にしてよいか確認する(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-108-A1"
         },
         {
           "title": "日次Routineを作り直すかを決める",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-108-A2"
         },
         {
           "title": "data/ai-research-feed.jsonの扱いを決める",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-108-A3"
         }
       ],
       "needsReview": "issuesの2点(日次Routine再作成の有無、ai-research-feed.jsonの扱い)は判断事項だが、decision.neededがfalseでissuesの本文も入力に無いため、質問にしていない。",
@@ -11541,12 +11604,14 @@
         {
           "title": "実際にsubagent_typeで起動して動作を確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-109-A1"
         },
         {
           "title": "完了にしてよいか答える(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-109-A2"
         }
       ],
       "legacy": {
@@ -11629,12 +11694,14 @@
         {
           "title": "progress-tracker-dashboard側の「💡社会課題・ニーズ」タブがmainに反映済みか確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-111-A1"
         },
         {
           "title": "完了にしてよいか確認する(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-111-A2"
         }
       ],
       "legacy": {
@@ -11896,7 +11963,8 @@
         {
           "title": "完了にしてよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-115-A1"
         }
       ],
       "legacy": {
@@ -12616,12 +12684,14 @@
             {
               "title": "PTD-135『あとで見るメモ』をportfolio.jsonへ登録する",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIL-015-A1"
             },
             {
               "title": "作品画像(スクショ+CSS吹き出し)を作る",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIL-015-A2"
             }
           ],
           "legacy": {
@@ -12661,12 +12731,14 @@
             {
               "title": "本番(https://ai-lab.naruya0724.com)で表紙の表示を確認する",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIL-016-A1"
             },
             {
               "title": "完了にしてよいか確認する(ルール30)",
               "assignee": "ユーザー",
-              "status": "pending"
+              "status": "pending",
+              "id": "AIL-016-A2"
             }
           ],
           "legacy": {
@@ -12797,7 +12869,8 @@
         {
           "title": "完了してよいか確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-118-A1"
         }
       ],
       "legacy": {
@@ -12841,12 +12914,14 @@
         {
           "title": "design-spec-kickoffを実際に使って動作を確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-119-A1"
         },
         {
           "title": "完了にしてよいか確認する(ルール30)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-119-A2"
         }
       ],
       "legacy": {
@@ -12976,13 +13051,15 @@
         {
           "title": "ルール19の手順(create_trigger→fire_trigger→delete_trigger)でAI最新情報ルームへプロンプト更新を依頼する(ユーザー確認後)",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-122-A1"
         },
         {
           "title": "反映後、184件の過去分を平日(JST月〜金)ごとに10件程度ずつキーワード付けする",
           "assignee": "AI",
           "room": "AI最新情報ルーム",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-122-A2"
         }
       ],
       "legacy": {
@@ -13120,12 +13197,14 @@
         {
           "title": "新インスタンスの正しいホスト名を伝える",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-124-A1"
         },
         {
           "title": "servicenow-setup.ymlのdry_runを再実行する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-124-A2"
         }
       ],
       "needsReview": "PTD-181では12/29時点で収集は正常と記録されており、このタスクは既に解決している可能性がある",
@@ -13530,12 +13609,14 @@
         {
           "title": "スマホ実機で表示を確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-133-A1"
         },
         {
           "title": "問題なければ完了にしてよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-133-A2"
         }
       ],
       "legacy": {
@@ -13579,7 +13660,8 @@
         {
           "title": "スマホ実機で折りたたみの動きを確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-134-A1"
         }
       ],
       "legacy": {
@@ -13702,13 +13784,15 @@
           "title": "n8〜n17を聞き取る",
           "assignee": "AI",
           "room": "あとで見るメモ(案A) 構想ルーム",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-135-A1"
         },
         {
           "title": "スキル手順3の照合を行う",
           "assignee": "AI",
           "room": "あとで見るメモ(案A) 構想ルーム",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-135-A2"
         }
       ],
       "needsReview": "n7の「保存する項目の案」の中身がtasks.jsonに無く、Q1に案の内容を載せられない(構想ルームの会話で確認が必要)。",
@@ -13993,17 +14077,20 @@
         {
           "title": "他ルーム2件(メモ構想・AI Lab)のRoutineに追記されたか確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-141-A1"
         },
         {
           "title": "連絡用トリガー(trig_016gr9HqmzMVSe69wFjpzdjp・trig_01QMFRUiZLm3YafYB6fwKwUm)を削除する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-141-A2"
         },
         {
           "title": "完了してよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-141-A3"
         }
       ],
       "legacy": {
@@ -14120,12 +14207,14 @@
         {
           "title": "Felo・Grokの定期処理の初回実行結果を確認する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-144-A1"
         },
         {
           "title": "完了してよいか確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-144-A2"
         }
       ],
       "needsReview": "2026-12-31のルール14変更(毎日のルーティンは作らず作業した日だけ予約)と、この毎晩の定期処理との関係が記録上未整理。",
@@ -14217,12 +14306,14 @@
         {
           "title": "CROSS_REPO_PATを作り直す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-146-A1"
         },
         {
           "title": "CLAUDE.mdの同期を再実行する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-146-A2"
         }
       ],
       "legacy": {
@@ -14497,22 +14588,26 @@
         {
           "title": "「自立型アプリ用」のWebアプリをアーカイブする",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-149-A1"
         },
         {
           "title": "ai-research-radarのGemini用GAS(collectAIResearch)のトリガー停止が済んだか答える",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-149-A2"
         },
         {
           "title": "停止を確認できたらREADME・CL-065を「停止」に更新する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-149-A3"
         },
         {
           "title": "gemini-monitorのシートも止めるか、ルール13のGemini系シートURLを外すかを決める",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-149-A4"
         }
       ],
       "legacy": {
@@ -14559,17 +14654,20 @@
         {
           "title": "3 🔄ルーティン最新化の案(Felo/Grok深夜記録・PDIリマインダー・Secret名・ServiceNowプロパティ名などの不足分)を見せる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-150-A1"
         },
         {
           "title": "4 READMEの更新日点検の案を見せる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-150-A2"
         },
         {
           "title": "5 各リポジトリのAGENTS.mdの案を見せる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-150-A3"
         }
       ],
       "legacy": {
@@ -14626,18 +14724,21 @@
         {
           "title": "docs/chatgpt-project-instructions.mdの枠内をChatGPTのProject「アプリ開発」の指示に貼り直す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-151-A1"
         },
         {
           "title": "音声で要件定義を試す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-151-A2"
         },
         {
           "title": "出てきた【実装引き継ぎ】をマネージャールームに貼る",
           "assignee": "ユーザー",
           "status": "pending",
-          "room": "マネージャールーム"
+          "room": "マネージャールーム",
+          "id": "PTD-151-A3"
         }
       ],
       "legacy": {
@@ -14711,12 +14812,14 @@
         {
           "title": "拡張機能を更新する(git pull→chrome://extensionsで🔄)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "CVB-006-A1"
         },
         {
           "title": "計画のタスクの並び順を確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "CVB-006-A2"
         }
       ],
       "legacy": {
@@ -14779,12 +14882,14 @@
         {
           "title": "新しい指示文をChatGPTのプロジェクトに貼り直して試す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "ESA-003-A1"
         },
         {
           "title": "完了にしてよいか答える",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "ESA-003-A2"
         }
       ],
       "legacy": {
@@ -15052,17 +15157,20 @@
         {
           "title": "数日使ってクレジットの減り方を見る",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-156-A1"
         },
         {
           "title": "CROSS_REPO_PATを作り直す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-156-A2"
         },
         {
           "title": "PAT作り直し後に、同期ワークフローで他リポジトリへ同期する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-156-A3"
         }
       ],
       "legacy": {
@@ -15126,7 +15234,8 @@
         {
           "title": "スマホで【スマホ要約】を試す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-157-A1"
         }
       ],
       "legacy": {
@@ -15261,7 +15370,8 @@
           "title": "専用ルームで【ジャーナル記録】を貼って記録を試す",
           "assignee": "ユーザー",
           "room": "ジャーナル専用ルーム",
-          "status": "pending"
+          "status": "pending",
+          "id": "MJ-004-A1"
         }
       ],
       "legacy": {
@@ -15475,17 +15585,20 @@
         {
           "title": "④詳細設計5〜9問を聞き取る",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-160-A1"
         },
         {
           "title": "デザイン設計・⑤テストを聞き取る",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-160-A2"
         },
         {
           "title": "ナレッジの公式照合の方法を相談する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-160-A3"
         }
       ],
       "legacy": {
@@ -15538,12 +15651,14 @@
         {
           "title": "ServiceNow StudioでChoiceに11を追加し、報告する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-161-A1"
         },
         {
           "title": "報告を受けて完了確認する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-161-A2"
         }
       ],
       "legacy": {
@@ -15698,7 +15813,8 @@
         {
           "title": "スマホのClaudeアプリで計画の欄が見えるか確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-165-A1"
         }
       ],
       "legacy": {
@@ -16156,12 +16272,14 @@
         {
           "title": "ユーザーの確認後に、PDIの読み取りを再試行する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-173-A1"
         },
         {
           "title": "手順3として、PDIで作る内容を承認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-173-A2"
         }
       ],
       "legacy": {
@@ -16628,7 +16746,8 @@
           "title": "1/2 0:37の定期実行で、前日分が入ったか確認する",
           "assignee": "AI",
           "room": "ジャーナル専用ルーム(mirai-journal)",
-          "status": "pending"
+          "status": "pending",
+          "id": "MJ-006-A1"
         }
       ],
       "legacy": {
@@ -16680,18 +16799,21 @@
         {
           "title": "ChatGPT Project『アプリ開発』の指示欄へ新しい文面を貼り直す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-175-A1"
         },
         {
           "title": "CROSS_REPO_PAT(PTD-063)解消後に他リポジトリへCLAUDE.mdを再同期する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-175-A2"
         },
         {
           "title": "SNチェックシートへの項目反映状況を確認する",
           "assignee": "AI",
           "status": "pending",
-          "room": "SN構想ルーム"
+          "room": "SN構想ルーム",
+          "id": "PTD-175-A3"
         }
       ],
       "legacy": {
@@ -16736,22 +16858,26 @@
         {
           "title": "本文をWordPressのカスタムHTMLへ貼り付ける",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-176-A1"
         },
         {
           "title": "Geminiで画像を作って入れる",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-176-A2"
         },
         {
           "title": "記事を公開する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-176-A3"
         },
         {
           "title": "SNS投稿文で投稿する(末尾に記事URL)",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-176-A4"
         }
       ],
       "legacy": {
@@ -16862,17 +16988,20 @@
         {
           "title": "GASを最新のgas/Code.gsに貼り替え、「新バージョン」で再デプロイする",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-178-A1"
         },
         {
           "title": "ドライブ上のGASコードを読んで反映を確認する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-178-A2"
         },
         {
           "title": "設計書レビューの案件作成を確認する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-178-A3"
         }
       ],
       "legacy": {
@@ -17000,7 +17129,8 @@
         {
           "title": "残りの廃止・未着手アプリ(ai-research-radar・usage-tracker・English-LevelUp-Reader)の②〜⑦と課題を後埋めする",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-179-A1"
         }
       ],
       "legacy": {
@@ -18333,7 +18463,8 @@
         {
           "title": "PTD-063の解決後、ルール22・23を他リポジトリへ配布する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-182-A1"
         }
       ],
       "legacy": {
@@ -18397,27 +18528,32 @@
         {
           "title": "GitHubでpublicリポジトリ report-practice を空のまま作成する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "RPR-001-A1"
         },
         {
           "title": "push し、GitHub Pagesを有効化する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "RPR-001-A2"
         },
         {
           "title": "ChatGPTのプロジェクトに指示文を貼って1回練習し、レポートを貼る",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "RPR-001-A3"
         },
         {
           "title": "レポートの固有名詞を確認(伏せ字)して記録する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "RPR-001-A4"
         },
         {
           "title": "完了でよいか回答する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "RPR-001-A5"
         }
       ],
       "legacy": {
@@ -18544,17 +18680,20 @@
         {
           "title": "iPhone実機で公開サイトの表示を確認する",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "DMX-001-A1"
         },
         {
           "title": "mirai-journalのMJ-005(別ファイルに登録した格言をランダム表示)がURLの掲載先に当たるか調べる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "DMX-001-A2"
         },
         {
           "title": "本当の問題の回答を受けて、requirements.jsonに要件エントリを追加する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "DMX-001-A3"
         }
       ],
       "legacy": {
@@ -18847,12 +18986,14 @@
         {
           "title": "01/01夜以降の各ルームの記録にstart・endが入っているか確かめる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-187-A1"
         },
         {
           "title": "正本5.の確認をする: 翌日に別の1件になる・再実行で増えない・定期処理の時刻が入らない",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-187-A2"
         }
       ],
       "legacy": {
@@ -18970,12 +19111,14 @@
         {
           "title": "画面を見せる合図を出す",
           "assignee": "ユーザー",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-189-A1"
         },
         {
           "title": "合図後、PlaywrightでPC幅・iPhone幅のスクリーンショットを撮って見せる",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "PTD-189-A2"
         }
       ],
       "legacy": {
@@ -19314,7 +19457,8 @@
         {
           "title": "YouTube Liveを取得し、実際の内容でまとめを更新する",
           "assignee": "AI",
-          "status": "pending"
+          "status": "pending",
+          "id": "STU-030-A1"
         }
       ]
     },
@@ -20055,7 +20199,8 @@
             {
               "title": "要確認(needsReview)29件を担当ルームで確かめる",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-191-A1"
             }
           ],
           "output": "https://gurii-gabreh.github.io/progress-tracker-dashboard/wbs/#task=MJ-006"
@@ -20109,17 +20254,20 @@
             {
               "title": "GitHubの画面で非公開リポジトリclaude-rooms-privateを作る",
               "assignee": "ユーザー",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-192-A1"
             },
             {
               "title": "新しいGASのコードを用意し、設定手順を案内する",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-192-A2"
             },
             {
               "title": "AIL-001で改善前後の見本を作って見せる",
               "assignee": "AI",
-              "status": "pending"
+              "status": "pending",
+              "id": "PTD-192-A3"
             }
           ]
         }
