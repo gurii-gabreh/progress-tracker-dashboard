@@ -19971,7 +19971,21 @@
           "nextAction": "ユーザー確認待ち: 保存方式・ルーム情報の置き場所・経緯補完の範囲・進め方",
           "note": "2027-01-02 22時台、ユーザーが貼り付けた依頼文『タスクWBS追加改善依頼(チェック操作・経緯の可視化・Claudeルーム連携の改善)』による。モデルケースはAIL-001。",
           "issues": [],
-          "checkHistory": []
+          "checkHistory": [],
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDmJU4uNtvJ5thTjAEu",
+              "role": "作業・実装ルーム",
+              "main": true,
+              "active": true
+            }
+          ],
+          "decision": {
+            "needed": true,
+            "reason": "保存方式・ルーム情報の置き場所・経緯補完の範囲・進め方の4件",
+            "recommendation": "",
+            "since": "2027-01-02"
+          }
         }
       ],
       "currentSummary": "新しいタスクWBS画面を公開し、tasks.jsonを正本に一本化した。ユーザー了承により完了。"
