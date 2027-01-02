@@ -16808,6 +16808,95 @@
       },
       "issues": [],
       "checkHistory": []
+    },
+    {
+      "id": "PTD-190",
+      "title": "タスクWBSタブの刷新(tasks.jsonへ一本化)",
+      "task": "タスクスケジュールとマネージャーアプリを1つの閲覧画面に統合し、tasks.jsonを唯一の正本にする",
+      "goal": "ユーザーがClaudeと会話するだけでタスクが登録・更新され、ダッシュボードで現在の状況が分かる状態にする",
+      "status": "対応中",
+      "priority": "高",
+      "repo": "progress-tracker-dashboard",
+      "wbsCategory": "アプリ作成",
+      "category": "feature",
+      "note": "",
+      "detail": "",
+      "issues": [],
+      "relatedTasks": [
+        {
+          "id": "PTD-128"
+        },
+        {
+          "id": "PTD-137"
+        }
+      ],
+      "nextAction": "ユーザー確認待ち: PTD-190を完了にしてよいか",
+      "schedule": {
+        "start": "2027-01-02",
+        "plannedEnd": null,
+        "actualEnd": null,
+        "source": "作業ルーム(2027-01-02)"
+      },
+      "updated": "2027-01-02",
+      "checkHistory": [],
+      "rooms": [
+        {
+          "roomKey": "session_011sXeDmJU4uNtvJ5thTjAEu",
+          "role": "作業・実装ルーム",
+          "main": true,
+          "active": true
+        }
+      ],
+      "decision": {
+        "needed": true,
+        "reason": "実装とmainへの反映が済み、本番の確認も合格したため、完了にしてよいかの確認",
+        "recommendation": "",
+        "since": "2027-01-02"
+      },
+      "subtasks": [
+        {
+          "id": "PTD-191",
+          "title": "タスク詳細の文章・判断事項を読みやすくする",
+          "task": "タスク詳細・判断待ち画面の長文・重複をなくし、判断事項を質問と選択肢に分けて表示し、回答文を作れるようにする",
+          "goal": "タスク詳細を開いて数秒で、状況と自分が判断すべきことが分かる状態にする",
+          "status": "対応中",
+          "priority": "高",
+          "repo": "progress-tracker-dashboard",
+          "wbsCategory": "アプリ作成",
+          "category": "feature",
+          "note": "",
+          "detail": "",
+          "issues": [],
+          "relatedTasks": [
+            {
+              "id": "MJ-006"
+            }
+          ],
+          "nextAction": "ユーザー確認待ち: MJ-006の改善前後サンプルと進め方の了承",
+          "schedule": {
+            "start": "2027-01-02",
+            "plannedEnd": null,
+            "actualEnd": null,
+            "source": "作業ルーム(2027-01-02)"
+          },
+          "updated": "2027-01-02",
+          "checkHistory": [],
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDmJU4uNtvJ5thTjAEu",
+              "role": "作業・実装ルーム",
+              "main": true,
+              "active": true
+            }
+          ],
+          "decision": {
+            "needed": true,
+            "reason": "MJ-006の改善前後サンプル・データ構造案・進め方を了承してもらう",
+            "recommendation": "",
+            "since": "2027-01-02"
+          }
+        }
+      ]
     }
   ],
   "updatedAt": "2027-01-02",
