@@ -7362,7 +7362,8 @@
             "actualEnd": "2027-01-01",
             "source": "Task-WBS(2027-01-02移行)"
           },
-          "goal": "CROSS_REPO_PATの失効を直し、sync-claude-md.ymlを正常に動く状態に戻す。"
+          "goal": "CROSS_REPO_PATの失効を直し、sync-claude-md.ymlを正常に動く状態に戻す。",
+          "detail": "・原因: sync-claude-md.ymlが他リポジトリへ書き込むためのCROSS_REPO_PATが無効で、2026-09-12以降「401 Bad credentials」で失敗していた(12/31に最新3回の失敗ログで確定)。\n・対応(2027-01-01、CLAUDE.md一括最新化 作業ルーム): ユーザー確認のうえ、11リポジトリ(kizashi・supermarket-price-tracker・gemini-monitor・ai-research-radar・study-app・servicenow-sub-agent・Knowledge-Dashboard・mirai-journal・ai-lab・daily-maxim・claude-voice-bridge)のCLAUDE.mdのCORE-RULES目印の間を正本(03e41b5)に手動でそろえた。Knowledge-Dashboardは既定ブランチがmainでないためmain側を更新。\n・確認: 12件すべてraw.githubusercontent.comとGitHub APIで正本と完全一致を機械比較(目印の外は変更なし)。\n・以後の運用: 自動同期(CROSS_REPO_PAT)は未修正のまま残し、マネージャールーム0時処理の9dで、正本の変更があれば作業ルームへ手動更新を依頼する方式にした(ユーザー選択「0時の処理に足す」「自動コピーは残す」)。\n(2027-01-02、0時処理の手順8で、checkHistoryの記録から事実のみで書き起こし)"
         }
       ],
       "checkHistory": [
@@ -14449,7 +14450,7 @@
           ]
         }
       ],
-      "nextAction": "ユーザー作業: 「自立型アプリ用」のWebアプリをアーカイブ。Gemini用GASの停止確認とgemini-monitorシートの扱いも残る。",
+      "nextAction": "ユーザー作業: ①「自立型アプリ用」のWebアプリをアーカイブ ②GASデプロイの停止またはトークン変更(PTD-190で公開HTMLからGAS_URL・GAS_TOKENは削除済み(19ce72b)だが、gas/Code.gsとgit履歴に値が残る) ③Gemini用GASの停止確認とgemini-monitorシートの扱い。",
       "note": "ユーザー指示「スプレッドシートは廃止でいいかな だから、それに伴うGASも停止で この記録を何処かに残しておいてくれる？」「外す(推奨)」。ai-research-radarのGemini用GAS(collectAIResearch)は一度「動かしておいて」とされ65cd70dで記録を訂正したが、その後「やっパ停止でいいかな 今gemini API使っていないから」と停止の指示があり、手順を案内済み(停止の完了は未確認)。",
       "detail": "8/1以降の正本はtasks.jsonで、シートはGASが1時間おきに作る写しになっていた。ユーザーがシートを見ていないと確認し廃止を決定、ユーザーがGASのトリガーを削除。ダッシュボードのGAS経由の操作8つを非表示・呼び出し停止(bf6a68d)、ルール13のナレッジ確認URLから削除(da9710d)、README・gas/Code.gs・CL-065に経緯を記録(71ed86e)。シートにしかない情報が無いことはサブエージェントで突き合わせて確認。",
       "output": "dashboard.html、data/claude-core-rules.md、README.md、gas/Code.gs、data/concept-log.json(CL-065)",
@@ -18761,7 +18762,7 @@
       "note": "2027-01-01、ユーザーがジャーナル専用ルームの依頼文を貼り「後、これも実施して」と指示。ユーザー指示原文(正本より):「各タスクの開始時間終了時間(その日の一番最後のやり取り時間)を記録できるか明記させろ。また、日付が変わったら、またその日の開始時刻終了時刻をかかせるようにしろ」。",
       "detail": "・03e41b5: claude-core-rules.mdルール14に追記、room-recordsスキルに3c(書く場所・日付ごと1件・同じタスク×日付×ルームは1件・時刻の決め方・確認用コード・会話の記録の読み方の注意)を新設、3aの予約文面に手順4追加、on-the-spotにも同項目、ai-config.json(web.roomRegistry・web.managerRoomDailyLog・ai.roomRegistry.workTimeRecording)。\n・0時の処理(trig_01W7KtS8hmiRMLypSyEUfgXE)に7a(開始・終了時刻)・9cの書き漏れ確認・10のtaskId重複時の扱いを追加。\n・ai.roomRegistryの12ルームへroom-messagingで通知(全件fire SUCCEEDED、後片付け済み。1件はユーザーが誤って拒否→再実行で削除)。\n・会話の記録(jsonl)から時刻を取り出せることを12/31分で試行(08:57〜20:40)。選択肢への回答・作業中の発言はtool_resultに入るため数える必要があると分かり、スキル3cに注意を追記。\n・ルーティンタブ(PC 1400px・iPhone 390px)で新しい説明の表示を確認。getMonthのJSエラーは変更前から出ているもの(未調査)。",
       "output": "03e41b5",
-      "nextAction": "ユーザー確認待ち: 各ルームの記録の確認結果を見て、完了でよいか。",
+      "nextAction": "ユーザー確認待ち: ①daily-maxim格言データ作成ルームの今夜の記録の予約(trig_01JuKGk3d8BkN6jFnzDJoex5)に時刻を書く手順を足すか(01/02 01:33の相談) ②各ルームの記録の確認結果を見て、完了でよいか。",
       "checkHistory": [
         {
           "date": "2027-01-01",
@@ -18770,6 +18771,14 @@
           "end": "11:41",
           "room": "マネージャールーム(2026-12-11〜)",
           "timeSource": "conversation"
+        },
+        {
+          "date": "2027-01-02",
+          "start": "01:26",
+          "end": "01:32",
+          "room": "マネージャールーム(2027-01-02〜)",
+          "timeSource": "conversation",
+          "summary": "【マネージャールーム】ユーザー「クレジット計算のため夜中に開始終了時刻を記載する処理は全て削除された認識でよい?」→ PTD-188(クレジット計算)は中止済みでテスト予約trig_01EUDnz37ndMZ4jAy7ihRWAGも無いこと、開始・終了時刻の記録はPTD-187として継続中であることを確認して説明。ユーザー「時刻の記録は続ける」(変更なし)。続けて、開始・終了時刻からクレジットは割り出せない(使用量を記録していない・最初と最後のやり取りの幅・タスク別に分けられない日がある)と説明。1/1にstart/endが入ったのは5ルームで、他は01/01以降の記録なし。daily-maxim格言データ作成ルームの今夜の記録の予約(trig_01JuKGk3d8BkN6jFnzDJoex5、01/01 10:57作成)に時刻の手順が無いことを発見し、文面に足すか相談中(未回答)。"
         }
       ],
       "updated": "2027-01-01",
@@ -19931,6 +19940,14 @@
           "end": "13:56",
           "room": "タスクWBS刷新 作業ルーム(PTD-190)",
           "timeSource": "conversation"
+        },
+        {
+          "date": "2027-01-02",
+          "start": "01:46",
+          "end": "11:16",
+          "room": "マネージャールーム(2027-01-02〜)",
+          "timeSource": "conversation",
+          "summary": "【マネージャールーム】01:46にユーザーが全18章の改修依頼を貼付。Phase1調査(dashboard.htmlの🧭タスクWBS=Task-WBSのiframe+マネージャーアプリ、Task-WBS tasks.jsonの約345件がPTDの複製でSTU・RTN・start/plannedEnd・actualsLogはWBSにしか無い、状態9種類、GAS_TOKENが公開HTMLに直書き、get_sessionで自ルームのsessionId・タイトルは取れるがメールは取れない)とPhase2設計(正本一本化・wbs/新ファイル・追加項目schedule/decision/rooms・状態6種類・スキーマとtask_update.py・過去事例照合ISS-246/245/054/090/243/092/095)を報告。判断事項①〜⑦を提示し、02:19ユーザー「推奨案で進める」。PTD-190を採番し作業ルーム(session_011sXeDmJU4uNtvJ5thTjAEu)をcreate_sessionで作成・依頼、ルーム一覧へ登録(26b2d03)。11:15〜11:16、ユーザーが親子タスクの紐づけについて相談(既存278件中、子を持つのは18件・平らに並ぶのが260件/未完了122件と確認)。ユーザー「実装はやめて、意見が聞きたいだけ」により意見のみ回答(4段まで・親の基準・その他の置き場・AIが紐づけ判断・未完了から整理)。作業ルームへは伝えていない。"
         }
       ],
       "rooms": [
