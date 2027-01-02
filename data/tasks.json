@@ -12020,7 +12020,7 @@
       "title": "AI Lab 新規構築",
       "priority": "高",
       "status": "対応中",
-      "updated": "2026-12-03",
+      "updated": "2027-01-03",
       "category": "feature",
       "note": "2026-11-02、progress-tracker-dashboardの「🆕 新規相談」フロー(new-app-kickoffスキル)経由の構想ルームで、ユーザーと要件定義(interviewChecklist全17項目、11〜17は未定のまま起票)・市場分析7ステップを実施し、data/requirements.json(REQ-AIL-001)へ記録済み。実装はまだ着手していない。 2026-11-02、②基本設計(全12項目)完了。requirements.json(REQ-AIL-001.basicDesign)へ記録済み。 2026-11-02、③機能要件完了(通知機能の有無を確定、要件定義n=11/12/17も合わせて確定)。requirements.jsonへ記録済み。 2026-11-02、④詳細設計完了(実装済みコード根拠+パスワード方式コメント編集削除・エラーログ機能の追加設計)。 2026-11-03、デザイン設計完了(全8項目)。トップページモックアップ(Claude Design)の内容を反映、ダーク固定方針へ転換。 2026-11-03、⑤テスト完了(全9項目)。test-patterns.jsonへ初めてのパターン6件(TP-001〜006)を登録した。 2026-11-03、⑥運用・保守完了(全8項目)。 2026-11-03、⑦リリース・移行完了(全8項目)。これで①〜⑦の全フェーズの聞き取り・記録が完了した。 2026-11-07、GAS実デプロイ・GitHub Token設定・GitHub書き込みの実機動作確認が完了。途中、GASのUTF-8文字コード不具合(doPostのe.postData.contents直読み、base64Encode/getDataAsStringの文字コード未指定)を発見・修正した(concept-log.json CL-053参照)。 2026-11-07、GA4計測ID(G-MYKH40KRW1)を全ページへ設定完了。 2026-11-07、servicenow-sub-agentのresearch-items.json(キュレーション済み339件)からスコア上位かつ「実装者視点」に合う4件(MCP/RAG/エージェントの違い、NVIDIA AVOの永続メモリ+スーパーバイザー設計、UberのMCP Gateway事例、OpenClaw 2.0)を選定し、data/ai-articles.jsonへ実記事として追加した。記事投入に伴いtests/pages.spec.jsの空状態テストが実データに依存していた問題が判明し、page.routeでのモック方式に修正(test-patterns.json TP-003/TP-006の教訓を適用)。 2026-11-07、記事プレビュー機能を実装。ユーザー指示「プレビュー押したら、ブログに乗せる記事を出すように変えて」を受け、draft.html(開発用記事作成ツール、ナビ非掲載)でタイトル・概要・本文・参照元URLを入力し、プレビューボタンでlocalStorage経由article.htmlへ渡して本番と完全同一のテンプレート・CSSで表示する方式に実装(保存は別途)。SNS投稿文(X/インスタ)は「下書き」バッジ付きの簡易プレビューを別セクションに用意。Playwrightテスト3件追加、全18件パス。test-patterns.jsonへTP-007として登録。 2026-11-07、記事アイキャッチ画像の方針を確定。Gemini APIの画像生成に無料枠が無いことを公式ページで確認し(concept-log.json CL-055)、ユーザー判断によりAPI課金は行わず、「CSSグラデーション+タイトルテキスト表示(imageUrl未設定時のフォールバック)」を基本とし、画像が欲しい場合はユーザー自身がGeminiアプリへ手動でプロンプトを貼り付けて無料生成する運用とした。draft.html(記事作成ツール)に画像生成プロンプトの入力・コピー機能を実装し、下書きプレビュー画面(article.html?draftPreview=1)側にも同じプロンプトとコピーボタンを表示するようにした。",
       "content": [
@@ -12405,7 +12405,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ①要件定義の聞き取り・市場分析",
-          "goal": "AI Labの①要件定義の聞き取りと市場分析を終え、requirements.json(REQ-AIL-001)に記録する。"
+          "goal": "AI Labの①要件定義の聞き取りと市場分析を終え、requirements.json(REQ-AIL-001)に記録する。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-003",
@@ -12425,7 +12434,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ②基本設計",
-          "goal": "AI Labの②基本設計(全12項目)を決めて記録する。"
+          "goal": "AI Labの②基本設計(全12項目)を決めて記録する。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-004",
@@ -12445,7 +12463,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ③機能要件(通知・スパム対策)",
-          "goal": "AI Labの③機能要件として、通知機能の有無とスパム対策を決める。"
+          "goal": "AI Labの③機能要件として、通知機能の有無とスパム対策を決める。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-005",
@@ -12465,7 +12492,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ④詳細設計(コメント編集削除・エラーログ)",
-          "goal": "AI Labの④詳細設計(全8項目)を決め、パスワード方式のコメント編集・削除とエラーログ機能を設計に入れる。"
+          "goal": "AI Labの④詳細設計(全8項目)を決め、パスワード方式のコメント編集・削除とエラーログ機能を設計に入れる。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-006",
@@ -12485,7 +12521,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab デザイン設計(配色・フォント・ダーク固定)",
-          "goal": "AI Labのデザイン設計(全8項目)として、配色・フォント・ダーク固定などを決める。"
+          "goal": "AI Labのデザイン設計(全8項目)として、配色・フォント・ダーク固定などを決める。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-007",
@@ -12505,7 +12550,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ⑤テスト(Playwright15件)",
-          "goal": "AI Labの⑤テスト(全9項目)を記入し、テストパターンをtest-patterns.jsonに登録する。"
+          "goal": "AI Labの⑤テスト(全9項目)を記入し、テストパターンをtest-patterns.jsonに登録する。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-008",
@@ -12525,7 +12579,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ⑥運用・保守",
-          "goal": "AI Labの⑥運用・保守(全8項目)の方針を決める。"
+          "goal": "AI Labの⑥運用・保守(全8項目)の方針を決める。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-009",
@@ -12545,7 +12608,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab ⑦リリース・移行",
-          "goal": "AI Labの⑦リリース・移行(全8項目)を決め、①〜⑦の全フェーズを終える。"
+          "goal": "AI Labの⑦リリース・移行(全8項目)を決め、①〜⑦の全フェーズを終える。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-010",
@@ -12585,7 +12657,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab GA4計測IDの設定",
-          "goal": "AI Labの全ページにGA4の実際の計測IDを設定し、アクセス解析できるようにする。"
+          "goal": "AI Labの全ページにGA4の実際の計測IDを設定し、アクセス解析できるようにする。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-012",
@@ -12605,7 +12686,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab AI技術記事4件の投入",
-          "goal": "AI LabにAI技術記事を4件作成・公開し、実データを入れる。"
+          "goal": "AI LabにAI技術記事を4件作成・公開し、実データを入れる。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-013",
@@ -12625,7 +12715,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab 記事作成ツールのプレビュー機能",
-          "goal": "記事作成ツール(draft.html)で、公開時と同じ見た目で下書きを確認できるようにする。"
+          "goal": "記事作成ツール(draft.html)で、公開時と同じ見た目で下書きを確認できるようにする。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-014",
@@ -12645,7 +12744,16 @@
             "source": "Task-WBS(2027-01-02移行)"
           },
           "title": "AI Lab 記事アイキャッチ画像の方針確定",
-          "goal": "記事のアイキャッチ画像を、費用をかけずに用意する方針を決める。"
+          "goal": "記事のアイキャッチ画像を、費用をかけずに用意する方針を決める。",
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+              "role": "タスク相談ルーム",
+              "main": true,
+              "active": true,
+              "source": "AIL-001の作業履歴(11/02〜11/07)と、同期間のai-labコミットのClaude-Session行"
+            }
+          ]
         },
         {
           "id": "AIL-015",
@@ -12745,7 +12853,17 @@
             "nextAction": "本番(https://ai-lab.naruya0724.com)での表示確認(SSL反映後)、完了扱いの確認(ルール30)。",
             "savedAt": "2027-01-02",
             "by": "PTD-191"
-          }
+          },
+          "rooms": [
+            {
+              "roomKey": "session_011sXeDjZZ88m9HVDEfBSR6i",
+              "role": "マネージャールーム",
+              "main": true,
+              "active": false,
+              "since": "2026-11-14",
+              "source": "ai-labのコミットc63c7ac・5532e0e・3b5aa40のClaude-Session行"
+            }
+          ]
         }
       ],
       "wbsCategory": "アプリ作成",
@@ -12756,19 +12874,113 @@
         "source": "Task-WBS(2027-01-02移行)"
       },
       "goal": "AI技術を公開するサイト「AI Lab」を新規に構築し、公開する。",
-      "currentSummary": "①〜⑦の設計の聞き取りと主要機能の実装は済み。AIL-016(表紙)は本番公開済みで確認待ち。AIL-015(作品画像)は載せるアプリの指定待ち。",
+      "currentSummary": "サイトは公開済みで、主な機能も動いている。残りは表紙の本番確認(AIL-016)と、作品集の画像(AIL-015)。",
       "nextActions": [
         {
-          "title": "AIL-016(表紙)の本番表示を確認する",
+          "id": "AIL-001-A1",
+          "title": "本番サイト https://ai-lab.naruya0724.com を開き、トップページの表紙(4枚のパネルが切り替わる部分)がモックアップどおりか確認する",
           "assignee": "ユーザー",
           "status": "pending"
         },
         {
-          "title": "AIL-015(作品画像)に載せるアプリを指定する",
+          "id": "AIL-001-A2",
+          "title": "表紙に直してほしい点を書く(無ければ「なし」)",
           "assignee": "ユーザー",
+          "status": "pending",
+          "answerType": "text"
+        },
+        {
+          "id": "AIL-001-A3",
+          "title": "確認結果を受けて、表紙の作業(AIL-016)を完了にしてよいか確かめる",
+          "assignee": "AI",
+          "status": "pending"
+        },
+        {
+          "id": "AIL-001-A4",
+          "title": "「あとで見るメモ」の完成後に作品集へ登録し、スクリーンショットと吹き出しの画像を作る(AIL-015)",
+          "assignee": "AI",
           "status": "pending"
         }
-      ]
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-02",
+          "text": "構想ルーム「AI技術公開サイト 構想ルーム」で、要件定義(聞き取り17項目)と市場分析(7ステップ)を行った。続けて、基本設計(GitHub Pages・GAS・GA4・Playwrightの構成)、機能要件(スパム対策を2段構えにする)、詳細設計(パスワード方式のコメント編集・削除、エラーログ)まで決めた。"
+        },
+        {
+          "date": "2026-11-03",
+          "text": "デザイン設計で、Claude Designのモックアップに合わせて、サイト全体を暗い配色だけにする方針へ変えた(最初はライト/ダーク切替の予定だった)。テスト・運用保守・リリースの方針も決め、設計の7工程(要件定義〜リリース)の聞き取りを終えた。"
+        },
+        {
+          "date": "2026-11-07",
+          "text": "GASを本番に設置し、コメント・いいね・エラーログがGitHubへ保存されることを確認した(途中で、日本語が「?」になる文字化けを直した)。アクセス解析(GA4)、AI技術の記事4件、記事作成ツールのプレビュー、記事の見出し画像の方針(CSSのグラデーション)まで終えた。"
+        },
+        {
+          "date": "2026-11-08",
+          "text": "公開先をGitHub PagesからXサーバーに変え、mainに反映すると自動で公開される仕組みにした(ai-labのコミット911e919・f6e979b)。"
+        },
+        {
+          "date": "2026-11-15",
+          "text": "当時のマネージャールームで、トップページの表紙をモックアップどおりに作り直して公開した(AIL-016)。翌11/16、作品集には既存のアプリを載せず、AI Lab用に新しく作る作品だけを載せると決めた(AIL-015)。"
+        }
+      ],
+      "progressTable": [
+        {
+          "item": "設計(要件定義〜リリースの7工程)",
+          "state": "完了"
+        },
+        {
+          "item": "主な機能(記事・コメント・いいね・エラーログ・アクセス解析)",
+          "state": "完了"
+        },
+        {
+          "item": "Xサーバーへの自動公開",
+          "state": "完了"
+        },
+        {
+          "item": "トップページ表紙の実装と公開(AIL-016)",
+          "state": "完了"
+        },
+        {
+          "item": "表紙の本番表示の確認(AIL-016)",
+          "state": "ユーザー確認待ち"
+        },
+        {
+          "item": "作品集の画像(AIL-015)",
+          "state": "未着手",
+          "note": "載せる作品の第1弾「あとで見るメモ」(PTD-135)がまだ要件定義の途中"
+        }
+      ],
+      "blockers": [
+        "作品集に載せる第1弾の作品「あとで見るメモ」(PTD-135)が、要件定義の途中で止まっている(11/15の質問に未回答)"
+      ],
+      "doneCriteria": [
+        "表紙の本番表示をあなたが確認し、表紙の作業(AIL-016)が完了になる",
+        "作品集に、AI Lab用の作品の第1弾が画像つきで載る(AIL-015)"
+      ],
+      "unverified": [
+        {
+          "topic": "作品集に載せるアプリを、あらためて指定する必要があるか",
+          "prompt": "【経緯の確認依頼】タスク AIL-001「AI Lab 新規構築」について確認させてください。\n12/02時点の次にやることに「AIL-015(作品画像)は載せるアプリの指定待ち」とありますが、AIL-015の記録では2026-11-16に「既存アプリは載せず、専用に作る作品だけ載せる(第1弾はあとで見るメモ)」と決まっています。\n載せるアプリの指定がまだ必要なのか、11/16の決定で済んでいるのかを、当時の会話から確かめてください。分からない場合は、推測せず「分からない」と答えてください。",
+          "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu"
+        },
+        {
+          "topic": "AI Lab全体を「完了」とする条件",
+          "prompt": "【経緯の確認依頼】タスク AIL-001「AI Lab 新規構築」について、サイト全体をどこまで終えたら完了とするか(完了条件)の記録が見つかりませんでした。\n当時の要件定義(requirements.jsonのREQ-AIL-001)や会話から確かめ、分かった内容をtasks.jsonのdoneCriteriaへ反映してください。分からない場合は、推測せず「分からない」と答えてください。",
+          "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu"
+        }
+      ],
+      "rooms": [
+        {
+          "roomKey": "session_011sXeDjvTxjWcKQoJBPHuFu",
+          "role": "タスク相談ルーム",
+          "main": true,
+          "active": true,
+          "since": "2026-11-02",
+          "source": "ai-labのコミット11b9b5c〜d0cc922(11/02〜11/07)のClaude-Session行、ルーム一覧のリポジトリ"
+        }
+      ],
+      "updatedAt": "2027-01-03T02:06"
     },
     {
       "id": "PTD-117",
