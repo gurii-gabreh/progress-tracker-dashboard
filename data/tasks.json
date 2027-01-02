@@ -19909,7 +19909,7 @@
           "title": "タスク詳細の文章・判断事項を読みやすくする",
           "task": "タスク詳細・判断待ち画面の長文・重複をなくし、判断事項を質問と選択肢に分けて表示し、回答文を作れるようにする",
           "goal": "タスク詳細を開いて数秒で、状況と自分が判断すべきことが分かる状態にする",
-          "status": "対応中",
+          "status": "完了",
           "priority": "高",
           "repo": "progress-tracker-dashboard",
           "wbsCategory": "アプリ作成",
@@ -19922,7 +19922,7 @@
               "id": "MJ-006"
             }
           ],
-          "nextAction": "本番で最終確認し、結果を報告する",
+          "nextAction": "なし(要確認29件の確認は担当ルームで行う)",
           "schedule": {
             "start": "2027-01-02",
             "plannedEnd": null,
@@ -19945,13 +19945,8 @@
             "recommendation": "",
             "since": "2027-01-02"
           },
-          "currentSummary": "画面・データ構造・文章ルール・既存379件の整理をmainへ反映済み。本番での最終確認中。",
+          "currentSummary": "画面・データ構造・文章ルール・既存379件の整理をmainへ反映し、本番で確認した。ユーザー了承により完了。",
           "nextActions": [
-            {
-              "title": "本番URLで375・390・430px・PCの表示と回答コピーを確認する",
-              "assignee": "AI",
-              "status": "pending"
-            },
             {
               "title": "要確認(needsReview)29件を担当ルームで確かめる",
               "assignee": "AI",
