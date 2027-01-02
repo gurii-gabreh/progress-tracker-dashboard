@@ -2134,8 +2134,7 @@
   // 関数を呼んでも何もしない(画面のボタンもbody.sheet-retiredのCSSで非表示)。経緯はREADME・concept-log.json CL-065。
   const SHEET_RETIRED = true;
   if (SHEET_RETIRED) document.body.classList.add("sheet-retired");
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbyBq4sD_LZBbgRhGpYYcDzve3jLOJ0_lrxlT89bFHjFlUWhgO975uArRicaveEJMKP9/exec";
-  const GAS_TOKEN = "8a2fad1907b8d935f758ede8f66d05d7";
+  // GAS_URL・GAS_TOKENはPTD-190(2027-01-02)で削除(公開HTMLに認証用トークンを置かない、ISS-159)。
   const PRIORITY_ORDER = { "高": 0, "中": 1, "低": 2, "-": 3 };
   // 特定リポジトリに紐づかない相談テーマの置き場。ステータス順の並びだと下に埋もれがちなので、
   // 上部の概要ストリップ・フィード一覧のどちらでも常に先頭に固定表示する(2026-08-10)。
@@ -3063,41 +3062,8 @@
   }
 
   function addNewTask(parentPath, repo, task, priority) {
-    if (SHEET_RETIRED) return;
-    const today = new Date().toISOString().slice(0, 10);
-    const isRepoLevel = parentPath.startsWith("repo:");
-    const id = nextTaskId(repo);
-    const newTask = isRepoLevel
-      ? { id, repo, task, priority, status: "新規", updated: today, note: "", detail: "", output: "" }
-      : { id, task, priority, status: "新規", updated: today, note: "", detail: "", output: "" };
-
-    if (isRepoLevel) {
-      TASKS.push(newTask);
-    } else {
-      const parent = findNodeByPath(parentPath);
-      if (!parent.subtasks) parent.subtasks = [];
-      parent.subtasks.push(newTask);
-      openGroups.add(parentPath);
-    }
-    renderFeed();
-
-    fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        token: GAS_TOKEN,
-        newTasks: [{ repo, task, priority, status: "対応中", requestedAt: today, note: "", id: newTask.id }],
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("sync failed");
-        newTask.status = "対応中";
-        renderFeed();
-      })
-      .catch(() => {
-        newTask.note = "スプレッドシートへの自動同期に失敗しました。お手数ですが手動で追加してください。";
-        renderFeed();
-      });
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   // 「記録を補足依頼」: 定型のコメントを送信するだけ。新しいGASアクションは不要で、
@@ -3117,35 +3083,8 @@
   // 1行追記する。次回のRoutine実行時にこのコメントが読み取られ、内容に応じて既存タスクの再オープン・
   // manualSetup解消などが行われる想定(新規タスクの作成はしない)。
   function sendComment(path, repo, text) {
-    if (SHEET_RETIRED) return;
-    const node = findNodeByPath(path);
-    if (!node.comments) node.comments = [];
-    const at = new Date().toISOString().slice(0, 16).replace("T", " ");
-    node.comments.push({ author: "user", text, at });
-    openComments.add(path);
-    renderFeed();
-    showToast("送信中…");
-
-    fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        token: GAS_TOKEN,
-        addComment: [{ repo, task: node.task, text, author: "user", at }],
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.json();
-      })
-      .then((data) => {
-        if (data && data.error) throw new Error(data.error);
-        showToast("✓ 送信しました(スプレッドシートのコメントタブに追記されました)");
-      })
-      .catch(() => {
-        // 同期に失敗しても、次回Routine実行時にこのダッシュボードのdata/tasks.json経由で拾われる想定。
-        showToast("⚠ スプレッドシートへの送信に失敗しました(内容はここには残っています。次回のRoutine実行時に反映される見込みです)");
-      });
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   // 翌日9:00(JST)の取消期限を、表示用にこちら側でも見積もる(実際の正本はGAS側で計算・保存される値)。
@@ -3167,69 +3106,15 @@
   // その期限を過ぎてから初めて、既存の1時間おきのsyncFromGithubトリガーが完了タブへ実際に移動させる。
   // 誤って押した場合は期限内なら「↩ 元に戻す」で取り消せる(cancelCompleteManually)。
   function completeTaskManually(path, repo) {
-    if (SHEET_RETIRED) return;
-    const node = findNodeByPath(path);
-    if (!node) return;
-    node._priorStatus = node.status;
-    node.status = "完了予定";
-    node.cancelDeadline = estimateCancelDeadline();
-    renderFeed();
-    showToast("送信中…");
-
-    fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        token: GAS_TOKEN,
-        scheduleComplete: [{
-          repo, task: node.task, id: node.id,
-          note: node.note || "", detail: node.detail || "", issues: issuesToText(node.issues), output: node.output || "",
-        }],
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.json();
-      })
-      .then((data) => {
-        if (data && data.error) throw new Error(data.error);
-        showToast(`✓ 完了予定にしました(${node.cancelDeadline}までは「↩ 元に戻す」で取り消せます。それ以降に完了タブへ移動し、Web側にも反映されます)`);
-      })
-      .catch(() => {
-        showToast("⚠ スプレッドシートへの反映に失敗しました(このダッシュボード上は完了予定になっています。次回のRoutine実行時に反映される見込みです)");
-      });
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   // 「✓ 完了にする」の誤操作を取り消す。取消期限(翌日9:00 JST)を過ぎるとGAS側で既に完了タブへ
   // 移動済みの可能性があり、その場合はcancelComplete側で何も起きない(該当行が見つからないため)。
   function cancelCompleteManually(path, repo) {
-    if (SHEET_RETIRED) return;
-    const node = findNodeByPath(path);
-    if (!node) return;
-    node.status = node._priorStatus || "未着手";
-    delete node.cancelDeadline;
-    renderFeed();
-    showToast("送信中…");
-
-    fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        token: GAS_TOKEN,
-        cancelComplete: [{ repo, task: node.task }],
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.json();
-      })
-      .then((data) => {
-        if (data && data.error) throw new Error(data.error);
-        showToast("✓ 完了予定を取り消しました(元のステータスに戻りました)");
-      })
-      .catch(() => {
-        showToast("⚠ スプレッドシートへの反映に失敗しました(取消期限を過ぎている場合、既に完了タブへ移動済みの可能性があります)");
-      });
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   function mergeSheetTasksIntoView(pendingRows) {
@@ -3301,58 +3186,13 @@
   // コメント(comments)を静かに取り込む役割は引き続き必要なため、関数自体とページ読み込み時の
   // silent呼び出しは残す。ボタンが無くなったのでDOM操作はすべてbtnが存在する場合のみ行う。
   function refreshFromSheet(silent) {
-    if (SHEET_RETIRED) return;
-    const btn = document.getElementById("refresh-btn");
-    const original = btn ? btn.textContent : "";
-    if (!silent && btn) {
-      btn.disabled = true;
-      btn.textContent = "更新中...";
-    }
-
-    fetch(`${GAS_URL}?action=list`)
-      .then((res) => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.json();
-      })
-      .then((data) => {
-        const added = mergeSheetTasksIntoView(data.pending || []);
-        mergeCommentsIntoView(data.comments || []);
-        renderStats();
-        renderFeed();
-        if (silent || !btn) return;
-        btn.textContent = added > 0 ? `✓ ${added}件追加` : "✓ 変化なし";
-      })
-      .catch(() => {
-        if (!silent && btn) btn.textContent = "更新失敗";
-      })
-      .finally(() => {
-        if (silent || !btn) return;
-        setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 2500);
-      });
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   function syncNow() {
-    if (SHEET_RETIRED) return;
-    const btn = document.getElementById("sync-now-btn");
-    const original = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "同期中...";
-
-    fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: GAS_TOKEN, syncNow: true }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.json();
-      })
-      .then(() => refreshFromSheet(true))
-      .then(() => { btn.textContent = "✓ 同期完了"; })
-      .catch(() => { btn.textContent = "同期失敗"; })
-      .finally(() => {
-        setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 2500);
-      });
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   // 指定リポジトリについて、TASKS内(トップレベル+子タスク再帰)で記録されている最新のupdated日付を返す。
@@ -3377,78 +3217,8 @@
   // セッション)に任せる。ここでは「＋新規タスク」と同じ追記専用のGASエンドポイントを使い、
   // 依頼タスクタブへ「反映確認」タスクを自動追加するところまでを行う。
   async function checkGithubActivity() {
-    if (SHEET_RETIRED) return;
-    const btn = document.getElementById("github-diff-btn");
-    const original = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "確認中...";
-
-    const repos = [...new Set(TASKS.map((t) => t.repo))];
-    const flagged = [];
-    let hadError = false;
-
-    for (const repo of repos) {
-      const ghName = GITHUB_REPO_NAME[repo] || repo;
-      try {
-        const res = await fetch(`https://api.github.com/repos/gurii-gabreh/${ghName}/commits?per_page=1`);
-        if (!res.ok) { if (res.status !== 404) hadError = true; continue; }
-        const commits = await res.json();
-        if (!commits.length) continue;
-        const commitDate = (commits[0].commit?.committer?.date || commits[0].commit?.author?.date || "").slice(0, 10);
-        if (!commitDate) continue;
-        const recorded = maxUpdatedForRepo(repo);
-        if (!recorded || commitDate > recorded) {
-          flagged.push({
-            repo, commitDate, recorded: recorded || "(記録なし)",
-            sha: (commits[0].sha || "").slice(0, 7),
-            message: (commits[0].commit?.message || "").split("\n")[0],
-          });
-        }
-      } catch (e) {
-        hadError = true;
-      }
-    }
-
-    if (!flagged.length) {
-      btn.textContent = hadError ? "確認完了(一部失敗)" : "✓ 差分なし";
-      setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 2500);
-      return;
-    }
-
-    const today = new Date().toISOString().slice(0, 10);
-    const results = await Promise.allSettled(flagged.map((f) =>
-      fetch(GAS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          token: GAS_TOKEN,
-          newTasks: [{
-            repo: f.repo,
-            task: `GitHub活動の反映確認(最新コミット ${f.commitDate} ${f.sha}: ${f.message})`,
-            priority: "中",
-            status: "対応中",
-            requestedAt: today,
-            note: `${HIDDEN_TASK_NOTE_PREFIX}ダッシュボードの「Claude→Web反映」ボタンが自動追加。tasks.json側の記録(${f.recorded})より新しいコミットをGitHub上で検知したため、実際の変更内容を確認しtasks.jsonへ反映してください。`,
-          }],
-        }),
-      })
-    ));
-    const queuedCount = results.filter((r) => r.status === "fulfilled" && r.value.ok).length;
-    btn.textContent = queuedCount > 0 ? `✓ ${queuedCount}件を依頼に追加` : "追加失敗";
-
-    const summary = [
-      "【GitHub差分チェック結果】",
-      "",
-      ...flagged.map((f) => `・${f.repo}: 最新コミット ${f.commitDate} (${f.sha} ${f.message}) / ダッシュボード記録 ${f.recorded}`),
-      "",
-      queuedCount > 0
-        ? `上記${queuedCount}件を、依頼タスクタブへ「反映確認」タスクとして追加しました。次回のRoutine実行時(または該当タスクの⚡即実行)で、実際の変更内容がtasks.jsonへ反映されます。`
-        : "依頼タスクタブへの追加に失敗しました。ネットワーク状況を確認し、もう一度お試しください。",
-    ].join("\n");
-    showHandoffModal(summary, "GitHub差分チェック結果");
-    refreshFromSheet(true);
-
-    setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 3000);
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    return;
   }
 
   function showRoutineSettingsModal() {
@@ -7600,47 +7370,9 @@
   loadPermissionsData();
 
   document.getElementById("core-rules-apply-btn").addEventListener("click", () => {
-    if (SHEET_RETIRED) return;
-    const textarea = document.getElementById("core-rules-edit-textarea");
-    const edited = textarea.value;
-
-    const node = findNodeById("PTD-041");
-    if (!node) {
-      showToast("⚠ PTD-041が見つからず送信できませんでした");
-      return;
-    }
-    const text = "ダッシュボードのCLAUDE.md核心ルールウィジェットで編集された内容を、" +
-      "data/claude-core-rules.mdへ反映してcommit・pushしてください(全リポジトリのCLAUDE.mdへは" +
-      "sync-claude-md.ymlが自動で反映するので、他リポジトリを手で編集する必要はありません)。編集後の内容:\n" +
-      edited;
-
-    if (!node.comments) node.comments = [];
-    const at = new Date().toISOString().slice(0, 16).replace("T", " ");
-    node.comments.push({ author: "user", text, at });
-    showToast("送信中…");
-
-    fetch(GAS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        token: GAS_TOKEN,
-        addComment: [{ repo: node.repo || "progress-tracker-dashboard", task: node.task, text, author: "user", at }],
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.json();
-      })
-      .then((data) => {
-        if (data && data.error) throw new Error(data.error);
-        showToast("✓ 反映依頼を送信しました(次回のルーム対応でcommitされます)");
-      })
-      .catch(() => {
-        showToast("⚠ 送信に失敗しました(次回のRoutine実行時にPTD-041のコメントから拾われる見込みです)");
-      });
-
-    coreRulesEditing = false;
-    renderCoreRulesView();
+    // PTD-190(2027-01-02)で廃止: スプレッドシート廃止(2026-11-22)でGAS連携は停止済み(SHEET_RETIRED)。GAS_URL/GAS_TOKENは公開HTMLから削除した。
+    // 反映は「AI基本設定」の編集内容をコピーしてClaudeのチャットで依頼する。
+    return;
   });
 
   // data/credit-log.json(💳クレジットタブ)。usage-tracker本体(UST-001〜006)ができるまでの
