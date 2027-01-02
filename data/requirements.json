@@ -1759,7 +1759,9 @@
           "countermeasure": "正本をPTDのtasks.jsonだけにし、手順10(毎晩のコピー)を廃止",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
           "status": "了承済み",
-          "postCheckMethod": "Task-WBSへの書き込みが手順から無くなったことを確認"
+          "postCheckMethod": "Task-WBSへの書き込みが手順から無くなったことを確認",
+          "postCheckResult": "未照合(01/02): 正本をtasks.jsonへ一本化し、新しい画面もtasks.jsonだけを読むことを確認(e2e 33件PASS)。手順10(毎晩のTask-WBSコピー)はマネージャールームの定期処理の指示文にあるため、廃止をマネージャールームへ依頼した。廃止の確認はマネージャールーム側で行う。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-012",
@@ -1771,8 +1773,10 @@
           "risk": "起きうる(勉強STU-001〜005がstudy-appと重複)",
           "countermeasure": "STU-037〜041へ付け替え+本文置換、Actionsで重複検出時に失敗",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "移行後のID重複0件、わざと重複させたときActionsが失敗すること"
+          "status": "照合済み",
+          "postCheckMethod": "移行後のID重複0件、わざと重複させたときActionsが失敗すること",
+          "postCheckResult": "対策できた: 移行後のID重複0件(validate_tasks.py、384件)。わざと重複させたデータで検証が失敗することをtest_validate.pyで確認(14件PASS)し、同じ検証をvalidate-tasks.ymlでActionsに組み込んだ(86f721dでSuccess)。Actions上でわざと重複させる試験は行っていない。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-013",
@@ -1784,8 +1788,10 @@
           "risk": "起きうる",
           "countermeasure": "task_update.pyで読み直して再試行、Actionsにconcurrency",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "競合を起こしたときに再試行で成功すること"
+          "status": "照合済み",
+          "postCheckMethod": "競合を起こしたときに再試行で成功すること",
+          "postCheckResult": "対策できた: pushの前にわざと別の変更を入れて競合を起こし、task_update.pyが読み直して再試行で成功し、両方の変更が残ることを確認。validate-tasks.ymlにconcurrencyを設定。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-014",
@@ -1797,8 +1803,10 @@
           "risk": "起きうる",
           "countermeasure": "JS/JSONにバージョン番号付与、fetchはno-store",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "デプロイ後の本番URLで新しい画面が出ること"
+          "status": "照合済み",
+          "postCheckMethod": "デプロイ後の本番URLで新しい画面が出ること",
+          "postCheckResult": "対策できた: wbs/index.htmlのJS/CSSにv=20270102cを付け、本番でv=20270102cが配信されていることと、本番URLで新しい画面が出ることを確認(83da025のデプロイ後、e2e 33件PASS)。fetchはcache:no-store+?t=。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-015",
@@ -1810,8 +1818,10 @@
           "risk": "起きうる",
           "countermeasure": "スマホはカード表示、390pxで確認",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "Playwright 390pxで横スクロールが出ないこと"
+          "status": "照合済み",
+          "postCheckMethod": "Playwright 390pxで横スクロールが出ないこと",
+          "postCheckResult": "対策できた: iPhone 13(390px)で一覧・ルーム別・ガント・判断待ち・管理の全画面で横スクロールなし、一覧はカード表示(本番でe2e PASS)。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-016",
@@ -1823,8 +1833,10 @@
           "risk": "要確認",
           "countermeasure": "#task=ID直リンクを単独表示とタブ内表示の両方で確認",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "両方でモーダルが開くこと"
+          "status": "照合済み",
+          "postCheckMethod": "両方でモーダルが開くこと",
+          "postCheckResult": "対策できた: wbs/#task=STU-037の単独表示と、ダッシュボード#task=PTD-182でタスクWBSタブ内のモーダルが開くことを本番で確認(e2e PASS)。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-017",
@@ -1836,8 +1848,10 @@
           "risk": "起きうる",
           "countermeasure": "日付として正しいか確かめる処理+スキーマで日付形式検証",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "「-」やnullを含むデータでガントが崩れないこと"
+          "status": "照合済み",
+          "postCheckMethod": "「-」やnullを含むデータでガントが崩れないこと",
+          "postCheckResult": "対策できた: updatedが「-」のタスク5件を含む本番データで、ガントがページエラーなしで表示されることを確認(e2e PASS)。検証処理は日付でないupdatedを警告として出す(5件)。",
+          "postCheckedAt": "2027-01-02"
         },
         {
           "id": "PCR-018",
@@ -1849,8 +1863,10 @@
           "risk": "起きうる",
           "countermeasure": "HTMLから削除、GAS側の無効化はユーザー作業として報告",
           "userDecision": "この計画で進める(【相談01/02 02:53:10】への回答、01/02 02:58)",
-          "status": "了承済み",
-          "postCheckMethod": "公開HTML/JSにトークン文字列が無いこと"
+          "status": "照合済み",
+          "postCheckMethod": "公開HTML/JSにトークン文字列が無いこと",
+          "postCheckResult": "対策できた: 旧トークン値は本番のダッシュボード・wbs/のHTML/JSに0件、script.google.comも0件(01/02本番で確認)。GAS_TOKENという名前はコメントにだけ残る。gas/Code.gs(GAS本体)と履歴には値が残るため、GASのデプロイ停止またはトークン変更はユーザー作業として報告する。",
+          "postCheckedAt": "2027-01-02"
         }
       ]
     },
