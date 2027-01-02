@@ -95,7 +95,7 @@ def apply_ops(data, ops):
                     c["start"] = e["start"]
                 if e.get("end") and (not c.get("end") or e["end"] > c["end"]):
                     c["end"] = e["end"]
-                for k in ("summary", "timeSource", "spans"):
+                for k in ("summary", "timeSource", "spans", "minutes"):
                     if e.get(k):
                         c[k] = e[k]
                 log.append(f"history更新 {op['id']} {e.get('date')}")
