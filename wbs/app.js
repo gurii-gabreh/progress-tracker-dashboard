@@ -875,7 +875,7 @@ function setPending(taskId, a, patch) {
 }
 function getPass() { try { return localStorage.getItem(PASS_KEY) || ""; } catch (e) { return ""; } }
 async function callGas(payload) {
-  if (!S.gasUrl) throw new Error("更新用のGASがまだ設定されていません(設定後に使えます。チェックは未保存のまま残ります)");
+  if (!S.gasUrl) throw new Error("更新用のGASがまだ設置されていません(設置後に使えます)");
   const pass = getPass();
   if (!pass) throw new Error("この端末に合言葉が登録されていません(⚙️管理 → 🔑 この端末の更新設定)");
   let r;
