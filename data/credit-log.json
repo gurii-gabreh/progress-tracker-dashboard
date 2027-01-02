@@ -1432,6 +1432,18 @@
       "repo": "progress-tracker-dashboard",
       "task": "PTD-185: ルーム一覧(roomRegistry)と「作業した日だけ今夜の記録を予約する」方式",
       "note": "ルーム一覧と、作業した日だけ今夜の記録を予約する方式。ユーザー了承の条件(9cの追加・全リポジトリへの反映)を満たし完了"
+    },
+    {
+      "date": "2027-01-02",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-190: タスクWBS刷新(tasks.jsonへの一元化・閲覧画面wbs/・GAS撤去・ルール35)",
+      "note": "Task-WBSを移行して正本をtasks.jsonに一本化し、新しい閲覧画面とルーム紐づけ・AI側ルールを実装。ユーザー了承で完了"
+    },
+    {
+      "date": "2027-01-02",
+      "repo": "progress-tracker-dashboard",
+      "task": "PTD-191: タスク詳細の文章・判断事項を読みやすくする",
+      "note": "質問カード・回答コピー・文章ルール・既存379件の整理。本番テスト合格、ユーザー了承で完了"
     }
   ]
 }

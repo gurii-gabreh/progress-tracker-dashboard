@@ -1703,7 +1703,7 @@
           ],
           "recording": "self-reserve",
           "createdAt": "2027-01-02",
-          "lastRecordedAt": null,
+          "lastRecordedAt": "2027-01-02",
           "note": "2027-01-02、ユーザー「推奨案で進める」によりマネージャールームがcreate_sessionで作成(PTD-190)。",
           "account": "アカウントA",
           "role": "作業・実装ルーム"
