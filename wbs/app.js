@@ -180,7 +180,7 @@ function matches(n) {
   if (f.account && !(f.account === "__none" ? n.rooms.length && !n.accounts.length : n.accounts.includes(f.account))) return false;
   if (f.room && !n.rooms.some((r) => (r.key || r.name) === f.room)) return false;
   if (f.q) {
-    const hay = [t.id, t.task, t.title, t.nextAction, t.detail, t.note, n.repo, n.group, t.legacyId].join("\n").toLowerCase();
+    const hay = [t.id, t.task, t.title, t.goal, t.currentSummary, t.nextAction, t.detail, t.note, n.repo, n.group, t.legacyId].join("\n").toLowerCase();
     if (!f.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
   }
   return true;
@@ -233,7 +233,7 @@ function dueHtml(n) {
   return `<span title="期限 ${esc(n.plannedEnd)}">${esc(shortD(n.plannedEnd))}</span>`;
 }
 function nextHtml(n) {
-  const na = (n.t.nextAction || "").split("\n")[0];
+  const na = nextLine(n.t);
   if (!na) return "";
   return `<div class="next-line" title="${esc(na)}"><b>次:</b> ${esc(na)}</div>`;
 }
@@ -306,15 +306,15 @@ function renderList(view) {
         const dim = hit.has(n) ? "" : ' style="opacity:.6"';
         const flag = n.t.decision && n.t.decision.needed ? `<span class="decision-flag">要判断</span>` : "";
         rows += `<tr class="row-task" tabindex="0" data-open="${esc(n.id)}"${dim}>
-          <td><div class="name-cell" style="padding-left:${depth * 18}px">${tw}<div class="name-main"><div class="task-name"><span class="task-id">${esc(n.id)}</span>${esc(n.t.task || n.t.title)}${flag}</div>${nextHtml(n)}</div></div></td>
+          <td><div class="name-cell" style="padding-left:${depth * 18}px">${tw}<div class="name-main"><div class="task-name"><span class="task-id">${esc(n.id)}</span>${esc(nameOf(n.t))}${flag}</div>${nextHtml(n)}</div></div></td>
           <td>${stBadge(n.t.status)}<div>${priBadge(n.t.priority)}</div></td>
           <td><div class="rooms-cell">${roomLinks(n)}</div></td>
           <td>${dueHtml(n)}</td>
           <td>${progHtml(n)}</td></tr>`;
         cards += `<div class="card" tabindex="0" data-open="${esc(n.id)}"${dim} style="${depth ? `margin-left:${Math.min(depth, 3) * 14}px;` : ""}${hit.has(n) ? "" : "opacity:.6"}">
-          <div class="card-top"><div class="card-title"><span class="task-id">${esc(n.id)}</span>${esc(n.t.task || n.t.title)}${flag}</div><span class="card-chev" aria-hidden="true">›</span></div>
+          <div class="card-top"><div class="card-title"><span class="task-id">${esc(n.id)}</span>${esc(nameOf(n.t))}${flag}</div><span class="card-chev" aria-hidden="true">›</span></div>
           <div class="card-line">${stBadge(n.t.status)} ${priBadge(n.t.priority)} <span>📅 ${dueHtml(n)}</span></div>
-          ${n.t.nextAction ? `<div class="card-next">次: ${esc((n.t.nextAction || "").split("\n")[0])}</div>` : ""}
+          ${nextLine(n.t) ? `<div class="card-next">次: ${esc(nextLine(n.t))}</div>` : ""}
           ${n.children.length ? progHtml(n) : ""}
           <div class="card-line rooms-cell">${roomLinks(n)}</div>
           ${kids.length ? `<button type="button" class="card-toggle" data-toggle="${esc(tKey)}" aria-expanded="${!!open}">${open ? "▼" : "▶"} 子タスク ${kids.length}件</button>` : ""}
@@ -392,7 +392,7 @@ function renderRooms(view) {
       <div class="room-meta"><span>👤 ${esc(r.account || "アカウント未設定")}</span><span>🏷 ${esc(r.role || "役割未設定")}</span>${r.lastAt ? `<span>🕒 最終更新 ${esc(r.lastAt)}</span>` : ""}${info && info.purpose ? `<span>🎯 ${esc(info.purpose)}</span>` : ""}</div>
       <div class="room-counts">${stBadge("対応中").replace("対応中</span>", `対応中 ${doing}件</span>`)} ${stBadge("判断待ち").replace("判断待ち</span>", `判断待ち ${dec}件</span>`)} <span class="muted" style="font-size:12px">紐づくタスク ${x.tasks.length}件</span></div>
       ${tasks.length ? `<details class="room-tasks"${open.length && open.length <= 8 ? " open" : ""}><summary>タスクと進捗(${x.tasks.length}件)</summary>
-        ${tasks.map((n) => `<div class="mini-task" tabindex="0" data-open="${esc(n.id)}"><span class="task-id">${esc(n.id)}</span><span class="t">${esc(n.t.task || n.t.title)}</span>${stBadge(n.t.status)}</div>`).join("")}
+        ${tasks.map((n) => `<div class="mini-task" tabindex="0" data-open="${esc(n.id)}"><span class="task-id">${esc(n.id)}</span><span class="t">${esc(nameOf(n.t))}</span>${stBadge(n.t.status)}</div>`).join("")}
       </details>` : `<div class="muted" style="margin-top:6px;font-size:13px">紐づいたタスクはまだありません。</div>`}
     </section>`;
   };
@@ -405,7 +405,7 @@ function renderRooms(view) {
     </div>
     ${active.map(card).join("") || `<div class="empty">条件に合う使用中のルームはありません。</div>`}
     <details class="sec" ${unlinked.length ? "" : ""}><summary>🔗 ルーム未紐づけの未完了タスク(${unlinked.length}件)</summary>
-      <div class="room-card">${unlinked.map((n) => `<div class="mini-task" tabindex="0" data-open="${esc(n.id)}"><span class="task-id">${esc(n.id)}</span><span class="t">${esc(n.t.task || n.t.title)}</span>${stBadge(n.t.status)}</div>`).join("") || "ありません"}</div>
+      <div class="room-card">${unlinked.map((n) => `<div class="mini-task" tabindex="0" data-open="${esc(n.id)}"><span class="task-id">${esc(n.id)}</span><span class="t">${esc(nameOf(n.t))}</span>${stBadge(n.t.status)}</div>`).join("") || "ありません"}</div>
     </details>
     <details class="past-rooms"><summary>🗄 過去のルーム(${past.length}件)</summary>${past.map(card).join("") || `<div class="empty">ありません</div>`}</details>
     <p class="muted" style="font-size:12px">ルームの紐づけは、各タスクの rooms(AIが登録)を優先し、未登録なら対応履歴(checkHistory)に記録されたルーム名から表示しています(「(記録)」印)。推測での紐づけはしません。</p>`;
@@ -419,14 +419,18 @@ function renderDecisions(view) {
     const d = n.t.decision || {};
     const main = n.rooms.find((r) => r.key && r.active) || n.rooms.find((r) => r.key);
     return `<section class="decision-card">
-      <div class="room-head"><h3><span class="task-id">${esc(n.id)}</span>${esc(n.t.task || n.t.title)}</h3></div>
+      <div class="room-head"><h3><span class="task-id">${esc(n.id)}</span>${esc(nameOf(n.t))}</h3></div>
       <div class="card-line">${stBadge(n.t.status)} ${priBadge(n.t.priority)} <span class="muted" style="font-size:12px">判断待ち開始: ${esc(d.since || "記録なし")}</span></div>
-      <div class="reason"><b>判断内容・理由:</b> ${esc(d.reason || (n.t.status === "判断待ち" ? "(理由は未記録です。詳細の「次にやること」を確認してください)" : ""))}</div>
-      ${d.recommendation ? `<div class="reco">🤖 AIの推奨案: ${esc(d.recommendation)}</div>` : ""}
+      ${n.t.currentSummary ? `<p class="dc-sum">📌 ${esc(n.t.currentSummary)}</p>` : ""}
+      ${(() => { // PTD-191: 質問ごとに整理済みなら見出しだけを並べる。未整理は元の文章を箇条にして出す
+        const qs = activeQuestions(n.t).filter((q) => q.status !== "answered");
+        if (qs.length) return `<div class="dc-qs"><b>🔴 判断が必要 ${qs.length}件</b><ol>${qs.map((q) => `<li>${esc(q.title || q.question)}${q.recommendation && (q.recommendation.optionIds || []).length ? ` <span class="q-rec-tag">AI推奨あり</span>` : ""}</li>`).join("")}</ol></div>`;
+        return `<div class="reason">${textBlock(d.reason || (n.t.status === "判断待ち" ? "(理由は未記録です。詳細の「次にやること」を確認してください)" : ""))}</div>${d.recommendation ? `<div class="reco">💡 AIの推奨: ${esc(d.recommendation)}</div>` : ""}`;
+      })()}
       ${n.rooms.length ? `<div class="card-line rooms-cell">${roomLinks(n, { all: true })}</div>` : ""}
       <div class="actions">
         ${main ? `<a class="btn-primary" href="${roomUrl(main.key)}" target="_blank" rel="noopener" data-room-link>💬 ルームを開いて判断する ↗</a>` : `<span class="no-room">ルーム未紐づけ(マネージャールームで相談してください)</span>`}
-        <button type="button" class="btn-secondary" data-open="${esc(n.id)}">詳細を見る</button>
+        <button type="button" class="btn-secondary" data-open="${esc(n.id)}">${activeQuestions(n.t).some((q) => q.status !== "answered") ? "詳細を見て回答する" : "詳細を見る"}</button>
       </div>
     </section>`;
   }).join("") || `<div class="empty">判断待ちのタスクはありません。</div>`);
@@ -521,12 +525,12 @@ function renderGantt(view) {
     if (r.hasKids) {
       if (!r.s || !r.e) return "";
       const s = clip(r.s), e = clip(r.e);
-      return `<div class="g-bar rollup plan-${esc(t.status)}" data-open="${esc(n.id)}" style="left:${x(s)}px;width:${Math.max(px, x(e) - x(s) + px)}px" title="${esc(t.task)}(子タスクからの自動集計)"></div>`;
+      return `<div class="g-bar rollup plan-${esc(t.status)}" data-open="${esc(n.id)}" style="left:${x(s)}px;width:${Math.max(px, x(e) - x(s) + px)}px" title="${esc(nameOf(t))}(子タスクからの自動集計)"></div>`;
     }
     if (!n.start || !n.plannedEnd) return "";
     const s = parseD(n.start), pe = parseD(n.plannedEnd);
     let h = "";
-    if (pe >= from && s <= to) h += `<div class="g-bar plan-${esc(t.status)}" data-open="${esc(n.id)}" style="left:${x(clip(s))}px;width:${Math.max(px, x(clip(pe)) - x(clip(s)) + px)}px" title="${esc(t.id)} ${esc(t.task)}\n${esc(n.start)}〜${esc(n.plannedEnd)}(${esc(t.status)})"></div>`;
+    if (pe >= from && s <= to) h += `<div class="g-bar plan-${esc(t.status)}" data-open="${esc(n.id)}" style="left:${x(clip(s))}px;width:${Math.max(px, x(clip(pe)) - x(clip(s)) + px)}px" title="${esc(t.id)} ${esc(nameOf(t))}\n${esc(n.start)}〜${esc(n.plannedEnd)}(${esc(t.status)})"></div>`;
     const slipEnd = n.overdue ? T : (t.status === "完了" && n.actualEnd && parseD(n.actualEnd) > pe ? parseD(n.actualEnd) : null);
     if (slipEnd && slipEnd > pe) {
       const ss = clip(addDays(pe, 1)), se = clip(slipEnd);
@@ -539,7 +543,7 @@ function renderGantt(view) {
     let name;
     if (r.kind === "task") {
       const tw = r.hasKids ? `<button type="button" class="twisty" data-toggle="${esc(r.key)}" aria-expanded="${!!r.open}" aria-label="子タスクを開閉">${TWISTY}</button>` : `<span class="twisty-space"></span>`;
-      name = `<div class="g-name" style="width:${nameW}px;padding-left:${4 + r.depth * 12}px" data-open="${esc(r.n.id)}" tabindex="0" title="${esc(r.n.id)} ${esc(r.n.t.task)}">${tw}<span class="nm">${ST_ICON[r.n.t.status] || ""} ${esc(r.n.t.task || r.n.t.title)}</span></div>`;
+      name = `<div class="g-name" style="width:${nameW}px;padding-left:${4 + r.depth * 12}px" data-open="${esc(r.n.id)}" tabindex="0" title="${esc(r.n.id)} ${esc(nameOf(r.n.t))}">${tw}<span class="nm">${ST_ICON[r.n.t.status] || ""} ${esc(nameOf(r.n.t))}</span></div>`;
     } else {
       const open = !S.collapsed.has(r.key);
       name = `<div class="g-name grp" style="width:${nameW}px;padding-left:${r.kind === "cat" ? 2 : 10}px"><button type="button" class="twisty" data-toggle="${esc(r.key)}" aria-expanded="${open}" aria-label="開閉">${TWISTY}</button><span class="nm">${esc(r.label)}</span></div>`;
@@ -674,55 +678,230 @@ function renderTaskModalBody(id) {
   const n = S.byId.get(id); if (!n) return;
   const t = n.t;
   const ancestors = [];
-  for (let p = n.parent; p; p = p.parent) ancestors.unshift(`${p.id} ${p.t.task}`);
+  for (let p = n.parent; p; p = p.parent) ancestors.unshift(`${p.id} ${nameOf(p.t)}`);
   const crumbs = [CAT_ICON[n.cat] + " " + n.cat, n.group, ...ancestors];
   $("#modal-head-content").innerHTML = `
     <div class="modal-crumb">${crumbs.map(esc).join(" › ")}</div>
-    <h2 class="modal-title" id="modal-title"><span class="task-id">${esc(t.id)}</span>${esc(t.task || t.title)}</h2>
+    <div class="modal-tid">${esc(t.id)}${n.repo && n.repo !== n.cat ? ` ・ ${esc(n.repo)}` : ""}</div>
+    <h2 class="modal-title" id="modal-title">${esc(nameOf(t))}</h2>
     <div class="modal-badges">${stBadge(t.status)} ${priBadge(t.priority)} ${n.overdue ? `<span class="late">⚠ 期限から${n.delayDays}日超過</span>` : ""}</div>
     ${n.children.length || t.status === "完了" ? progHtml(n) : ""}`;
-  const sec = (title, body, cls = "") => body ? `<section class="m-sec"><h3>${title}</h3><div class="${cls}">${body}</div></section>` : "";
-  const txt = (s) => s ? `<div class="body">${esc(s)}</div>` : "";
-  const d = t.decision;
-  const decisionHtml = d && d.needed ? `<div class="m-decision"><div class="body"><b>判断内容・理由:</b> ${esc(d.reason || "未記録")}</div>${d.recommendation ? `<div class="body" style="margin-top:4px"><b>🤖 AIの推奨案:</b> ${esc(d.recommendation)}</div>` : ""}<div class="muted" style="font-size:12px;margin-top:4px">判断待ち開始: ${esc(d.since || "記録なし")}</div></div>` : "";
+  $("#modal-body").innerHTML = taskBodyHtml(n);
+  updateAnswerProgress(id);
+}
+
+// ---- タスク詳細の本文(PTD-191、2027-01-02) ----
+// 重要情報(目的→状況→判断→次にやること→ルーム)を上に、詳細は折りたたむ。同じ文章は1か所だけに出す。
+const PACK_RE = /(?=[①②③④⑤⑥⑦⑧⑨])/;
+function packedItems(s) {
+  // 旧形式の文章で ①②… が2つ以上あるときだけ箇条に分ける(整理前のデータの読みやすさのため)
+  const str = String(s || "").trim();
+  const parts = str.split(PACK_RE).map((x) => x.trim()).filter(Boolean);
+  return (str.match(/[①②③④⑤⑥⑦⑧⑨]/g) || []).length >= 2 ? parts : null;
+}
+function textBlock(s) {
+  const items = packedItems(s);
+  if (items) return `<ul class="m-list">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<p class="m-p">${esc(s)}</p>`;
+}
+const normTxt = (s) => String(s || "").replace(/\s+/g, "");
+function activeQuestions(t) {
+  const d = t.decision || {};
+  return (Array.isArray(d.questions) ? d.questions : []).filter((q) => q && typeof q === "object" && q.status !== "withdrawn");
+}
+function qOptions(q) {
+  if (Array.isArray(q.options) && q.options.length) return q.options;
+  if (q.type === "yesno") return [{ id: "YES", label: "はい" }, { id: "NO", label: "いいえ" }];
+  return [];
+}
+// 回答の下書き(端末内だけ。tasks.jsonは書き換えない)。質問IDと版(revision)で区別し、版が変わった質問の古い回答は使わない。
+const ANS_KEY = "wbs-answers-v1";
+function ansStore() { try { return JSON.parse(localStorage.getItem(ANS_KEY) || "{}"); } catch (e) { return {}; } }
+function ansSave(st) { try { localStorage.setItem(ANS_KEY, JSON.stringify(st)); } catch (e) { /* 保存できない環境では画面上だけ */ } S.ansMem = st; }
+function ansKey(q) { return `${q.id}@${q.revision || 1}`; }
+function ansGet(q) { const st = S.ansMem || ansStore(); return st[ansKey(q)] || { sel: [], other: "", hold: false }; }
+function ansSet(q, a) { const st = { ...(S.ansMem || ansStore()) }; st[ansKey(q)] = a; ansSave(st); }
+function isAnswered(q, a) { return a.hold || a.sel.length > 0 || !!(a.other || "").trim(); }
+
+function questionHtml(t, q, i) {
+  const a = ansGet(q), opts = qOptions(q), multi = q.type === "multi";
+  const num = "❶❷❸❹❺❻❼❽❾❿"[i] || `${i + 1}.`;
+  const rec = q.recommendation && (q.recommendation.optionIds || []).length ? q.recommendation : null;
+  const recLabel = rec ? rec.optionIds.map((oid) => { const o = opts.find((x) => x.id === oid); return o ? o.label : oid; }).join("・") : "";
+  const ref = q.reference ? (Array.isArray(q.reference) ? `<ul class="m-list">${q.reference.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : `<p class="m-p">${esc(q.reference)}</p>`) : "";
+  const answered = q.status === "answered";
+  const optBtn = (o) => `<button type="button" class="q-opt" data-q="${esc(q.id)}" data-opt="${esc(o.id)}" aria-pressed="${a.sel.includes(o.id)}"${answered ? " disabled" : ""}>
+      <span class="mk ${multi ? "sq" : ""}" aria-hidden="true"></span><span class="q-opt-l">${esc(o.label)}${o.description ? `<span class="q-opt-d">${esc(o.description)}</span>` : ""}</span>
+      ${o.current ? `<span class="q-now">今の設定</span>` : ""}${rec && rec.optionIds.includes(o.id) ? `<span class="q-rec-tag">AI推奨</span>` : ""}</button>`;
+  return `<section class="q-card" data-qcard="${esc(q.id)}">
+    <div class="q-head"><span class="q-num" aria-hidden="true">${num}</span><span class="q-title">${esc(q.title || "")}</span></div>
+    <p class="q-text">${esc(q.question || "")}${multi ? `<span class="q-hint">(複数選択可)</span>` : ""}</p>
+    ${q.reason ? `<p class="q-why">理由: ${esc(q.reason)}</p>` : ""}
+    ${answered ? `<p class="q-done">✅ 回答済み: ${esc(q.answer || "")}</p>` : `
+    ${opts.length ? `<div class="q-opts" role="${multi ? "group" : "radiogroup"}" aria-label="${esc(q.title || "")}">${opts.map(optBtn).join("")}</div>` : ""}
+    <div class="q-extra">
+      <button type="button" class="q-chip" data-q="${esc(q.id)}" data-hold aria-pressed="${a.hold}">保留</button>
+      ${opts.length ? `<button type="button" class="q-chip" data-q="${esc(q.id)}" data-other-toggle aria-pressed="${!!a.otherOpen || !!a.other}">その他(自由記述)</button>` : ""}
+    </div>
+    <textarea class="q-free" data-q="${esc(q.id)}" data-free placeholder="${opts.length ? "その他の回答を書く" : "回答を書く"}" ${opts.length && !(a.otherOpen || a.other) ? "hidden" : ""}>${esc(a.other || "")}</textarea>`}
+    ${ref ? `<div class="q-ref"><span class="q-ref-h">参考</span>${ref}</div>` : ""}
+    <div class="q-rec">💡 AIの推奨: ${rec ? `<b>${esc(recLabel)}</b>${rec.reason ? `<details class="q-rec-d"><summary>推奨理由を見る</summary><p class="m-p">${esc(rec.reason)}</p>${rec.basis ? `<p class="m-p muted">根拠: ${esc(rec.basis)}</p>` : ""}</details>` : ""}` : `<span class="muted">記録なし</span>`}</div>
+  </section>`;
+}
+function mainRoom(n) { return n.rooms.find((r) => r.main && r.key) || n.rooms.find((r) => r.active && r.key) || n.rooms.find((r) => r.key) || null; }
+function answerText(id) {
+  const n = S.byId.get(id); if (!n) return "";
+  const t = n.t, qs = activeQuestions(t).filter((q) => q.status !== "answered");
+  const memo = (S.ansMemo || {})[id] || "";
+  const lines = [`タスク ${t.id}「${nameOf(t)}」の確認事項について回答します。`, ""];
+  qs.forEach((q, i) => {
+    const a = ansGet(q), opts = qOptions(q);
+    lines.push(`【${i + 1}. ${q.title || ""}】(${q.id} 版${q.revision || 1})`);
+    if (a.hold) lines.push("保留します。");
+    else if (!isAnswered(q, a)) lines.push("未回答");
+    else {
+      a.sel.forEach((oid) => { const o = opts.find((x) => x.id === oid); lines.push(`${oid}: ${o ? o.label : "(選択肢が見つかりません)"}`); });
+      if ((a.other || "").trim()) lines.push(`${a.sel.length ? "補足" : "回答"}: ${a.other.trim()}`);
+    }
+    lines.push("");
+  });
+  if (memo.trim()) lines.push(`追加コメント: ${memo.trim()}`, "");
+  lines.push(`この回答をもとに作業を進め、tasks.jsonの${t.id}の decision.questions に回答(answer・status)と対応内容を記録してください。未回答・保留の質問は残してください。`);
+  return lines.join("\n");
+}
+function updateAnswerProgress(id) {
+  const n = S.byId.get(id); if (!n) return;
+  const qs = activeQuestions(n.t).filter((q) => q.status !== "answered");
+  const done = qs.filter((q) => isAnswered(q, ansGet(q))).length;
+  document.querySelectorAll("[data-ans-count]").forEach((el) => { el.textContent = `回答済み ${done} / ${qs.length}`; });
+  const bar = document.querySelector("[data-ans-bar]"); if (bar) bar.style.width = qs.length ? `${Math.round(done / qs.length * 100)}%` : "0";
+}
+
+function findQuestion(qid) {
+  const tid = String(qid).replace(/-Q\d+$/, ""); const n = S.byId.get(tid); if (!n) return null;
+  return activeQuestions(n.t).find((q) => q.id === qid) || null;
+}
+function rerenderTaskBody() {
+  const id = S.modal && S.modal.id; if (!id) return;
+  const body = $("#modal-body"); const top = body ? body.scrollTop : 0;
+  renderTaskModalBody(id); if (body) body.scrollTop = top;
+}
+
+function taskBodyHtml(n) {
+  const t = n.t, d = t.decision && typeof t.decision === "object" ? t.decision : {};
+  const sec = (title, body, cls = "") => body ? `<section class="m-sec ${cls}"><h3>${title}</h3>${body}</section>` : "";
+  const fold = (title, count, body, open = false) => body ? `<details class="m-fold"${open ? " open" : ""}><summary>${title}${count !== "" ? `<span class="c">${esc(String(count))}</span>` : ""}</summary><div class="m-fold-b">${body}</div></details>` : "";
+  const seen = new Set(); // 同じ文章は1か所だけ
+  const once = (s) => { const k = normTxt(s); if (!k || seen.has(k)) return false; seen.add(k); return true; };
+  once(nameOf(t));
+
+  // 目的・概要
+  const goal = t.goal && once(t.goal) ? t.goal : "";
+  const overview = t.title && t.task && normTxt(t.task) !== normTxt(t.title) && !goal && once(t.task) ? t.task : "";
+  const goalHtml = goal ? sec("🎯 目的", `<p class="m-p">${esc(goal)}</p>`) : overview ? sec("📝 概要", `<p class="m-p">${esc(overview)}</p>`) : "";
+
+  // 現在の状況・問題点
+  const cs = t.currentSummary && once(t.currentSummary) ? t.currentSummary : "";
+  const blockers = (Array.isArray(t.blockers) ? t.blockers : []).filter(Boolean);
+  const statusHtml = cs || blockers.length ? sec("📌 現在の状況", `${cs ? `<p class="m-p">${esc(cs)}</p>` : ""}${blockers.length ? `<div class="m-sub">⚠ 問題点</div><ul class="m-list">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}`) : "";
+
+  // 判断事項
+  const qs = activeQuestions(t), openQs = qs.filter((q) => q.status !== "answered");
+  let decHtml = "";
+  const room = mainRoom(n);
+  const roomBtn = room ? `<a class="btn-secondary q-btn" href="${roomUrl(room.key)}" target="_blank" rel="noopener" data-room-link title="${esc(room.name)}">💬 Claudeルームを開いて回答</a><span class="muted q-note">回答先: ${esc(room.name)}</span>` : `<span class="no-room">ルーム未紐づけ(回答文をコピーして、担当のルームに貼ってください)</span>`;
+  if (qs.length) {
+    decHtml = `<section class="m-dec" aria-label="あなたの判断が必要です">
+      <div class="m-dec-head">🔴 あなたの判断が必要です<span class="m-dec-cnt" data-ans-count></span></div>
+      ${qs.map((q, i) => questionHtml(t, q, i)).join("")}
+      ${openQs.length ? `<div class="q-memo"><label for="q-memo">✍ 追加コメント(任意)</label><textarea id="q-memo" data-memo="${esc(t.id)}" placeholder="自由に書けます">${esc((S.ansMemo || {})[t.id] || "")}</textarea></div>
+      <div class="q-prog"><span data-ans-count></span><div class="q-bar"><i data-ans-bar></i></div></div>
+      <div class="q-actions"><button type="button" class="btn-primary q-btn" data-copy-answer="${esc(t.id)}">📋 回答内容をコピー</button>${roomBtn}</div>
+      <p class="muted q-note">選んだ内容はこの端末にだけ一時保存されます。回答の反映は、Claudeのルームに貼って行います(この画面からtasks.jsonは書き換えません)。</p>` : ""}
+    </section>`;
+    qs.forEach((q) => { once(q.question); });
+    once(d.reason);
+  } else if (d.needed) {
+    once(d.reason);
+    decHtml = `<section class="m-dec"><div class="m-dec-head">🔴 あなたの判断が必要です</div>
+      <div class="m-dec-legacy">${textBlock(d.reason || "内容が記録されていません")}${d.recommendation ? `<p class="m-p"><b>💡 AIの推奨:</b> ${esc(d.recommendation)}</p>` : `<p class="m-p muted">💡 AIの推奨: 記録なし</p>`}
+      <p class="muted q-note">※ このタスクの判断事項は、まだ質問ごとに整理されていません。</p></div>
+      <div class="q-actions">${roomBtn}</div></section>`;
+  }
+
+  // 次にやること(ユーザー/AIを分ける)
+  const acts = (Array.isArray(t.nextActions) ? t.nextActions : []).filter((a) => a && a.title && a.status !== "done");
+  const actList = (arr) => `<ul class="m-todo">${arr.map((a) => `<li><span>${esc(a.title)}</span>${a.room ? `<span class="who">${esc(a.room)}</span>` : ""}</li>`).join("")}</ul>`;
+  const userActs = acts.filter((a) => a.assignee === "ユーザー"), aiActs = acts.filter((a) => a.assignee !== "ユーザー");
+  let nextHtml = "";
+  if (userActs.length) nextHtml += sec("🙋 あなたの作業", actList(userActs));
+  if (aiActs.length) nextHtml += sec("📌 AI側の残作業", actList(aiActs));
+  if (!acts.length && t.nextAction && once(t.nextAction)) nextHtml += sec("▶ 次にやること", textBlock(t.nextAction));
+
+  // 対応ルーム
   const roomsHtml = n.rooms.length ? `<div class="m-rooms">${n.rooms.map((r) => `<div class="m-room">${roomLink(r)}${r.key ? `<a class="btn-secondary resume-btn" href="${roomUrl(r.key)}" target="_blank" rel="noopener" data-resume="${esc(n.id)}" title="再開用の一文をコピーしてからルームを開きます">▶ このルームで再開</a>` : ""}<span class="muted">${esc(r.account || "アカウント未設定")} ・ ${esc(r.role || "役割未設定")} ・ ${r.active ? "使用中" : "過去"}${r.main ? " ・ メイン" : ""}${r.lastAt ? ` ・ 最終 ${esc(r.lastAt)}` : ""}</span></div>`).join("")}</div>` : `<span class="no-room">ルーム未紐づけ</span>`;
+
+  // 詳細(折りたたみ)
+  const kids = sortNodes(n.children);
+  const parentLine = n.parent ? `<div class="mini-task" tabindex="0" data-open="${esc(n.parent.id)}"><span class="task-id">親 ${esc(n.parent.id)}</span><span class="t">${esc(nameOf(n.parent.t))}</span>${stBadge(n.parent.t.status)}</div>` : "";
+  const kidsLines = kids.map((c) => `<div class="mini-task" tabindex="0" data-open="${esc(c.id)}"><span class="task-id">${esc(c.id)}</span><span class="t">${esc(nameOf(c.t))}</span>${stBadge(c.t.status)}</div>`).join("");
+  const rel = (t.relatedTasks || []).filter((r) => r && S.byId.has(r.id)).map((r) => `<div class="mini-task" tabindex="0" data-open="${esc(r.id)}"><span class="task-id">関連 ${esc(r.id)}</span><span class="t">${esc(nameOf(S.byId.get(r.id).t))}</span>${stBadge(S.byId.get(r.id).t.status)}</div>`).join("");
+  const famCount = (n.parent ? 1 : 0) + kids.length + (t.relatedTasks || []).filter((r) => r && S.byId.has(r.id)).length;
+  const famHtml = famCount ? `<div class="m-children">${parentLine}${kidsLines}${rel}</div>` : "";
+
+  const hist = [...(t.checkHistory || [])].filter((c) => c && typeof c === "object").reverse();
+  const HIST_FIRST = 10;
+  const histItem = (c) => `<div class="hist-item"><div class="d">${esc(c.date || "")}${c.start && c.end ? ` ${esc(c.start)}〜${esc(c.end)}` : ""}${c.room ? ` ・ 💬 ${esc(c.room)}` : ""}</div><div class="s">${esc(c.summary || c.result || "")}</div></div>`;
+  const histHtml = hist.length ? `<div class="m-tl">${hist.slice(0, HIST_FIRST).map(histItem).join("")}</div>${hist.length > HIST_FIRST ? `<details class="m-more"><summary>さらに古い履歴(${hist.length - HIST_FIRST}件)</summary><div class="m-tl">${hist.slice(HIST_FIRST).map(histItem).join("")}</div></details>` : ""}` : "";
+
   const sc = t.schedule || {};
   const dates = [["開始予定", sc.start], ["終了予定", sc.plannedEnd], ["実際の完了日", sc.actualEnd]].filter(([, v]) => isDate(v));
   let delay = "";
   if (n.overdue) delay = `<span class="late">期限から${n.delayDays}日超過</span>`;
   else if (t.status === "完了" && isDate(sc.actualEnd) && isDate(sc.plannedEnd)) { const dd = diffDays(parseD(sc.actualEnd), parseD(sc.plannedEnd)); delay = dd > 0 ? `予定より${dd}日遅れて完了` : dd < 0 ? `予定より${-dd}日早く完了` : "予定どおり完了"; }
   const datesHtml = dates.length ? `<div class="m-dates">${dates.map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join("")}${delay ? `<div><span>遅延状況</span>${delay}</div>` : ""}</div>` : "";
-  const kids = sortNodes(n.children);
-  const kidsHtml = kids.length ? `<div class="m-children">${kids.map((c) => `<div class="mini-task" tabindex="0" data-open="${esc(c.id)}"><span class="task-id">${esc(c.id)}</span><span class="t">${esc(c.t.task || c.t.title)}</span>${stBadge(c.t.status)}</div>`).join("")}</div>` : "";
-  const hist = [...(t.checkHistory || [])].filter((c) => c && typeof c === "object").reverse();
-  const histHtml = hist.length ? hist.map((c) => `<div class="hist-item"><div class="d">${esc(c.date || "")}${c.start && c.end ? ` ${esc(c.start)}〜${esc(c.end)}` : ""}${c.room ? ` ・ 💬 ${esc(c.room)}` : ""}</div><div class="s">${esc(c.summary || c.result || "")}</div></div>`).join("") : "";
+
   const issues = (t.issues || []).filter((i) => i && typeof i === "object");
   const issuesHtml = issues.length ? issues.map((i) => `<div class="hist-item"><div class="d">${esc(i.id || "")} ・ ${esc(i.status || "")}</div><div class="s"><b>${esc(i.title || "")}</b>\n${esc(i.content || "")}${i.resolution ? `\n対応: ${esc(i.resolution)}` : ""}</div></div>`).join("") : "";
+
+  const techParts = [];
+  if (t.subtitle && once(t.subtitle)) techParts.push(`<p class="m-p">${esc(t.subtitle)}</p>`);
+  if (t.detail && once(t.detail)) techParts.push(`<div class="body">${esc(t.detail)}</div>`);
+  if (t.content) techParts.push(`<div class="body">${esc(Array.isArray(t.content) ? t.content.map((c) => `・${typeof c === "string" ? c : JSON.stringify(c)}`).join("\n") : typeof t.content === "string" ? t.content : JSON.stringify(t.content))}</div>`);
+  if (t.title && t.task && normTxt(t.task) !== normTxt(t.title) && !overview && once(t.task)) techParts.push(`<p class="m-p"><b>正式名称:</b> ${esc(t.task)}</p>`);
+  const lg = t.legacy && typeof t.legacy === "object" ? Object.entries(t.legacy).filter(([k, v]) => !["savedAt", "by"].includes(k) && v) : [];
+  if (lg.length) techParts.push(`<details class="m-more"><summary>整理前の元の文章(${lg.length}項目)</summary>${lg.map(([k, v]) => `<div class="m-sub">${esc(k)}</div><div class="body">${esc(typeof v === "string" ? v : JSON.stringify(v, null, 1))}</div>`).join("")}</details>`);
+
   const links = [];
   if (n.repo && !["勉強", "ルーティン", "相談事項"].includes(n.repo) && /^[A-Za-z0-9._-]+$/.test(n.repo)) links.push(`<a href="https://github.com/gurii-gabreh/${esc(n.repo)}" target="_blank" rel="noopener">📦 ${esc(n.repo)}(GitHub)</a>`);
   const out = t.output;
   if (out) String(out).split(/\s+/).filter((u) => /^https?:\/\//.test(u)).forEach((u) => links.push(`<a href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(u.length > 60 ? u.slice(0, 60) + "…" : u)}</a>`));
-  (t.relatedTasks || []).forEach((r) => { if (r && S.byId.has(r.id)) links.push(`<a href="#task=${esc(r.id)}" data-open="${esc(r.id)}">↔ ${esc(r.id)} ${esc(S.byId.get(r.id).t.task)}</a>`); });
-  const outText = out && !/^https?:\/\//.test(String(out).trim()) ? `<div class="body muted" style="margin-top:4px">成果物: ${esc(out)}</div>` : "";
-  $("#modal-body").innerHTML = `
-    ${sec("▶ 次にやること", t.nextAction ? `<div class="body">${esc(t.nextAction)}</div>` : "", "m-key")}
-    ${sec("🔴 ユーザーへの確認事項", decisionHtml)}
+  const outText = out && !/^https?:\/\//.test(String(out).trim()) ? `<div class="body muted">成果物: ${esc(out)}</div>` : "";
+  const linksHtml = links.length || outText ? `<div style="display:flex;flex-direction:column;gap:4px">${links.join("")}</div>${outText}` : "";
+
+  return `
+    ${goalHtml}
+    ${statusHtml}
+    ${decHtml}
+    ${nextHtml}
     ${sec("💬 対応ルーム", roomsHtml)}
-    ${sec("📅 日程", datesHtml)}
-    ${sec("📝 概要", [t.goal ? `<div class="body"><b>目的:</b> ${esc(t.goal)}</div>` : "", t.subtitle ? txt(t.subtitle) : "", txt(t.detail), t.content ? `<div class="body" style="margin-top:6px">${esc(Array.isArray(t.content) ? t.content.map((c) => `・${typeof c === "string" ? c : JSON.stringify(c)}`).join("\n") : typeof t.content === "string" ? t.content : JSON.stringify(t.content))}</div>` : ""].join(""))}
-    ${sec(`🧩 子タスク(${kids.length}件)`, kidsHtml)}
-    ${histHtml ? `<details class="sec"><summary>📋 対応履歴(${hist.length}件)</summary>${histHtml}</details>` : ""}
-    ${t.note ? `<details class="sec"><summary>🗒 経緯・備考</summary><div class="body">${esc(t.note)}</div></details>` : ""}
-    ${issuesHtml ? `<details class="sec"><summary>⚠ 課題(${issues.length}件)</summary>${issuesHtml}</details>` : ""}
-    ${links.length || outText ? sec("🔗 関連リポジトリ・資料", `<div style="display:flex;flex-direction:column;gap:4px">${links.join("")}</div>${outText}`) : ""}
-    <p class="muted" style="font-size:12px;margin-top:14px">最終更新: ${esc(t.updated && isDate(t.updated) ? t.updated : "記録なし")}${t.legacyId ? ` ・ 旧ID ${esc(t.legacyId)}` : ""} ・ <a href="#task=${esc(t.id)}" data-copy-link="${esc(t.id)}">このタスクのリンクをコピー</a></p>`;
+    <div class="m-folds">
+    ${fold("🧩 親・子・関連タスク", famCount ? `${famCount}件` : "", famHtml)}
+    ${fold("🗒 経緯・ご指示の原文", "", t.note ? `<div class="body">${esc(t.note)}</div>` : "")}
+    ${fold("📋 作業履歴", hist.length ? `${hist.length}件` : "", histHtml)}
+    ${fold("📅 スケジュール", "", datesHtml)}
+    ${fold("⚠ 課題", issues.length ? `${issues.length}件` : "", issuesHtml)}
+    ${fold("🔧 技術的な詳細", "", techParts.join(""))}
+    ${fold("🔗 成果物・資料", "", linksHtml)}
+    </div>
+    <p class="muted m-foot">最終更新: ${esc(t.updated && isDate(t.updated) ? t.updated : "記録なし")}${t.legacyId ? ` ・ 旧ID ${esc(t.legacyId)}` : ""} ・ <a href="#task=${esc(t.id)}" data-copy-link="${esc(t.id)}">このタスクのリンクをコピー</a></p>`;
 }
 
 function resumeText(id) {
   const n = S.byId.get(id); if (!n) return "";
   const t = n.t, d = t.decision;
   return [
-    `タスクID ${t.id}「${t.task || t.title}」の続きをこのルームで進めます。`,
+    `タスクID ${t.id}「${nameOf(t)}」の続きをこのルームで進めます。`,
     `現在の状態: ${t.status}`,
     t.nextAction ? `次にやること: ${t.nextAction}` : "",
     d && d.needed ? `判断待ち: ${d.reason || ""}` : "",
@@ -787,6 +966,16 @@ const TPL = {
 };
 
 /* ---------- URL(#task=ID)・戻る ---------- */
+// 一覧の「次:」1行。整理済みなら「判断n件」や担当付きの作業を出す(PTD-191)
+function nextLine(t) {
+  const qs = activeQuestions(t).filter((q) => q.status !== "answered");
+  if (qs.length) return `判断${qs.length}件(${qs.map((q) => q.title).filter(Boolean).slice(0, 2).join("・")}${qs.length > 2 ? "…" : ""})`;
+  const a = (Array.isArray(t.nextActions) ? t.nextActions : []).find((x) => x && x.title && x.status !== "done");
+  if (a) return `${a.assignee === "ユーザー" ? "あなた" : "AI"}: ${a.title}`;
+  return String(t.nextAction || "").split("\n")[0];
+}
+// 見出しは短い名前(title)を優先し、無ければtask(PTD-191)
+function nameOf(t) { return (t && (t.title || t.task)) || ""; }
 function hashTask() { const m = location.hash.match(/^#task=([^&]+)/); return m ? decodeURIComponent(m[1]) : null; }
 function openFromHash() {
   const id = hashTask();
@@ -805,6 +994,27 @@ document.addEventListener("click", async (e) => {
   const rs = el.closest("[data-resume]");
   if (rs) { // 突発的アイディア(ユーザー了承01/02): 再開用の一文をコピーしてからルームを開く(リンクの既定動作で新しいタブ)
     copyText(resumeText(rs.dataset.resume)).then((ok) => toast(ok ? "再開用の一文をコピーしました。ルームに貼って送信してください" : "コピーできませんでした"));
+    return;
+  }
+  // 判断事項への回答(PTD-191): 端末内の下書きだけを更新し、回答文はコピーしてClaudeに渡す
+  const qo = el.closest("[data-opt],[data-hold],[data-other-toggle]");
+  if (qo && qo.dataset.q) {
+    const q = findQuestion(qo.dataset.q); if (!q) return;
+    const a = { ...ansGet(q), sel: [...ansGet(q).sel] };
+    if (qo.dataset.opt !== undefined) {
+      const o = qo.dataset.opt;
+      if (q.type === "multi") a.sel = a.sel.includes(o) ? a.sel.filter((x) => x !== o) : [...a.sel, o];
+      else a.sel = a.sel[0] === o ? [] : [o];
+      a.hold = false;
+    } else if (qo.dataset.hold !== undefined) { a.hold = !a.hold; if (a.hold) a.sel = []; }
+    else { a.otherOpen = !(a.otherOpen || a.other); }
+    ansSet(q, a); rerenderTaskBody(); return;
+  }
+  const ca = el.closest("[data-copy-answer]");
+  if (ca) {
+    const text = answerText(ca.dataset.copyAnswer);
+    if (await copyText(text)) toast("回答内容をコピーしました。Claudeのルームに貼って送信してください");
+    else textModal("回答内容(手動でコピーしてください)", text, { note: "自動でコピーできませんでした。下の文章を長押し(PCは全選択)してコピーしてください。" });
     return;
   }
   if (el.closest("[data-room-link]")) return; // ルームリンク: Claudeを開くだけ(モーダルは開かない)
@@ -871,6 +1081,12 @@ document.addEventListener("keydown", (e) => {
 });
 let qTimer = null;
 document.addEventListener("input", (e) => {
+  const tg = e.target;
+  if (tg.dataset.free !== undefined && tg.dataset.q) { // 自由記述・その他(下書きだけ保存。再描画しない=入力中のフォーカスを保つ)
+    const q = findQuestion(tg.dataset.q); if (q) { const a = ansGet(q); ansSet(q, { ...a, other: tg.value, hold: tg.value.trim() ? false : a.hold }); updateAnswerProgress(q.id.replace(/-Q\d+$/, "")); }
+    return;
+  }
+  if (tg.dataset.memo) { S.ansMemo = { ...(S.ansMemo || {}), [tg.dataset.memo]: tg.value }; return; }
   const k = e.target.dataset.f;
   if (k === "q") {
     clearTimeout(qTimer);

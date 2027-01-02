@@ -76,11 +76,82 @@ def validate(data, schema=None):
     for k, v in keys.items():
         if v > 1:
             errors.append(f"checkHistory重複(タスク×日付×ルーム): {k} が{v}件")
+    for x, _ in all_:
+        warnings.extend("文章: " + m for m in text_warnings(x))
     return errors, warnings, len(all_)
 
 
+# ---- 文章の読みやすさの警告(PTD-191、2027-01-02) ----
+# 登録を妨げないよう、すべて警告(終了コードに影響しない)。完了・中止のタスクは名前の長さだけ見る。
+TITLE_MAX, SUMMARY_MAX = 30, 100
+PACKED = re.compile(r"[①②③④⑤⑥⑦⑧⑨]")
+CLOSED = {"完了", "中止"}
+
+
+def _norm(s):
+    return re.sub(r"\s+", "", str(s or ""))
+
+
+def text_warnings(x):
+    w, tid = [], x.get("id")
+    name = x.get("title") or x.get("task") or ""
+    if len(name) > TITLE_MAX:
+        w.append(f"{tid}: タスク名が{len(name)}文字(目安{TITLE_MAX}文字以内。titleに短い名前を入れる)")
+    if x.get("status") in CLOSED:
+        return w
+    cs = x.get("currentSummary") or ""
+    if len(cs) > SUMMARY_MAX:
+        w.append(f"{tid}: currentSummaryが{len(cs)}文字(目安{SUMMARY_MAX}文字以内)")
+    d = x.get("decision") if isinstance(x.get("decision"), dict) else {}
+    fields = {"title": x.get("title"), "goal": x.get("goal"), "currentSummary": cs,
+              "nextAction": x.get("nextAction"), "decision.reason": d.get("reason")}
+    seen = {}
+    for k, v in fields.items():
+        n = _norm(v)
+        if len(n) >= 10:
+            if n in seen:
+                w.append(f"{tid}: {k} と {seen[n]} が同じ文章(1か所にまとめる)")
+            seen.setdefault(n, k)
+    for k in ("nextAction", "currentSummary", "decision.reason"):
+        if len(PACKED.findall(str(fields.get(k) or ""))) >= 2:
+            w.append(f"{tid}: {k} に①②…で複数の論点が詰め込まれている(decision.questions / nextActions に分ける)")
+    qs = d.get("questions") or []
+    qids = collections.Counter(q.get("id") for q in qs if isinstance(q, dict))
+    for k, v in qids.items():
+        if v > 1:
+            w.append(f"{tid}: 質問ID {k} が{v}件")
+    for q in qs:
+        if not isinstance(q, dict):
+            continue
+        qid = q.get("id")
+        if qid and not str(qid).startswith(f"{tid}-Q"):
+            w.append(f"{tid}: 質問ID {qid} がタスクIDで始まっていない")
+        opts = q.get("options") or []
+        oids = [o.get("id") for o in opts if isinstance(o, dict)]
+        for k, v in collections.Counter(oids).items():
+            if v > 1:
+                w.append(f"{tid}: {qid} の選択肢ID {k} が{v}件")
+        if q.get("type") in ("single", "multi") and len(oids) < 2:
+            w.append(f"{tid}: {qid} は選択式なのに選択肢が{len(oids)}件")
+        rec = q.get("recommendation") or {}
+        for oid in rec.get("optionIds") or []:
+            if oid not in oids:
+                w.append(f"{tid}: {qid} の推奨 {oid} が選択肢に無い")
+        if rec.get("optionIds") and not (rec.get("reason") or "").strip():
+            w.append(f"{tid}: {qid} の推奨に理由が無い")
+        if len(PACKED.findall(str(q.get("question") or ""))) >= 2:
+            w.append(f"{tid}: {qid} の質問に複数の論点が詰め込まれている")
+    if d.get("needed") and not qs:
+        w.append(f"{tid}: 判断待ちだが decision.questions が無い(質問ごとに分ける)")
+    for a in x.get("nextActions") or []:
+        if isinstance(a, dict) and len(PACKED.findall(str(a.get("title") or ""))) >= 2:
+            w.append(f"{tid}: nextActions の1項目に複数の作業が詰め込まれている")
+    return w
+
+
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "data", "tasks.json")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    path = args[0] if args else os.path.join(ROOT, "data", "tasks.json")
     schema_path = os.path.join(ROOT, "data", "tasks.schema.json")
     try:
         data = json.load(open(path, encoding="utf-8"))
@@ -89,8 +160,16 @@ def main():
         return 1
     schema = json.load(open(schema_path, encoding="utf-8")) if os.path.exists(schema_path) else None
     errors, warnings, n = validate(data, schema)
+    show_all = "--all" in sys.argv
+    text = [w for w in warnings if w.startswith("文章: ")]
     for w in warnings:
-        print("WARN:", w)
+        if show_all or not w.startswith("文章: "):
+            print("WARN:", w)
+    if text and not show_all:
+        kinds = collections.Counter(re.sub(r"[A-Z]+-\d+-Q\d+|\d+", "N", re.sub(r"^文章: [A-Z]+-\d+: ", "", w)).split("(")[0][:40] for w in text)
+        print(f"WARN: 文章の読みやすさの警告 {len(text)}件(--all で全件表示)")
+        for k, v in kinds.most_common(12):
+            print(f"      {v:4d}件 {k}")
     for e in errors:
         print("ERROR:", e)
     print(f"tasks: {n}件 / エラー {len(errors)}件 / 警告 {len(warnings)}件")

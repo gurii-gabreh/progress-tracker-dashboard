@@ -4,103 +4,467 @@
   "title": "progress-tracker-dashboard data/tasks.json",
   "description": "タスクの正本(PTD-190で2027-01-02制定)。既存の項目・IDは消さず、追加のみで拡張する。項目の追加は許可(additionalProperties未指定)。ID重複・タスク×日付×ルームの重複など、JSON Schemaで書けない検証はscripts/tasks/validate_tasks.pyが行う。",
   "type": "object",
-  "required": ["tasks"],
+  "required": [
+    "tasks"
+  ],
   "properties": {
-    "updatedAt": {"type": "string"},
-    "knownRepos": {"type": "array", "items": {"type": "string"}},
-    "tasks": {"type": "array", "items": {"$ref": "#/$defs/task"}},
+    "updatedAt": {
+      "type": "string"
+    },
+    "knownRepos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    },
     "wbs": {
       "type": "object",
       "description": "WBS表示用の付帯情報(Task-WBSから移行)。roots=大分類ごとの説明とグループ、studyPolicy=勉強の進め方、actualsLog=実績時間ログ",
       "properties": {
-        "roots": {"type": "array", "items": {
-          "type": "object",
-          "required": ["category"],
-          "properties": {
-            "category": {"$ref": "#/$defs/wbsCategory"},
-            "subtitle": {"type": "string"},
-            "summary": {"type": "string"},
-            "groups": {"type": "array", "items": {
-              "type": "object",
-              "required": ["name"],
-              "properties": {"name": {"type": "string"}, "subtitle": {"type": "string"}, "summary": {"type": "string"}}
-            }}
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "category"
+            ],
+            "properties": {
+              "category": {
+                "$ref": "#/$defs/wbsCategory"
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "subtitle": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
-        }},
-        "studyPolicy": {"type": "object"},
-        "actualsLog": {"type": "object"}
+        },
+        "studyPolicy": {
+          "type": "object"
+        },
+        "actualsLog": {
+          "type": "object"
+        }
       }
     }
   },
   "$defs": {
-    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-    "dateOrNull": {"oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
-    "hhmm": {"type": "string", "pattern": "^([01]\\d|2[0-4]):[0-5]\\d$"},
-    "status": {"enum": ["未着手", "対応中", "判断待ち", "保留", "完了", "中止"]},
-    "wbsCategory": {"enum": ["アプリ作成", "勉強", "ルーティン"]},
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "dateOrNull": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hhmm": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-4]):[0-5]\\d$"
+    },
+    "status": {
+      "enum": [
+        "未着手",
+        "対応中",
+        "判断待ち",
+        "保留",
+        "完了",
+        "中止"
+      ]
+    },
+    "wbsCategory": {
+      "enum": [
+        "アプリ作成",
+        "勉強",
+        "ルーティン"
+      ]
+    },
     "task": {
       "type": "object",
-      "required": ["id", "task", "status", "priority"],
+      "required": [
+        "id",
+        "task",
+        "status",
+        "priority"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[A-Z]+-\\d{3,}$"},
-        "task": {"type": "string", "minLength": 1},
-        "status": {"$ref": "#/$defs/status"},
-        "statusLegacy": {"type": "string", "description": "6種類にそろえる前の元の値(PTD-190)"},
-        "priority": {"enum": ["高", "中", "低", "-"]},
-        "wbsCategory": {"$ref": "#/$defs/wbsCategory"},
-        "wbsGroup": {"type": "string"},
-        "legacyId": {"type": "string", "description": "移行前のID(例: Task-WBS:STU-001)"},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z]+-\\d{3,}$"
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "statusLegacy": {
+          "type": "string",
+          "description": "6種類にそろえる前の元の値(PTD-190)"
+        },
+        "priority": {
+          "enum": [
+            "高",
+            "中",
+            "低",
+            "-"
+          ]
+        },
+        "wbsCategory": {
+          "$ref": "#/$defs/wbsCategory"
+        },
+        "wbsGroup": {
+          "type": "string"
+        },
+        "legacyId": {
+          "type": "string",
+          "description": "移行前のID(例: Task-WBS:STU-001)"
+        },
         "schedule": {
           "type": "object",
           "properties": {
-            "start": {"$ref": "#/$defs/dateOrNull"},
-            "plannedEnd": {"$ref": "#/$defs/dateOrNull"},
-            "actualEnd": {"$ref": "#/$defs/dateOrNull"},
-            "source": {"type": "string"}
+            "start": {
+              "$ref": "#/$defs/dateOrNull"
+            },
+            "plannedEnd": {
+              "$ref": "#/$defs/dateOrNull"
+            },
+            "actualEnd": {
+              "$ref": "#/$defs/dateOrNull"
+            },
+            "source": {
+              "type": "string"
+            }
           }
         },
         "routine": {
           "type": "object",
           "properties": {
-            "start": {"$ref": "#/$defs/dateOrNull"},
-            "end": {"$ref": "#/$defs/dateOrNull"},
-            "completedDates": {"type": "array", "items": {"$ref": "#/$defs/date"}}
+            "start": {
+              "$ref": "#/$defs/dateOrNull"
+            },
+            "end": {
+              "$ref": "#/$defs/dateOrNull"
+            },
+            "completedDates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/date"
+              }
+            }
           }
         },
         "decision": {
           "type": "object",
-          "required": ["needed"],
+          "required": [
+            "needed"
+          ],
           "properties": {
-            "needed": {"type": "boolean"},
-            "reason": {"type": "string"},
-            "recommendation": {"type": "string"},
-            "since": {"$ref": "#/$defs/dateOrNull"}
+            "needed": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "recommendation": {
+              "type": "string"
+            },
+            "since": {
+              "$ref": "#/$defs/dateOrNull"
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/question"
+              }
+            }
           }
         },
-        "rooms": {"type": "array", "items": {
-          "type": "object",
-          "required": ["roomKey"],
-          "properties": {
-            "roomKey": {"type": "string", "pattern": "^session_[A-Za-z0-9]+$"},
-            "role": {"enum": ["マネージャールーム", "作業・実装ルーム", "タスク相談ルーム", "その他"]},
-            "main": {"type": "boolean"},
-            "active": {"type": "boolean"},
-            "since": {"$ref": "#/$defs/dateOrNull"}
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "roomKey"
+            ],
+            "properties": {
+              "roomKey": {
+                "type": "string",
+                "pattern": "^session_[A-Za-z0-9]+$"
+              },
+              "role": {
+                "enum": [
+                  "マネージャールーム",
+                  "作業・実装ルーム",
+                  "タスク相談ルーム",
+                  "その他"
+                ]
+              },
+              "main": {
+                "type": "boolean"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "since": {
+                "$ref": "#/$defs/dateOrNull"
+              }
+            }
           }
-        }},
-        "checkHistory": {"type": "array", "items": {
-          "type": "object",
-          "required": ["date"],
-          "properties": {
-            "date": {"$ref": "#/$defs/date"},
-            "start": {"$ref": "#/$defs/hhmm"},
-            "end": {"$ref": "#/$defs/hhmm"},
-            "room": {"type": "string"},
-            "timeSource": {"enum": ["conversation", "commits"]}
+        },
+        "checkHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "start": {
+                "$ref": "#/$defs/hhmm"
+              },
+              "end": {
+                "$ref": "#/$defs/hhmm"
+              },
+              "room": {
+                "type": "string"
+              },
+              "timeSource": {
+                "enum": [
+                  "conversation",
+                  "commits"
+                ]
+              }
+            }
           }
-        }},
-        "subtasks": {"type": ["array", "null"], "items": {"$ref": "#/$defs/task"}},
-        "issues": {"type": "array"}
+        },
+        "subtasks": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "issues": {
+          "type": "array"
+        },
+        "title": {
+          "type": "string",
+          "description": "短いタスク名(原則30文字以内。超えると警告)。一覧・詳細の見出しに使う(PTD-191)"
+        },
+        "goal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "目的: 最終的に実現したいこと(1〜2文)"
+        },
+        "currentSummary": {
+          "type": "string",
+          "description": "現在の状況(原則100文字以内。超えると警告)。確認事項の全文は書かない"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "進行を妨げている問題(1項目1つ)"
+        },
+        "nextActions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "assignee"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assignee": {
+                "enum": [
+                  "AI",
+                  "ユーザー"
+                ]
+              },
+              "room": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "done"
+                ]
+              }
+            }
+          },
+          "description": "次にやること(1項目1作業・担当付き)。AIが自分で確かめられる作業はassignee=AI"
+        },
+        "legacy": {
+          "type": "object",
+          "description": "PTD-191の文章整理前の元の値(復元用)。キー=項目名",
+          "properties": {
+            "savedAt": {
+              "$ref": "#/$defs/date"
+            },
+            "by": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "question",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z]+-\\d{3,}-Q\\d+$",
+          "description": "<タスクID>-Q<番号>。一度付けたら変えない"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "短い見出し"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "質問形式の1文"
+        },
+        "reason": {
+          "type": "string",
+          "description": "判断が必要な理由"
+        },
+        "type": {
+          "enum": [
+            "single",
+            "multi",
+            "yesno",
+            "free"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "current": {
+                "type": "boolean",
+                "description": "今の実装・設定がこの選択肢"
+              }
+            }
+          }
+        },
+        "allowOther": {
+          "type": "boolean"
+        },
+        "reference": {
+          "type": [
+            "string",
+            "array"
+          ],
+          "description": "参考情報(数値など)"
+        },
+        "recommendation": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "optionIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "reason": {
+              "type": "string"
+            },
+            "basis": {
+              "type": "string",
+              "description": "根拠(記録・会話・実装)"
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "answered",
+            "withdrawn"
+          ]
+        },
+        "answer": {
+          "type": "string",
+          "description": "ユーザーの回答(回答後にClaudeが記録)"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "質問・選択肢を変えたら+1(古い回答の誤適用を防ぐ)"
+        }
       }
     }
   }

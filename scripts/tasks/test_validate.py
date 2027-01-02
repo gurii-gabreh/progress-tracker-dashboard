@@ -43,6 +43,44 @@ expect("タスク×日付×ルームの重複を検出", d, False)
 d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": ""}
 expect("判断待ちの理由が空を検出", d, False)
 
+# 文章の読みやすさの警告(PTD-191): エラーにはせず、警告で知らせる
+def expect_warn(name, data, needle):
+    global fails
+    errors, warns, _ = validate(data, schema)
+    good = not errors and any(needle in w for w in warns)
+    print(("PASS" if good else "FAIL"), name, "" if good else (errors[:2], [w for w in warns][:3]))
+    fails += 0 if good else 1
+
+
+Q = {"id": "TST-001-Q1", "title": "基準", "question": "何分にしますか?", "type": "single",
+     "options": [{"id": "A", "label": "15分"}, {"id": "B", "label": "30分"}], "revision": 1}
+d = copy.deepcopy(base); d["tasks"][0]["title"] = "あ" * 31
+expect_warn("31文字のタスク名を警告", d, "タスク名が31文字")
+d = copy.deepcopy(base); d["tasks"][0]["nextAction"] = "同じ文章が二か所にあります"; d["tasks"][0]["decision"] = {"needed": True, "reason": "同じ文章が二か所にあります"}
+expect_warn("同じ文章の重複を警告", d, "同じ文章")
+d = copy.deepcopy(base); d["tasks"][0]["nextAction"] = "①Aを決める ②Bを決める"
+expect_warn("①②の詰め込みを警告", d, "詰め込まれている")
+q = copy.deepcopy(Q); q["recommendation"] = {"optionIds": ["C"], "reason": "x"}
+d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": "r", "questions": [q]}
+expect_warn("存在しない推奨IDを警告", d, "推奨 C が選択肢に無い")
+q = copy.deepcopy(Q); q["options"][1]["id"] = "A"
+d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": "r", "questions": [q]}
+expect_warn("選択肢IDの重複を警告", d, "選択肢ID A が2件")
+q = copy.deepcopy(Q); q["recommendation"] = {"optionIds": ["B"]}
+d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": "r", "questions": [q]}
+expect_warn("理由の無い推奨を警告", d, "推奨に理由が無い")
+d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": "r", "questions": [copy.deepcopy(Q), copy.deepcopy(Q)]}
+expect_warn("質問IDの重複を警告", d, "質問ID TST-001-Q1 が2件")
+q = copy.deepcopy(Q); q["type"] = "ranking"
+d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": "r", "questions": [q]}
+expect("未知の質問形式はスキーマで検出", d, False)
+d = copy.deepcopy(base); d["tasks"][0]["nextActions"] = [{"title": "確認", "assignee": "誰か"}]
+expect("担当が不正なnextActionsをスキーマで検出", d, False)
+d = copy.deepcopy(base); d["tasks"][0]["decision"] = {"needed": True, "reason": "r", "questions": [copy.deepcopy(Q)]}; d["tasks"][0]["title"] = "短い名前"
+errors, warns, _ = validate(d, schema)
+good = not errors and not [w for w in warns if w.startswith("文章:")]
+print(("PASS" if good else "FAIL"), "正しい質問は警告なし", "" if good else warns); fails += 0 if good else 1
+
 # task_update の操作
 d = copy.deepcopy(base)
 apply_ops(d, [
