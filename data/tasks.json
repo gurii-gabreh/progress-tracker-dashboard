@@ -19864,7 +19864,7 @@
       "title": "タスクWBSタブの刷新(tasks.jsonへ一本化)",
       "task": "タスクスケジュールとマネージャーアプリを1つの閲覧画面に統合し、tasks.jsonを唯一の正本にする",
       "goal": "ユーザーがClaudeと会話するだけでタスクが登録・更新され、ダッシュボードで現在の状況が分かる状態にする",
-      "status": "対応中",
+      "status": "完了",
       "priority": "高",
       "repo": "progress-tracker-dashboard",
       "wbsCategory": "アプリ作成",
@@ -19880,7 +19880,7 @@
           "id": "PTD-137"
         }
       ],
-      "nextAction": "ユーザー確認待ち: PTD-190を完了にしてよいか",
+      "nextAction": "なし(続きの改善はPTD-191)",
       "schedule": {
         "start": "2027-01-02",
         "plannedEnd": null,
@@ -19898,8 +19898,8 @@
         }
       ],
       "decision": {
-        "needed": true,
-        "reason": "実装とmainへの反映が済み、本番の確認も合格したため、完了にしてよいかの確認",
+        "needed": false,
+        "reason": "完了にしてよいか(01/02 ユーザー回答「完了にする」)",
         "recommendation": "",
         "since": "2027-01-02"
       },
@@ -19922,7 +19922,7 @@
               "id": "MJ-006"
             }
           ],
-          "nextAction": "ユーザー確認待ち: MJ-006の改善前後サンプルと進め方の了承",
+          "nextAction": "本番で最終確認し、結果を報告する",
           "schedule": {
             "start": "2027-01-02",
             "plannedEnd": null,
@@ -19940,13 +19940,27 @@
             }
           ],
           "decision": {
-            "needed": true,
-            "reason": "MJ-006の改善前後サンプル・データ構造案・進め方を了承してもらう",
+            "needed": false,
+            "reason": "MJ-006サンプル・データ構造・整理範囲・推奨案の扱いは01/02に了承済み",
             "recommendation": "",
             "since": "2027-01-02"
-          }
+          },
+          "currentSummary": "画面・データ構造・文章ルール・既存379件の整理をmainへ反映済み。本番での最終確認中。",
+          "nextActions": [
+            {
+              "title": "本番URLで375・390・430px・PCの表示と回答コピーを確認する",
+              "assignee": "AI",
+              "status": "pending"
+            },
+            {
+              "title": "要確認(needsReview)29件を担当ルームで確かめる",
+              "assignee": "AI",
+              "status": "pending"
+            }
+          ]
         }
-      ]
+      ],
+      "currentSummary": "新しいタスクWBS画面を公開し、tasks.jsonを正本に一本化した。ユーザー了承により完了。"
     }
   ],
   "updatedAt": "2027-01-02",
