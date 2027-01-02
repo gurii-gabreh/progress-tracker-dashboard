@@ -1306,12 +1306,14 @@
     </div>
   </div>
   <div id="manager-view" class="view-panel active">
-  <div class="manager-subview-toggle">
-    <button type="button" class="manager-subview-btn active" id="manager-subtab-schedule" data-subview="schedule">🗓 タスクスケジュール</button>
-    <button type="button" class="manager-subview-btn" id="manager-subtab-app" data-subview="app">🧭 マネージャーアプリ</button>
+  <!-- 2027-01-02(PTD-190): 🗓タスクスケジュール(Task-WBSのiframe)と🧭マネージャーアプリを、新しいタスクWBS(wbs/)に統合。
+       サブ切り替えは隠し、wbs/index.html を表示する。旧マネージャーアプリのDOMは他タブのスクリプトが参照するため残している(非表示)。 -->
+  <div class="manager-subview-toggle" hidden style="display:none">
+    <button type="button" class="manager-subview-btn active" id="manager-subtab-schedule" data-subview="schedule">🧭 タスクWBS</button>
+    <button type="button" class="manager-subview-btn" id="manager-subtab-app" data-subview="app">🧭 旧マネージャーアプリ</button>
   </div>
   <div id="manager-subview-schedule" class="manager-subview active">
-    <iframe id="schedule-iframe" title="タスクスケジュール" loading="lazy"></iframe>
+    <iframe id="schedule-iframe" title="タスクWBS"></iframe>
   </div>
   <div id="manager-subview-app" class="manager-subview">
   <div class="wrap">
@@ -3970,7 +3972,11 @@
   // (Study-Schedule改めTask-WBSリポジトリのGitHub Pages)を表示するため、ページ読み込み時に即iframeへ
   // srcをセットする。
   (function setupManagerSubviewToggle() {
-    const SCHEDULE_URL = "https://gurii-gabreh.github.io/Task-WBS/";
+    // 2027-01-02(PTD-190): Task-WBSのPagesから、同じリポジトリの新しいタスクWBS(wbs/)へ切り替え。
+    // dashboard.html#task=ID で開かれたら、🧭タスクWBSタブを開き、そのタスクの詳細をwbs側で開く。
+    const taskHash = /^#task=/.test(location.hash) ? location.hash : "";
+    const SCHEDULE_URL = "wbs/" + taskHash;
+    if (taskHash) { const b = document.getElementById("top-tab-manager"); if (b) setTimeout(() => b.click(), 0); }
     const subviews = {
       schedule: { btn: document.getElementById("manager-subtab-schedule"), panel: document.getElementById("manager-subview-schedule") },
       app: { btn: document.getElementById("manager-subtab-app"), panel: document.getElementById("manager-subview-app") },
