@@ -364,8 +364,9 @@
     research: "📝 調査・資料作成",
     manual: "🧑 ユーザー作業タスク",
   };
-  const STATUS_CLASS = { "完了": "done", "進行中": "doing", "未着手": "todo", "スキップ": "skip", "新規": "new", "対応中": "doing", "完了予定": "scheduled", "子タスク対応待ち": "skip" };
-  const STATUS_ORDER = ["進行中", "対応中", "未着手", "新規", "スキップ", "完了予定", "完了"];
+  // 2027-01-02(PTD-190): tasks.jsonの状態を6種類(未着手・対応中・判断待ち・保留・完了・中止)にそろえたため、判断待ち・保留・中止を追加
+  const STATUS_CLASS = { "完了": "done", "進行中": "doing", "未着手": "todo", "スキップ": "skip", "新規": "new", "対応中": "doing", "完了予定": "scheduled", "子タスク対応待ち": "skip", "判断待ち": "doing", "保留": "skip", "中止": "skip" };
+  const STATUS_ORDER = ["判断待ち", "進行中", "対応中", "未着手", "新規", "保留", "スキップ", "中止", "完了予定", "完了"]; // 判断待ち・保留・中止は2027-01-02追加(PTD-190)
   const PRIORITY_ORDER = { "高": 0, "中": 1, "低": 2, "-": 3 };
 
   function repoDisplayName(repo) { return REPO_DISPLAY_NAMES[repo] || repo; }

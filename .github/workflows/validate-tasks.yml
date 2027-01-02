@@ -1,0 +1,31 @@
+name: Validate tasks.json
+
+# PTD-190(2027-01-02): data/tasks.json の整合性チェック(スキーマ・ID重複・必須項目・日付形式・
+# 同じタスク×日付×ルームの重複)。失敗したらActionsが赤くなり、GitHubから通知メールが届く。
+on:
+  push:
+    branches: ["main"]
+    paths: ["data/tasks.json", "data/tasks.schema.json", "scripts/tasks/**", "scripts/task_update.py"]
+  pull_request:
+    paths: ["data/tasks.json", "data/tasks.schema.json", "scripts/tasks/**", "scripts/task_update.py"]
+  workflow_dispatch:
+
+concurrency:
+  group: validate-tasks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema
+      - run: python3 scripts/tasks/validate_tasks.py
+      - name: Self-test (わざと重複を入れたら失敗すること)
+        run: python3 scripts/tasks/test_validate.py

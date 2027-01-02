@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gurii-gabreh.github.io/progress-tracker-dashboard/data/tasks.schema.json",
+  "title": "progress-tracker-dashboard data/tasks.json",
+  "description": "タスクの正本(PTD-190で2027-01-02制定)。既存の項目・IDは消さず、追加のみで拡張する。項目の追加は許可(additionalProperties未指定)。ID重複・タスク×日付×ルームの重複など、JSON Schemaで書けない検証はscripts/tasks/validate_tasks.pyが行う。",
+  "type": "object",
+  "required": ["tasks"],
+  "properties": {
+    "updatedAt": {"type": "string"},
+    "knownRepos": {"type": "array", "items": {"type": "string"}},
+    "tasks": {"type": "array", "items": {"$ref": "#/$defs/task"}},
+    "wbs": {
+      "type": "object",
+      "description": "WBS表示用の付帯情報(Task-WBSから移行)。roots=大分類ごとの説明とグループ、studyPolicy=勉強の進め方、actualsLog=実績時間ログ",
+      "properties": {
+        "roots": {"type": "array", "items": {
+          "type": "object",
+          "required": ["category"],
+          "properties": {
+            "category": {"$ref": "#/$defs/wbsCategory"},
+            "subtitle": {"type": "string"},
+            "summary": {"type": "string"},
+            "groups": {"type": "array", "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {"name": {"type": "string"}, "subtitle": {"type": "string"}, "summary": {"type": "string"}}
+            }}
+          }
+        }},
+        "studyPolicy": {"type": "object"},
+        "actualsLog": {"type": "object"}
+      }
+    }
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "dateOrNull": {"oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+    "hhmm": {"type": "string", "pattern": "^([01]\\d|2[0-4]):[0-5]\\d$"},
+    "status": {"enum": ["未着手", "対応中", "判断待ち", "保留", "完了", "中止"]},
+    "wbsCategory": {"enum": ["アプリ作成", "勉強", "ルーティン"]},
+    "task": {
+      "type": "object",
+      "required": ["id", "task", "status", "priority"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z]+-\\d{3,}$"},
+        "task": {"type": "string", "minLength": 1},
+        "status": {"$ref": "#/$defs/status"},
+        "statusLegacy": {"type": "string", "description": "6種類にそろえる前の元の値(PTD-190)"},
+        "priority": {"enum": ["高", "中", "低", "-"]},
+        "wbsCategory": {"$ref": "#/$defs/wbsCategory"},
+        "wbsGroup": {"type": "string"},
+        "legacyId": {"type": "string", "description": "移行前のID(例: Task-WBS:STU-001)"},
+        "schedule": {
+          "type": "object",
+          "properties": {
+            "start": {"$ref": "#/$defs/dateOrNull"},
+            "plannedEnd": {"$ref": "#/$defs/dateOrNull"},
+            "actualEnd": {"$ref": "#/$defs/dateOrNull"},
+            "source": {"type": "string"}
+          }
+        },
+        "routine": {
+          "type": "object",
+          "properties": {
+            "start": {"$ref": "#/$defs/dateOrNull"},
+            "end": {"$ref": "#/$defs/dateOrNull"},
+            "completedDates": {"type": "array", "items": {"$ref": "#/$defs/date"}}
+          }
+        },
+        "decision": {
+          "type": "object",
+          "required": ["needed"],
+          "properties": {
+            "needed": {"type": "boolean"},
+            "reason": {"type": "string"},
+            "recommendation": {"type": "string"},
+            "since": {"$ref": "#/$defs/dateOrNull"}
+          }
+        },
+        "rooms": {"type": "array", "items": {
+          "type": "object",
+          "required": ["roomKey"],
+          "properties": {
+            "roomKey": {"type": "string", "pattern": "^session_[A-Za-z0-9]+$"},
+            "role": {"enum": ["マネージャールーム", "作業・実装ルーム", "タスク相談ルーム", "その他"]},
+            "main": {"type": "boolean"},
+            "active": {"type": "boolean"},
+            "since": {"$ref": "#/$defs/dateOrNull"}
+          }
+        }},
+        "checkHistory": {"type": "array", "items": {
+          "type": "object",
+          "required": ["date"],
+          "properties": {
+            "date": {"$ref": "#/$defs/date"},
+            "start": {"$ref": "#/$defs/hhmm"},
+            "end": {"$ref": "#/$defs/hhmm"},
+            "room": {"type": "string"},
+            "timeSource": {"enum": ["conversation", "commits"]}
+          }
+        }},
+        "subtasks": {"type": ["array", "null"], "items": {"$ref": "#/$defs/task"}},
+        "issues": {"type": "array"}
+      }
+    }
+  }
+}
