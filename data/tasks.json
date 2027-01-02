@@ -7344,6 +7344,14 @@
               "end": "11:32",
               "room": "ServiceNow調査結果 相談ルーム(常設)",
               "timeSource": "conversation"
+            },
+            {
+              "date": "2027-01-03",
+              "start": "01:34",
+              "end": "01:43",
+              "room": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
+              "timeSource": "conversation",
+              "summary": "マネージャールーム0時処理の手順9dからの依頼で、01/02の正本更新(ba36e24: ルール35追加・ルール14追記、d696889: ルール35にタスクの文章ルール追加)を11リポジトリのCLAUDE.md(CORE-RULES目印の間)へ反映。pushはユーザー確認の上で実施。kizashi(2ea0268)・supermarket-price-tracker(9f96c60)・gemini-monitor(49001af)・ai-research-radar(1e7ec74)・Knowledge-Dashboard(d938cfb、main側)・study-app(80cfffa)・servicenow-sub-agent(1fc6f0c)・mirai-journal(af335bc)・ai-lab(e7a6052)・daily-maxim(5b3db58)・claude-voice-bridge(555d181)。各リポジトリの差分は10行追加・1行削除で、目印の外は変更なし。確認テスト: TARGETSの12件すべて、GitHub APIとraw.githubusercontent.comの両方で正本(d696889)と完全一致(rawは当初CDNキャッシュで旧版、約5分後に一致)。途中、Knowledge-Dashboardの手元のcloneが既定ブランチしか追跡しておらず古いmainを基準にしかけたが、push前に気付き最新mainで作り直した(外部への影響なし)。開始時刻は定期処理の通知が届いた時刻(01:33)を除き、このルームで作業を始めた時刻。"
             }
           ],
           "issues": [
