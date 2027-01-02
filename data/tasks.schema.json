@@ -224,7 +224,7 @@
             "properties": {
               "roomKey": {
                 "type": "string",
-                "pattern": "^session_[A-Za-z0-9]+$"
+                "pattern": "^(session_[A-Za-z0-9]+|ROOM-\\d{3,})$"
               },
               "role": {
                 "enum": [
@@ -242,6 +242,10 @@
               },
               "since": {
                 "$ref": "#/$defs/dateOrNull"
+              },
+              "source": {
+                "type": "string",
+                "description": "紐づけの根拠(例: ai-labのコミットc63c7acのClaude-Session行)"
               }
             }
           }
@@ -336,6 +340,45 @@
                   "pending",
                   "done"
                 ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z]+-\\d{3,}-A\\d+$",
+                "description": "作業項目の固定ID(チェック記録の紐づけ先。一度付けたら変えない)"
+              },
+              "doneAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "完了日時(JST、YYYY-MM-DDTHH:MM)"
+              },
+              "doneBy": {
+                "enum": [
+                  "ユーザー",
+                  "AI",
+                  null
+                ]
+              },
+              "answerType": {
+                "enum": [
+                  "none",
+                  "text",
+                  "choice"
+                ],
+                "description": "チェックだけでなく回答が要る作業(text=自由記述、choice=選択肢)"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "answer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           },
@@ -356,6 +399,98 @@
         "needsReview": {
           "type": "string",
           "description": "記録だけでは意味が曖昧で整理できなかった点(要確認、PTD-191)"
+        },
+        "updatedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+          "description": "最終更新日時(JST)。task_update.pyと画面の更新処理が自動で書く"
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unverified": {
+                "type": "boolean"
+              }
+            }
+          },
+          "description": "これまでの経緯(時系列3〜5項目。番号やIDだけで説明しない)"
+        },
+        "progressTable": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item",
+              "state"
+            ],
+            "properties": {
+              "item": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "完了",
+                  "対応中",
+                  "未着手",
+                  "ユーザー確認待ち",
+                  "ユーザー判断待ち",
+                  "保留",
+                  "経緯未確認"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "現在の状況(対応内容ごとの状態)"
+        },
+        "doneCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "タスク全体の完了条件"
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "topic",
+              "prompt"
+            ],
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "roomKey": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "記録から確かめられなかった点。画面ではリンクになり、確認用の文をコピーして担当ルームを開く"
         }
       }
     },

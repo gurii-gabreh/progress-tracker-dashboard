@@ -1719,7 +1719,27 @@
         "consumer": "mirai-journalがtasks.jsonを読み、日ごとのタスク別作業時間を表示する(同書6.)"
       },
       "accountNote": "account=Claudeアカウントの呼び名(メールアドレスは書かない)。2027-01-02時点の登録ルームはすべてlist_sessions(mine:true)で同じアカウントと確認できたためアカウントA(ユーザー了承01/02「全部『アカウントA』」)。別アカウントのルームができたらアカウントB。",
-      "roleNote": "role(マネージャールーム/作業・実装ルーム/タスク相談ルーム/その他)は2027-01-02ユーザー了承の案で設定(PTD-190)。ルーム別画面の並び・表示に使う。"
+      "roleNote": "role(マネージャールーム/作業・実装ルーム/タスク相談ルーム/その他)は2027-01-02ユーザー了承の案で設定(PTD-190)。ルーム別画面の並び・表示に使う。",
+      "pastRooms": [
+        {
+          "name": "マネージャールーム(2026-11-09週〜)",
+          "sessionId": "session_011sXeDjZZ88m9HVDEfBSR6i",
+          "role": "マネージャールーム",
+          "account": "アカウントA",
+          "createdAt": "2026-11-09",
+          "closedAt": "2026-12-02",
+          "repos": [
+            "progress-tracker-dashboard",
+            "ai-lab",
+            "task-wbs",
+            "servicenow-sub-agent",
+            "claude-voice-bridge",
+            "english-speaking-app"
+          ],
+          "source": "get_sessionのタイトル・作成日・最終更新日"
+        }
+      ],
+      "pastRoomsNote": "閉じたルーム(roomsから外したもの)のうち、タスクの対応ルームとして記録に残っているもの。画面で「過去のルーム」として名前・役割を出すために使う(PTD-192、ユーザー指示「過去の対応ルームも履歴として保持」)。"
     },
     "taskLedger": {
       "rule": "claude-core-rules.md ルール35",
@@ -1752,6 +1772,17 @@
         },
         "validation": "validate_tasks.pyが文字数超過・重複・詰め込み・ID不整合を警告(エラーにしない)"
       }
+    },
+    "wbsUpdate": {
+      "gasUrl": null,
+      "gasFile": "gas/wbs-update/Code.gs",
+      "recordFile": "data/user-actions.json",
+      "applyWorkflow": ".github/workflows/apply-user-actions.yml",
+      "scriptProperties": [
+        "WBS_PASS",
+        "GITHUB_TOKEN"
+      ],
+      "note": "タスクWBSの「🙋 あなたの作業」のチェック・回答を保存する仕組み(PTD-192)。画面→GAS(合言葉を確認)→data/user-actions.jsonへ追記→GitHub Actionsがtasks.jsonへ反映。gasUrlはGASを設置した後に書く(nullの間、画面のチェックは端末に「未保存」として残る)。鍵の値はここに書かない。"
     }
   }
 }

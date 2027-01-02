@@ -1,0 +1,4 @@
+{
+  "description": "タスクWBS画面(wbs/)の「💾 更新」で送られた、ユーザー自身のチェック・回答の記録(PTD-192)。GASが追記し、GitHub Actions(apply-user-actions.yml)がtasks.jsonのnextActionsへ反映する。反映済みはapplied=trueで残す。Claudeはここからもユーザーの作業完了を確認できる。",
+  "events": []
+}

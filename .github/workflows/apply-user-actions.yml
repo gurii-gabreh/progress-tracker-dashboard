@@ -1,0 +1,46 @@
+name: Apply user actions
+
+# PTD-192(2027-01-03): タスクWBS画面の「💾 更新」→GASが data/user-actions.json に記録を追記
+# → このワークフローが tasks.json の nextActions(チェック・回答)へ反映して、検証してからpushする。
+on:
+  push:
+    branches: ["main"]
+    paths: ["data/user-actions.json"]
+  workflow_dispatch:
+
+concurrency:
+  group: apply-user-actions
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write   # 反映後に公開ページを作り直す(GITHUB_TOKENのpushではdeploy-pagesが動かないため)
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema
+      - name: 反映してpush(拒否されたら取り込み直して最大4回)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 scripts/tasks/apply_user_actions.py || exit 1
+            if git diff --quiet; then echo "変更なし"; exit 0; fi
+            git add data/tasks.json data/user-actions.json
+            git commit -q -m "画面のチェック・回答をtasks.jsonへ反映(apply-user-actions)"
+            if git push -q origin HEAD:main; then
+              gh workflow run deploy-pages.yml --ref main
+              exit 0
+            fi
+            sleep $((i * 5))
+          done
+          exit 1

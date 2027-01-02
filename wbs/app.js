@@ -8,6 +8,10 @@
 
 const DATA_URL = "../data/tasks.json";
 const CONFIG_URL = "../data/ai-config.json";
+// 画面のチェック・回答の記録(PTD-192)。保存直後の状態を出すため、GitHub APIから直接読む(公開ページは反映に1〜2分かかる)
+const UA_API = "https://api.github.com/repos/gurii-gabreh/progress-tracker-dashboard/contents/data/user-actions.json?ref=main";
+const UA_URL = "../data/user-actions.json";
+const PASS_KEY = "wbs-pass-v1", DEVICE_KEY = "wbs-device-v1", PEND_KEY = "wbs-pending-v1";
 const REFRESH_MS = 5 * 60 * 1000;      // 自動更新の間隔
 const STALE_MS = 60 * 1000;            // 画面に戻ったとき、これより古ければ取り直す
 const STATUSES = ["判断待ち", "対応中", "未着手", "保留", "完了", "中止"];
@@ -66,11 +70,16 @@ async function load({ quiet = false } = {}) {
   S.loading = true;
   if (!quiet) setMeta("読み込み中…");
   try {
-    const [data, cfg] = await Promise.all([fetchJson(DATA_URL), fetchJson(CONFIG_URL).catch(() => null)]);
+    const [data, cfg, ua] = await Promise.all([fetchJson(DATA_URL), fetchJson(CONFIG_URL).catch(() => null), loadUserActions()]);
     if (!data || !Array.isArray(data.tasks)) throw new Error("tasks.json の形式が想定と違います(tasks配列がありません)");
     S.data = data;
     S.registry = (cfg && cfg.ai && cfg.ai.roomRegistry && cfg.ai.roomRegistry.rooms) || [];
+    // 閉じたルームも履歴として名前・役割を出す(PTD-192、ユーザー指示「過去の対応ルームも履歴として保持」)
+    S.pastRooms = ((cfg && cfg.ai && cfg.ai.roomRegistry && cfg.ai.roomRegistry.pastRooms) || []).map((r) => ({ ...r, _past: true }));
     S.registryMissing = !cfg;
+    S.gasUrl = (cfg && cfg.ai && cfg.ai.wbsUpdate && cfg.ai.wbsUpdate.gasUrl) || "";
+    S.uaEvents = ua ? (ua.events || []) : (S.uaEvents || []);
+    S.uaFailed = !ua;
     S.loadedAt = new Date();
     S.error = null;
     buildIndex();
@@ -95,7 +104,7 @@ function setMeta(text) {
 
 /* ---------- 索引づくり ---------- */
 function buildIndex() {
-  S.roomByKey = new Map(S.registry.filter((r) => r.sessionId).map((r) => [r.sessionId, r]));
+  S.roomByKey = new Map([...(S.pastRooms || []), ...S.registry].filter((r) => r.sessionId).map((r) => [r.sessionId, r]));
   S.roomByName = new Map(S.registry.filter((r) => r.name).map((r) => [r.name, r]));
   S.nodes = []; S.byId = new Map();
   const T = today();
@@ -111,6 +120,7 @@ function buildIndex() {
     });
   };
   walk(S.data.tasks, null, 0);
+  overlayUserActions();
   for (const n of S.nodes) {
     const sc = n.t.schedule || {};
     n.plannedEnd = isDate(sc.plannedEnd) ? sc.plannedEnd : null;
@@ -121,7 +131,10 @@ function buildIndex() {
     n.decision = (n.t.decision && n.t.decision.needed) || n.t.status === "判断待ち";
     n.rooms = roomsOf(n.t);
     n.accounts = [...new Set(n.rooms.map((r) => r.account).filter(Boolean))];
+    n.touched = touchedOf(n.t);
   }
+  const lat = (n) => { n.latest = n.children.reduce((m, c) => { const v = lat(c); return v > m ? v : m; }, n.touched); return n.latest; };
+  S.nodes.filter((n) => !n.parent).forEach(lat);
   // 子タスクからの集計(末端タスクの完了数。中止は分母から除く)
   const roll = (n) => {
     if (!n.children.length) {
@@ -141,8 +154,8 @@ function roomsOf(t) {
     const info = S.roomByKey.get(r.roomKey);
     out.push({
       key: r.roomKey, name: (info && info.name) || r.roomKey, role: r.role || (info && info.role) || "",
-      account: (info && info.account) || "", main: !!r.main, active: r.active !== false && !!info, derived: false,
-      lastAt: (info && (info.lastRecordedAt || info.createdAt)) || r.since || "",
+      account: (info && info.account) || "", main: !!r.main, active: r.active !== false && !!info && !info._past, derived: false,
+      lastAt: (info && (info.closedAt || info.lastRecordedAt || info.createdAt)) || r.since || "", source: r.source || "",
     });
   }
   if (!out.length) {
@@ -199,8 +212,21 @@ function visibleSet() {
   }
   return { vis, hit };
 }
+// 並び順(PTD-192、ユーザー指示01/03「親タスクも丸ごと、更新日時が最新のものを丸ごと移動」):
+// 親タスクは「自分と子孫のうち最も新しい更新」で並べ、子タスクも同じ規則で並べる。親子のまとまりは崩さない。
 function sortNodes(list) {
-  return [...list].sort((a, b) => (STATUSES.indexOf(a.t.status) - STATUSES.indexOf(b.t.status)) || (a.order - b.order));
+  return [...list].sort((a, b) => (b.latest || "").localeCompare(a.latest || "") || (a.order - b.order));
+}
+// 更新日時(JST)。updatedAt(日時)が無ければ updated(日付)・作業履歴の日付から取る。時刻は推測で足さない
+function touchedOf(t) {
+  const c = [t.updatedAt, t.updated].filter((v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v));
+  for (const h of t.checkHistory || []) if (h && isDate(h.date)) c.push(h.end && /^\d\d:\d\d$/.test(h.end) && h.end !== "24:00" ? `${h.date}T${h.end}` : h.date);
+  return c.sort().pop() || "";
+}
+function fmtTouched(s) {
+  if (!s) return "";
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  return m ? `${+m[2]}/${+m[3]}${m[4] ? ` ${m[4]}:${m[5]}` : ""}` : "";
 }
 
 /* ---------- 共通部品 ---------- */
@@ -244,6 +270,9 @@ function render() {
   const banner = $("#banner");
   if (S.error && S.data) {
     banner.innerHTML = `<div class="banner error" role="alert">⚠ 最新データの取得に失敗しました(${esc(S.error)})。表示は ${hhmm(S.loadedAt)} に取得したデータです。<button type="button" class="icon-btn" data-action="reload">再試行</button></div>`;
+  } else if (S.data && Object.keys(pendAll()).length) {
+    const ids = [...new Set(Object.values(pendAll()).map((x) => x.taskId))];
+    banner.innerHTML = `<div class="banner info" role="status">● 未保存のチェックが${Object.keys(pendAll()).length}件あります(${ids.map((i) => `<button type="button" class="linkish" data-open="${esc(i)}">${esc(i)}</button>`).join("・")})。タスクを開いて「💾 更新」を押すと保存されます。</div>`;
   } else banner.innerHTML = S.registryMissing && S.data ? `<div class="banner info">ルーム一覧(ai-config.json)を取得できなかったため、ルーム名・アカウントは表示されません。</div>` : "";
   const view = $("#view");
   if (!S.data) {
@@ -286,7 +315,8 @@ function renderList(view) {
     rows += `<tr class="row-cat"><td colspan="5"><div class="name-cell"><button type="button" class="twisty" data-toggle="${esc(cKey)}" aria-expanded="${cOpen}" aria-label="${esc(cat)}を開閉">${TWISTY}</button><span>${CAT_ICON[cat]} ${esc(cat)}<span class="group-meta">${catHit}件</span></span></div></td></tr>`;
     cards += `<div class="card-group cat"><button type="button" class="twisty" data-toggle="${esc(cKey)}" aria-expanded="${cOpen}" aria-label="${esc(cat)}を開閉">${TWISTY}</button>${CAT_ICON[cat]} ${esc(cat)} <span class="group-meta">${catHit}件</span></div>`;
     if (!cOpen) continue;
-    const groups = [...new Set(catNodes.map((n) => n.group))].sort((a, b) => a.localeCompare(b, "ja"));
+    const gLatest = (g) => catNodes.filter((n) => n.group === g && !n.parent).reduce((m, n) => (n.latest > m ? n.latest : m), "");
+    const groups = [...new Set(catNodes.map((n) => n.group))].sort((a, b) => gLatest(b).localeCompare(gLatest(a)) || a.localeCompare(b, "ja"));
     for (const g of groups) {
       const top = sortNodes(catNodes.filter((n) => n.group === g && !n.parent));
       if (!top.length) continue;
@@ -307,13 +337,13 @@ function renderList(view) {
         const flag = n.t.decision && n.t.decision.needed ? `<span class="decision-flag">要判断</span>` : "";
         rows += `<tr class="row-task" tabindex="0" data-open="${esc(n.id)}"${dim}>
           <td><div class="name-cell" style="padding-left:${depth * 18}px">${tw}<div class="name-main"><div class="task-name"><span class="task-id">${esc(n.id)}</span>${esc(nameOf(n.t))}${flag}</div>${nextHtml(n)}</div></div></td>
-          <td>${stBadge(n.t.status)}<div>${priBadge(n.t.priority)}</div></td>
+          <td>${stBadge(n.t.status)}<div>${priBadge(n.t.priority)}</div>${n.latest ? `<div class="upd">更新 ${esc(fmtTouched(n.latest))}</div>` : ""}</td>
           <td><div class="rooms-cell">${roomLinks(n)}</div></td>
           <td>${dueHtml(n)}</td>
           <td>${progHtml(n)}</td></tr>`;
         cards += `<div class="card" tabindex="0" data-open="${esc(n.id)}"${dim} style="${depth ? `margin-left:${Math.min(depth, 3) * 14}px;` : ""}${hit.has(n) ? "" : "opacity:.6"}">
           <div class="card-top"><div class="card-title"><span class="task-id">${esc(n.id)}</span>${esc(nameOf(n.t))}${flag}</div><span class="card-chev" aria-hidden="true">›</span></div>
-          <div class="card-line">${stBadge(n.t.status)} ${priBadge(n.t.priority)} <span>📅 ${dueHtml(n)}</span></div>
+          <div class="card-line">${stBadge(n.t.status)} ${priBadge(n.t.priority)} <span>📅 ${dueHtml(n)}</span>${n.latest ? `<span class="upd">🕒 更新 ${esc(fmtTouched(n.latest))}</span>` : ""}</div>
           ${nextLine(n.t) ? `<div class="card-next">次: ${esc(nextLine(n.t))}</div>` : ""}
           ${n.children.length ? progHtml(n) : ""}
           <div class="card-line rooms-cell">${roomLinks(n)}</div>
@@ -596,6 +626,12 @@ function renderAdmin(view) {
       <div class="btns"><button type="button" class="btn-secondary" data-admin="orch">構成と依頼文を見る</button></div></section>
     <section class="admin-card"><h3>⚙ Routine設定</h3><p>定期処理(Routine)の実行回数・時刻の変更依頼文を作ります。ここでは自動反映されません(Claudeのチャットに貼ると変更されます)。</p>
       <div class="btns"><button type="button" class="btn-secondary" data-admin="routine">依頼文を作る</button></div></section>
+    <section class="admin-card"><h3>🔑 この端末の更新設定</h3>
+      <p>「🙋 あなたの作業」のチェック・回答を保存するための合言葉です。端末ごとに1回だけ登録します(この端末のブラウザにだけ保存され、リポジトリには書きません)。${S.gasUrl ? "" : "<br><b>更新用のGASがまだ設定されていません。</b>設定されるまでは、チェックは「未保存」のまま端末に残ります。"}</p>
+      <label class="set-row">合言葉 <input type="password" id="set-pass" autocomplete="off" value="" placeholder="${getPass() ? "登録済み(変更するときだけ入力)" : "合言葉を入力"}"></label>
+      <label class="set-row">端末の名前(任意) <input type="text" id="set-device" maxlength="40" value="${esc((() => { try { return localStorage.getItem(DEVICE_KEY) || ""; } catch (e) { return ""; } })())}" placeholder="例: iPhone / 自宅PC"></label>
+      <div class="btns"><button type="button" class="btn-primary" data-pass="save">登録して接続テスト</button><button type="button" class="btn-secondary" data-pass="forget">この端末から消す</button></div>
+      <p class="muted" id="set-msg" role="status" aria-live="polite"></p></section>
     <section class="admin-card"><h3>🔄 データ・同期</h3>
       <p>正本: <a href="../data/tasks.json" target="_blank" rel="noopener">data/tasks.json</a>(データ更新 ${esc(d.updatedAt || "不明")}・${S.nodes.length}件)<br>
       形の決まり: <a href="../data/tasks.schema.json" target="_blank" rel="noopener">tasks.schema.json</a>。AIが更新するとGitHub Actionsで自動検証されます。<br>
@@ -787,6 +823,125 @@ function rerenderTaskBody() {
   renderTaskModalBody(id); if (body) body.scrollTop = top;
 }
 
+
+async function passAction(kind) {
+  const msg = $("#set-msg");
+  if (kind === "forget") { try { localStorage.removeItem(PASS_KEY); } catch (e) { /* 無し */ } msg.textContent = "この端末から合言葉を消しました"; render(); return; }
+  const v = $("#set-pass").value, dev = $("#set-device").value.trim();
+  try { if (v) localStorage.setItem(PASS_KEY, v); localStorage.setItem(DEVICE_KEY, dev); } catch (e) { msg.textContent = "この端末では保存できません(プライベートブラウズ等)"; return; }
+  msg.textContent = "接続テスト中…";
+  try { const j = await callGas({ action: "ping" }); msg.textContent = `✅ 接続できました(GAS ${j.version})`; }
+  catch (e) { msg.textContent = `⚠ ${e.message}`; }
+}
+
+/* ---------- 画面のチェック・回答の保存(PTD-192) ----------
+ * チェックはまず「未保存」として端末にため、「💾 更新」でGASへ送る。GASが data/user-actions.json に記録し、
+ * GitHub Actions が tasks.json へ反映する。保存に失敗したら「未保存」のまま残す(完了したように見せない)。 */
+async function loadUserActions() {
+  try {
+    // GitHub APIが応答しないときに画面全体が止まらないよう、5秒で公開ページのコピーへ切り替える
+    const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 5000);
+    const r = await fetch(UA_API, { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store", signal: ac.signal }).finally(() => clearTimeout(timer));
+    if (r.ok) return await r.json();
+  } catch (e) { /* 公開ページのコピーへ */ }
+  try { return await fetchJson(UA_URL); } catch (e) { return null; }
+}
+function overlayUserActions() {
+  // まだtasks.jsonへ反映されていない記録(applied=false)を重ねる。反映済みはtasks.jsonが正しい
+  const evs = [...(S.uaEvents || []), ...(S.uaLocal || [])].filter((e) => e && !e.applied);
+  const seen = new Set();
+  for (const e of evs) {
+    if (seen.has(e.id)) continue; seen.add(e.id);
+    const n = S.byId.get(e.taskId); if (!n) continue;
+    const a = (n.t.nextActions || []).find((x) => x && x.id === e.actionId); if (!a) continue;
+    Object.assign(a, e.status === "done" ? { status: "done", doneAt: e.at, doneBy: "ユーザー" } : { status: "pending", doneAt: null, doneBy: null });
+    if (e.answer != null) a.answer = e.answer;
+    a._pendingApply = true;
+    if ((e.at || "") > (n.t.updatedAt || "")) n.t.updatedAt = e.at;
+  }
+}
+function pendStore() { try { return JSON.parse(localStorage.getItem(PEND_KEY) || "{}"); } catch (e) { return {}; } }
+function pendSave(p) { try { localStorage.setItem(PEND_KEY, JSON.stringify(p)); } catch (e) { /* 画面上だけ */ } S.pendMem = p; }
+function pendAll() { return S.pendMem || pendStore(); }
+function pendFor(taskId) { return Object.values(pendAll()).filter((x) => x.taskId === taskId); }
+function effAction(a) { const p = a.id && pendAll()[a.id]; return p ? { ...a, status: p.status, answer: p.answer != null ? p.answer : a.answer, _unsaved: true } : a; }
+function setPending(taskId, a, patch) {
+  const p = { ...pendAll() };
+  const cur = p[a.id] || { taskId, actionId: a.id, status: a.status === "done" ? "done" : "pending", answer: a.answer == null ? null : a.answer };
+  const next = { ...cur, ...patch };
+  // サーバーの状態と同じに戻ったら未保存から外す
+  if (next.status === (a.status === "done" ? "done" : "pending") && (next.answer || "") === (a.answer || "")) delete p[a.id]; else p[a.id] = next;
+  pendSave(p);
+}
+function getPass() { try { return localStorage.getItem(PASS_KEY) || ""; } catch (e) { return ""; } }
+async function callGas(payload) {
+  if (!S.gasUrl) throw new Error("更新用のGASがまだ設定されていません(設定後に使えます。チェックは未保存のまま残ります)");
+  const pass = getPass();
+  if (!pass) throw new Error("この端末に合言葉が登録されていません(⚙️管理 → 🔑 この端末の更新設定)");
+  let r;
+  try {
+    r = await fetch(S.gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...payload, pass }) });
+  } catch (e) { throw new Error("通信できませんでした(電波・GASのURLを確認してください)"); }
+  let j = null; try { j = await r.json(); } catch (e) { /* 下で扱う */ }
+  if (!r.ok || !j) throw new Error(`GASから正しい応答がありませんでした(HTTP ${r.status})`);
+  if (!j.ok) throw new Error(j.error || "保存に失敗しました");
+  return j;
+}
+async function saveChanges(taskId) {
+  const list = pendFor(taskId);
+  if (!list.length || (S.saving && S.saving.state === "saving")) return;
+  S.saving = { taskId, state: "saving" }; rerenderTaskBody();
+  try {
+    let device = ""; try { device = localStorage.getItem(DEVICE_KEY) || ""; } catch (e) { /* 無し */ }
+    const j = await callGas({ action: "save", device, changes: list.map(({ taskId: t, actionId, status, answer }) => ({ taskId: t, actionId, status, answer })) });
+    S.uaLocal = [...(S.uaLocal || []), ...(j.events || [])];
+    const p = { ...pendAll() }; list.forEach((x) => delete p[x.actionId]); pendSave(p);
+    S.saving = { taskId, state: "done", msg: `✅ ${j.saved}件を保存しました(${j.at})。tasks.jsonへの反映は1〜2分で自動で行われます。` };
+    buildIndex(); render();
+  } catch (e) {
+    S.saving = { taskId, state: "error", msg: `⚠ 保存できませんでした: ${e.message}(チェックは「未保存」のまま残っています)` };
+  }
+  rerenderTaskBody();
+}
+function todoItemHtml(t, a0, checkable) {
+  const a = effAction(a0), done = a.status === "done";
+  const state = a._unsaved ? `<span class="todo-st unsaved">● 未保存</span>` : done ? `<span class="todo-st done">✅ 完了${a.doneAt ? ` ${esc(fmtTouched(a.doneAt))}` : ""}${a0._pendingApply ? "(反映待ち)" : ""}</span>` : `<span class="todo-st">未対応</span>`;
+  const id = esc(a0.id || "");
+  let ans = "";
+  if (checkable && (a.answerType === "text" || a.answerType === "choice")) {
+    const opts = Array.isArray(a.options) ? a.options : [];
+    ans = a.answerType === "choice" && opts.length
+      ? `<div class="todo-ans" role="radiogroup" aria-label="回答">${opts.map((o) => `<button type="button" class="q-chip" role="radio" aria-checked="${a.answer === o}" data-todo-ans="${id}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
+      : `<textarea class="todo-text" data-todo-text="${id}" rows="2" placeholder="回答を書いてください(例: 載せるアプリの名前)">${esc(a.answer || "")}</textarea>`;
+  } else if (a.answer) ans = `<div class="muted todo-answer">回答: ${esc(a.answer)}</div>`;
+  const box = checkable
+    ? `<input type="checkbox" class="todo-cb" data-todo="${id}" data-task="${esc(t.id)}" ${done ? "checked" : ""} aria-label="${esc(a.title)}を完了にする">`
+    : `<span class="todo-dot" aria-hidden="true">${done ? "☑" : "・"}</span>`;
+  return `<li class="todo${done ? " is-done" : ""}"><label class="todo-row">${box}<span class="todo-title">${esc(a.title)}</span></label>${state}${a.room ? `<span class="who">${esc(a.room)}</span>` : ""}${ans}</li>`;
+}
+function refreshSaveBar(taskId) {
+  const el = document.querySelector(`[data-savebar="${CSS.escape(taskId)}"]`); const n = S.byId.get(taskId);
+  if (el && n) el.outerHTML = saveBarHtml(n.t);
+}
+function saveBarHtml(t) {
+  const n = pendFor(t.id).length, st = S.saving && S.saving.taskId === t.id ? S.saving : null;
+  const msg = st ? `<div class="save-msg ${st.state}" role="status" aria-live="polite">${st.state === "saving" ? "⏳ 保存中…" : esc(st.msg || "")}</div>` : "";
+  if (!n && !msg) return `<div class="save-bar" data-savebar="${esc(t.id)}" hidden></div>`;
+  return `<div class="save-bar" data-savebar="${esc(t.id)}">${n ? `<button type="button" class="btn-primary q-btn" data-save-task="${esc(t.id)}" ${st && st.state === "saving" ? "disabled" : ""}>💾 更新(未保存 ${n}件)</button>` : ""}${msg}</div>`;
+}
+const UNVERIFIED_TPL = (t, topic) => `【経緯の確認依頼】タスク ${t.id}「${nameOf(t)}」について、次の点が記録(tasks.json・コミット)から確認できませんでした。\n確認したい点: ${topic}\n当時の会話や作業から確かめ、分かった内容を tasks.json の timeline(これまでの経緯)・progressTable(現在の状況)へ反映してください。分からない場合は、推測せず「分からない」と答えてください。`;
+function fallbackRoom() { const r = S.registry.find((x) => x.role === "マネージャールーム" && x.sessionId); return r ? { key: r.sessionId, name: r.name } : null; }
+function allRoomsOf(n) {
+  // このタスク自身のルームと、子孫タスクのルーム(区別して表示)。親にだけあれば子でも「親タスクのルーム」として見せる
+  const own = n.rooms;
+  const kids = [];
+  const walkK = (m) => m.children.forEach((c) => { if (c.rooms.length) kids.push({ n: c, rooms: c.rooms }); walkK(c); });
+  walkK(n);
+  let inherited = null;
+  if (!own.length) for (let p = n.parent; p; p = p.parent) if (p.rooms.length) { inherited = { n: p, rooms: p.rooms }; break; }
+  return { own, kids, inherited };
+}
+
 function taskBodyHtml(n) {
   const t = n.t, d = t.decision && typeof t.decision === "object" ? t.decision : {};
   const sec = (title, body, cls = "") => body ? `<section class="m-sec ${cls}"><h3>${title}</h3>${body}</section>` : "";
@@ -798,13 +953,25 @@ function taskBodyHtml(n) {
   // 目的・概要
   const goal = t.goal && once(t.goal) ? t.goal : "";
   const overview = t.title && t.task && normTxt(t.task) !== normTxt(t.title) && !goal && once(t.task) ? t.task : "";
-  const goalHtml = goal ? sec("🎯 目的", `<p class="m-p">${esc(goal)}</p>`) : overview ? sec("📝 概要", `<p class="m-p">${esc(overview)}</p>`) : "";
+  const goalHtml = goal ? sec("🎯 当初の目的", `<p class="m-p">${esc(goal)}</p>`) : overview ? sec("📝 概要", `<p class="m-p">${esc(overview)}</p>`) : "";
+
+  // これまでの経緯(上部に常時表示、PTD-192)
+  const room0 = mainRoom(n) || (allRoomsOf(n).inherited && allRoomsOf(n).inherited.rooms.find((r) => r.key)) || fallbackRoom();
+  const unv = (topic, prompt, key) => { const rk = key || (room0 && room0.key) || ""; return `<button type="button" class="unverified" data-unverified="${esc(t.id)}" data-room="${esc(rk)}" data-prompt="${esc(prompt || UNVERIFIED_TPL(t, topic))}" title="確認用の文をコピーして、担当のClaudeルームを開きます">❓ 経緯未確認: ${esc(topic)} ↗</button>`; };
+  const tl = (Array.isArray(t.timeline) ? t.timeline : []).filter((x) => x && x.text);
+  const unvList = (Array.isArray(t.unverified) ? t.unverified : []).filter((x) => x && x.topic);
+  const tlHtml = tl.length || unvList.length ? sec("🕘 これまでの経緯", `${tl.length ? `<ol class="m-story">${tl.map((x) => `<li>${x.date ? `<span class="d">${esc(shortD(x.date) || x.date)}</span>` : ""}<span>${esc(x.text)}</span></li>`).join("")}</ol>` : ""}${unvList.length ? `<div class="unv-list">${unvList.map((u) => unv(u.topic, u.prompt, u.roomKey)).join("")}</div>` : ""}<p class="muted q-note">詳しい履歴は下の「📋 作業履歴」「🗒 経緯・ご指示の原文」にあります。</p>`) : "";
+  const ptab = (Array.isArray(t.progressTable) ? t.progressTable : []).filter((x) => x && x.item);
+  const stCls = (s) => ({ "完了": "done", "対応中": "doing", "ユーザー確認待ち": "wait", "ユーザー判断待ち": "wait", "未着手": "todo", "保留": "hold", "経緯未確認": "unv" })[s] || "todo";
+  const ptabHtml = ptab.length ? `<table class="m-ptab"><thead><tr><th>対応内容</th><th>状況</th></tr></thead><tbody>${ptab.map((x) => `<tr><td>${esc(x.item)}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ""}</td><td><span class="ps ps-${stCls(x.state)}">${x.state === "完了" ? "✅" : x.state.includes("待ち") ? "⏳" : x.state === "経緯未確認" ? "❓" : "・"} ${esc(x.state)}</span></td></tr>`).join("")}</tbody></table>` : "";
+  const crit = (Array.isArray(t.doneCriteria) ? t.doneCriteria : []).filter(Boolean);
+  const critHtml = crit.length ? sec("🏁 完了条件", `<ul class="m-list">${crit.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`) : "";
 
   // 現在の状況・問題点
   const cs = t.currentSummary && once(t.currentSummary) ? t.currentSummary : "";
   const blockers = (Array.isArray(t.blockers) ? t.blockers : []).filter(Boolean);
   const review = typeof t.needsReview === "string" && t.needsReview.trim() ? `<div class="m-review">⚠ 要確認: ${esc(t.needsReview)}</div>` : "";
-  const statusHtml = cs || blockers.length || review ? sec("📌 現在の状況", `${cs ? `<p class="m-p">${esc(cs)}</p>` : ""}${blockers.length ? `<div class="m-sub">⚠ 問題点</div><ul class="m-list">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}${review}`) : "";
+  const statusHtml = cs || blockers.length || review || ptabHtml ? sec("📌 現在の状況", `${cs ? `<p class="m-p">${esc(cs)}</p>` : ""}${ptabHtml}${blockers.length ? `<div class="m-sub">⚠ 問題点(止まっている原因)</div><ul class="m-list">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}${review}`) : "";
 
   // 判断事項
   const qs = activeQuestions(t), openQs = qs.filter((q) => q.status !== "answered");
@@ -831,16 +998,33 @@ function taskBodyHtml(n) {
   }
 
   // 次にやること(ユーザー/AIを分ける)
-  const acts = (Array.isArray(t.nextActions) ? t.nextActions : []).filter((a) => a && a.title && a.status !== "done");
-  const actList = (arr) => `<ul class="m-todo">${arr.map((a) => `<li><span>${esc(a.title)}</span>${a.room ? `<span class="who">${esc(a.room)}</span>` : ""}</li>`).join("")}</ul>`;
-  const userActs = acts.filter((a) => a.assignee === "ユーザー"), aiActs = acts.filter((a) => a.assignee !== "ユーザー");
+  const all = (Array.isArray(t.nextActions) ? t.nextActions : []).filter((a) => a && a.title);
+  const userAll = all.filter((a) => a.assignee === "ユーザー"), aiAll = all.filter((a) => a.assignee !== "ユーザー");
+  const doneN = (arr) => arr.filter((a) => effAction(a).status === "done").length;
+  const closed = isClosed(t.status);
   let nextHtml = "";
-  if (userActs.length) nextHtml += sec("🙋 あなたの作業", actList(userActs));
-  if (aiActs.length) nextHtml += sec("📌 AI側の残作業", actList(aiActs));
-  if (!acts.length && t.nextAction && once(t.nextAction)) nextHtml += sec("▶ 次にやること", textBlock(t.nextAction));
+  if (userAll.length) {
+    const canCheck = (a) => !!a.id && !closed;
+    nextHtml += sec(`🙋 あなたの作業<span class="todo-count">${doneN(userAll)}/${userAll.length}件</span>`,
+      `<ul class="m-todo check">${userAll.map((a) => todoItemHtml(t, a, canCheck(a))).join("")}</ul>${saveBarHtml(t)}${userAll.some((a) => !a.id) ? `<p class="muted q-note">※ IDの無い古い作業項目はチェックできません。</p>` : ""}`);
+  }
+  const aiOpen = aiAll.filter((a) => a.status !== "done");
+  if (aiAll.length) nextHtml += sec(`📌 AI側の残作業<span class="todo-count">${doneN(aiAll)}/${aiAll.length}件</span>`, `<ul class="m-todo">${[...aiOpen, ...aiAll.filter((a) => a.status === "done")].map((a) => todoItemHtml(t, a, false)).join("")}</ul>`);
+  if (!all.length && t.nextAction && once(t.nextAction)) nextHtml += sec("▶ 次にやること", textBlock(t.nextAction));
 
   // 対応ルーム
-  const roomsHtml = n.rooms.length ? `<div class="m-rooms">${n.rooms.map((r) => `<div class="m-room">${roomLink(r)}${r.key ? `<a class="btn-secondary resume-btn" href="${roomUrl(r.key)}" target="_blank" rel="noopener" data-resume="${esc(n.id)}" title="再開用の一文をコピーしてからルームを開きます">▶ このルームで再開</a>` : ""}<span class="muted">${esc(r.account || "アカウント未設定")} ・ ${esc(r.role || "役割未設定")} ・ ${r.active ? "使用中" : "過去"}${r.main ? " ・ メイン" : ""}${r.lastAt ? ` ・ 最終 ${esc(r.lastAt)}` : ""}</span></div>`).join("")}</div>` : `<span class="no-room">ルーム未紐づけ</span>`;
+  const roomRow = (r) => `<div class="m-room">${roomLink(r)}${r.key ? `<a class="btn-secondary resume-btn" href="${roomUrl(r.key)}" target="_blank" rel="noopener" data-resume="${esc(n.id)}" title="再開用の一文をコピーしてからルームを開きます">▶ このルームで再開</a>` : ""}<span class="muted">${esc(r.account || "アカウント未設定")} ・ ${esc(r.role || "役割未設定")} ・ ${r.active ? "使用中" : "過去のルーム"}${r.main ? " ・ メイン" : ""}${r.lastAt ? ` ・ 最終 ${esc(r.lastAt)}` : ""}${r.source ? ` ・ 根拠: ${esc(r.source)}` : ""}</span></div>`;
+  const AR = allRoomsOf(n);
+  let roomsHtml = "";
+  if (AR.own.length) roomsHtml += `<div class="m-sub">このタスクのルーム</div><div class="m-rooms">${AR.own.map(roomRow).join("")}</div>`;
+  if (AR.inherited) roomsHtml += `<div class="m-sub">親タスク(${esc(AR.inherited.n.id)} ${esc(nameOf(AR.inherited.n.t))})のルーム</div><div class="m-rooms">${AR.inherited.rooms.map(roomRow).join("")}</div>`;
+  if (AR.kids.length) { // 同じルームは1回だけ出し、そのルームで対応した子タスクを並べる
+    const byRoom = new Map();
+    AR.kids.forEach((k) => k.rooms.forEach((r) => { const key = r.key || r.name; if (!byRoom.has(key)) byRoom.set(key, { r, kids: [] }); byRoom.get(key).kids.push(k.n); }));
+    const ownKeys = new Set(AR.own.map((r) => r.key || r.name));
+    roomsHtml += `<div class="m-sub">子タスクのルーム</div><div class="m-rooms">${[...byRoom.values()].map(({ r, kids }) => `<div class="m-kidroom">${roomRow(r)}<div class="kid-list">${ownKeys.has(r.key || r.name) ? `<span class="muted">このタスクと同じルーム ・ </span>` : ""}${kids.map((c) => `<button type="button" class="linkish" data-open="${esc(c.id)}" title="${esc(nameOf(c.t))}">${esc(c.id)}</button>`).join(" ")}<span class="muted">(${kids.length}件)</span></div></div>`).join("")}</div>`;
+  }
+  if (!roomsHtml) roomsHtml = `<span class="no-room">ルーム未紐づけ(記録からルームを特定できませんでした)</span>`;
 
   // 詳細(折りたたみ)
   const kids = sortNodes(n.children);
@@ -890,9 +1074,11 @@ function taskBodyHtml(n) {
 
   return `
     ${goalHtml}
+    ${tlHtml}
     ${statusHtml}
     ${decHtml}
     ${nextHtml}
+    ${critHtml}
     ${sec("💬 対応ルーム", roomsHtml)}
     <div class="m-folds">
     ${fold("🧩 親・子・関連タスク", famCount ? `${famCount}件` : "", famHtml)}
@@ -903,7 +1089,7 @@ function taskBodyHtml(n) {
     ${fold("🔧 技術的な詳細", "", techParts.join(""))}
     ${fold("🔗 成果物・資料", "", linksHtml)}
     </div>
-    <p class="muted m-foot">最終更新: ${esc(t.updated && isDate(t.updated) ? t.updated : "記録なし")}${t.legacyId ? ` ・ 旧ID ${esc(t.legacyId)}` : ""} ・ <a href="#task=${esc(t.id)}" data-copy-link="${esc(t.id)}">このタスクのリンクをコピー</a></p>`;
+    <p class="muted m-foot">最終更新: ${esc(n.touched ? fmtTouched(n.touched) : "記録なし")}${t.legacyId ? ` ・ 旧ID ${esc(t.legacyId)}` : ""} ・ <a href="#task=${esc(t.id)}" data-copy-link="${esc(t.id)}">このタスクのリンクをコピー</a></p>`;
 }
 
 function resumeText(id) {
@@ -998,8 +1184,35 @@ window.addEventListener("popstate", () => {
 });
 
 /* ---------- 操作(イベント委譲) ---------- */
+document.addEventListener("change", (e) => {
+  const cb = e.target.closest && e.target.closest("[data-todo]");
+  if (!cb) return;
+  const n = S.byId.get(cb.dataset.task); const a = n && (n.t.nextActions || []).find((x) => x.id === cb.dataset.todo);
+  if (!a) return;
+  setPending(n.id, a, { status: cb.checked ? "done" : "pending" });
+  if (S.saving && S.saving.taskId === n.id && S.saving.state !== "saving") S.saving = null;
+  rerenderTaskBody();
+});
 document.addEventListener("click", async (e) => {
   const el = e.target;
+  const sv = el.closest("[data-save-task]");
+  if (sv) { saveChanges(sv.dataset.saveTask); return; }
+  const ta = el.closest("[data-todo-ans]");
+  if (ta) {
+    const tid = ta.dataset.todoAns.replace(/-A\d+$/, ""); const n = S.byId.get(tid); const a = n && (n.t.nextActions || []).find((x) => x.id === ta.dataset.todoAns);
+    if (a) { const cur = effAction(a); setPending(tid, a, { answer: cur.answer === ta.dataset.val ? null : ta.dataset.val, status: cur.answer === ta.dataset.val ? cur.status : "done" }); rerenderTaskBody(); }
+    return;
+  }
+  const uv = el.closest("[data-unverified]");
+  if (uv) { // 経緯未確認: 確認用の文をコピーして担当ルームを開く(既存ルームの入力欄へ直接入れる公式の方法は無い)
+    const ok = await copyText(uv.dataset.prompt);
+    if (uv.dataset.room) { window.open(roomUrl(uv.dataset.room), "_blank", "noopener"); toast(ok ? "確認用の文をコピーしました。開いたルームの入力欄に貼って送信してください" : "コピーできませんでした"); }
+    else textModal("確認用の文(担当ルームが特定できません)", uv.dataset.prompt, { note: "担当のルームが記録に無いため、マネージャールーム等に貼って送信してください。" });
+    if (!ok && uv.dataset.room) textModal("確認用の文(手動でコピーしてください)", uv.dataset.prompt, { note: "自動でコピーできませんでした。" });
+    return;
+  }
+  const ps = el.closest("[data-pass]");
+  if (ps) { await passAction(ps.dataset.pass); return; }
   const rs = el.closest("[data-resume]");
   if (rs) { // 突発的アイディア(ユーザー了承01/02): 再開用の一文をコピーしてからルームを開く(リンクの既定動作で新しいタブ)
     copyText(resumeText(rs.dataset.resume)).then((ok) => toast(ok ? "再開用の一文をコピーしました。ルームに貼って送信してください" : "コピーできませんでした"));
@@ -1093,6 +1306,11 @@ document.addEventListener("input", (e) => {
   const tg = e.target;
   if (tg.dataset.free !== undefined && tg.dataset.q) { // 自由記述・その他(下書きだけ保存。再描画しない=入力中のフォーカスを保つ)
     const q = findQuestion(tg.dataset.q); if (q) { const a = ansGet(q); ansSet(q, { ...a, other: tg.value, hold: tg.value.trim() ? false : a.hold }); updateAnswerProgress(q.id.replace(/-Q\d+$/, "")); }
+    return;
+  }
+  if (tg.dataset.todoText) { // 作業の回答(入力中は再描画しない)
+    const tid = tg.dataset.todoText.replace(/-A\d+$/, ""); const n = S.byId.get(tid); const a = n && (n.t.nextActions || []).find((x) => x.id === tg.dataset.todoText);
+    if (a) { setPending(tid, a, { answer: tg.value.trim() ? tg.value : null }); refreshSaveBar(tid); }
     return;
   }
   if (tg.dataset.memo) { S.ansMemo = { ...(S.ansMemo || {}), [tg.dataset.memo]: tg.value }; return; }
