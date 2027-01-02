@@ -1501,7 +1501,8 @@
           "createdAt": "2027-01-02",
           "lastRecordedAt": "2027-01-01",
           "note": "2027-01-02、ユーザー指示「マネージャールームを作り直して」で旧session_011sXeDnezcsCBm78iqxinoE(マネージャールーム(2026-12-11〜))から付け替え。定期処理3本(日次ログtrig_01Y3GR9jqqr8pRCLvwXykdPM・CLAUDE.md毎日0時trig_019vTUe1EphWepY2rPhzKzbp・土日12時trig_013ESg9V2SCNxemDHqod366Q)を新ルームへ作り直し、旧3本は削除。",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "マネージャールーム"
         },
         {
           "name": "ServiceNow調査結果 相談ルーム(常設)",
@@ -1514,7 +1515,8 @@
           "recording": "self-reserve",
           "createdAt": "2026-11-15",
           "lastRecordedAt": "2027-01-01",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "タスク相談ルーム"
         },
         {
           "name": "Felo 調査結果 取り込みルーム(常設)",
@@ -1527,7 +1529,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-11-15",
           "lastRecordedAt": null,
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "その他"
         },
         {
           "name": "Grok 調査結果 取り込みルーム(常設)",
@@ -1540,7 +1543,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-11-15",
           "lastRecordedAt": null,
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "その他"
         },
         {
           "name": "AI技術公開サイト 構想ルーム",
@@ -1553,7 +1557,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-11-02",
           "lastRecordedAt": null,
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "タスク相談ルーム"
         },
         {
           "name": "開発仕様書・課題管理表 後埋めルーム",
@@ -1566,7 +1571,8 @@
           "createdAt": "2026-12-30",
           "lastRecordedAt": "2027-01-01",
           "note": "2026-12-31、ユーザー選択「その場で記録にする」(このルームは最初の依頼で都度記録と決まっていたため)。",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "作業・実装ルーム"
         },
         {
           "name": "SN Check & Knowledge 構想ルーム",
@@ -1579,7 +1585,8 @@
           "createdAt": "2026-12-12",
           "lastRecordedAt": "2026-12-31",
           "note": "2026-12-31、ユーザー選択: 扱うリポジトリはsn-check-knowledgeのみ/記録方法はその場で記録(12/12のルーム開設時からの都度記録を継続)。アプリ名は2026-12-28にCheck Sheet & Knowledgeへ表示名変更。",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "タスク相談ルーム"
         },
         {
           "name": "ジャーナル専用ルーム(mirai-journal)",
@@ -1591,7 +1598,8 @@
           "recording": "self-reserve",
           "createdAt": "2026-12-09",
           "lastRecordedAt": "2027-01-01",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "その他"
         },
         {
           "name": "格言通知サイト 構想ルーム",
@@ -1604,7 +1612,8 @@
           "recording": "self-reserve",
           "createdAt": "2026-12-26",
           "lastRecordedAt": "2027-01-01",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "タスク相談ルーム"
         },
         {
           "name": "daily-maxim 格言データ作成(動画→格言)引き継ぎ",
@@ -1616,7 +1625,8 @@
           "recording": "self-reserve",
           "createdAt": "2026-12-29",
           "lastRecordedAt": "2026-12-31",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "作業・実装ルーム"
         },
         {
           "name": "SN PDI作業で実装確認ルーム12/15",
@@ -1629,7 +1639,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-12-14",
           "lastRecordedAt": "2026-12-31",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "作業・実装ルーム"
         },
         {
           "name": "あとで見るメモ(案A) 構想ルーム",
@@ -1641,7 +1652,8 @@
           "recording": "self-reserve",
           "createdAt": "2026-11-15",
           "lastRecordedAt": null,
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "タスク相談ルーム"
         },
         {
           "name": "報告・説明の練習ルーム",
@@ -1654,7 +1666,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-12-31",
           "lastRecordedAt": "2026-12-31",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "タスク相談ルーム"
         },
         {
           "name": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
@@ -1676,7 +1689,8 @@
           "recording": "on-the-spot",
           "createdAt": "2027-01-01",
           "lastRecordedAt": "2027-01-01",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "作業・実装ルーム"
         },
         {
           "name": "タスクWBS刷新 作業ルーム(PTD-190)",
@@ -1690,7 +1704,8 @@
           "createdAt": "2027-01-02",
           "lastRecordedAt": null,
           "note": "2027-01-02、ユーザー「推奨案で進める」によりマネージャールームがcreate_sessionで作成(PTD-190)。",
-          "account": "アカウントA"
+          "account": "アカウントA",
+          "role": "作業・実装ルーム"
         }
       ],
       "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。",
@@ -1701,7 +1716,8 @@
         "procedure": "room-recordsスキル3c、claude-core-rules.mdルール14",
         "consumer": "mirai-journalがtasks.jsonを読み、日ごとのタスク別作業時間を表示する(同書6.)"
       },
-      "accountNote": "account=Claudeアカウントの呼び名(メールアドレスは書かない)。2027-01-02時点の登録ルームはすべてlist_sessions(mine:true)で同じアカウントと確認できたためアカウントA(ユーザー了承01/02「全部『アカウントA』」)。別アカウントのルームができたらアカウントB。"
+      "accountNote": "account=Claudeアカウントの呼び名(メールアドレスは書かない)。2027-01-02時点の登録ルームはすべてlist_sessions(mine:true)で同じアカウントと確認できたためアカウントA(ユーザー了承01/02「全部『アカウントA』」)。別アカウントのルームができたらアカウントB。",
+      "roleNote": "role(マネージャールーム/作業・実装ルーム/タスク相談ルーム/その他)は2027-01-02ユーザー了承の案で設定(PTD-190)。ルーム別画面の並び・表示に使う。"
     },
     "taskLedger": {
       "rule": "claude-core-rules.md ルール35",
