@@ -685,7 +685,7 @@ function renderTaskModalBody(id) {
   const txt = (s) => s ? `<div class="body">${esc(s)}</div>` : "";
   const d = t.decision;
   const decisionHtml = d && d.needed ? `<div class="m-decision"><div class="body"><b>判断内容・理由:</b> ${esc(d.reason || "未記録")}</div>${d.recommendation ? `<div class="body" style="margin-top:4px"><b>🤖 AIの推奨案:</b> ${esc(d.recommendation)}</div>` : ""}<div class="muted" style="font-size:12px;margin-top:4px">判断待ち開始: ${esc(d.since || "記録なし")}</div></div>` : "";
-  const roomsHtml = n.rooms.length ? `<div class="m-rooms">${n.rooms.map((r) => `<div class="m-room">${roomLink(r)}<span class="muted">${esc(r.account || "アカウント未設定")} ・ ${esc(r.role || "役割未設定")} ・ ${r.active ? "使用中" : "過去"}${r.main ? " ・ メイン" : ""}${r.lastAt ? ` ・ 最終 ${esc(r.lastAt)}` : ""}</span></div>`).join("")}</div>` : `<span class="no-room">ルーム未紐づけ</span>`;
+  const roomsHtml = n.rooms.length ? `<div class="m-rooms">${n.rooms.map((r) => `<div class="m-room">${roomLink(r)}${r.key ? `<a class="btn-secondary resume-btn" href="${roomUrl(r.key)}" target="_blank" rel="noopener" data-resume="${esc(n.id)}" title="再開用の一文をコピーしてからルームを開きます">▶ このルームで再開</a>` : ""}<span class="muted">${esc(r.account || "アカウント未設定")} ・ ${esc(r.role || "役割未設定")} ・ ${r.active ? "使用中" : "過去"}${r.main ? " ・ メイン" : ""}${r.lastAt ? ` ・ 最終 ${esc(r.lastAt)}` : ""}</span></div>`).join("")}</div>` : `<span class="no-room">ルーム未紐づけ</span>`;
   const sc = t.schedule || {};
   const dates = [["開始予定", sc.start], ["終了予定", sc.plannedEnd], ["実際の完了日", sc.actualEnd]].filter(([, v]) => isDate(v));
   let delay = "";
@@ -718,6 +718,17 @@ function renderTaskModalBody(id) {
     <p class="muted" style="font-size:12px;margin-top:14px">最終更新: ${esc(t.updated && isDate(t.updated) ? t.updated : "記録なし")}${t.legacyId ? ` ・ 旧ID ${esc(t.legacyId)}` : ""} ・ <a href="#task=${esc(t.id)}" data-copy-link="${esc(t.id)}">このタスクのリンクをコピー</a></p>`;
 }
 
+function resumeText(id) {
+  const n = S.byId.get(id); if (!n) return "";
+  const t = n.t, d = t.decision;
+  return [
+    `タスクID ${t.id}「${t.task || t.title}」の続きをこのルームで進めます。`,
+    `現在の状態: ${t.status}`,
+    t.nextAction ? `次にやること: ${t.nextAction}` : "",
+    d && d.needed ? `判断待ち: ${d.reason || ""}` : "",
+    "まず gurii-gabreh/progress-tracker-dashboard の data/tasks.json でこのタスクの最新の状態を確認し、claude-core-rules.md ルール35に従って作業開始時に状態を更新してください。",
+  ].filter(Boolean).join("\n");
+}
 function textModal(title, text, { editable = true, note = "" } = {}) {
   openModal({
     type: "text", title: `<h2 class="modal-title" id="modal-title">${esc(title)}</h2>`,
@@ -791,6 +802,11 @@ window.addEventListener("popstate", () => {
 /* ---------- 操作(イベント委譲) ---------- */
 document.addEventListener("click", async (e) => {
   const el = e.target;
+  const rs = el.closest("[data-resume]");
+  if (rs) { // 突発的アイディア(ユーザー了承01/02): 再開用の一文をコピーしてからルームを開く(リンクの既定動作で新しいタブ)
+    copyText(resumeText(rs.dataset.resume)).then((ok) => toast(ok ? "再開用の一文をコピーしました。ルームに貼って送信してください" : "コピーできませんでした"));
+    return;
+  }
   if (el.closest("[data-room-link]")) return; // ルームリンク: Claudeを開くだけ(モーダルは開かない)
   const more = el.closest("[data-more-rooms]");
   if (more) { e.stopPropagation(); S.openRooms.add(more.dataset.moreRooms); render(); return; }

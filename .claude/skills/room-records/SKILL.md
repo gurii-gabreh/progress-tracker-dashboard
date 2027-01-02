@@ -27,7 +27,7 @@ claude-core-rules.mdルール14・28の詳しい手順。経緯・旧文面は`d
 
 ## 3. 作業記録(深夜にまとめて記録する方式)
 
-- 作業中はtasks.json・credit-log.json・Task-WBSに記録しない。実装のcommit・mainへの反映はその場で行う(後回しにするのは記録だけ)。
+- 作業中はtasks.jsonの実績(detail・note・checkHistory)・credit-log.jsonに記録しない。実装のcommit・mainへの反映はその場で行う(後回しにするのは記録だけ)。状態・次にやること・判断事項・対応ルームは下記3dのとおりその場で反映する(ルール35)。Task-WBSへの記録は2027-01-02に廃止(PTD-190、tasks.jsonに一元化)。
 - 代わりに計画タブの項目の`metadata`へ書いておく: `taskId`(該当タスクID、新規なら"new")・`detail`(何を・なぜ・どう対応したか)・`note`(経緯・ユーザー指示の原文)・`commits`(コミットID)・`checked`(確認・テストの内容と結果)。
 - 記録はその日の夜にまとめて行う。計画タブは**そのルームの中からしか読めない**(他のルームの定期処理からは読めない)ため、各ルームが自分の分を記録する。
   - マネージャールーム: 0時の定期処理「マネージャールーム日次ログ(全履歴)」が記録する。
@@ -90,9 +90,30 @@ keys = [(x['id'], c.get('date'), c.get('room')) for x in walk(t) for c in (x.get
 assert not [k for k, v in collections.Counter(keys).items() if v > 1]
 ```
 
+### 3d. タスク台帳の登録・更新(その場で反映するもの、2027-01-02追加、ルール35)
+
+2027-01-02、PTD-190、ユーザー指示「ユーザーがClaudeと会話するだけでタスクが自動登録・更新され、ダッシュボードで現在の状況が分かる状態にしたい」「状態はその場・実績は夜」。
+
+1. 実行すると決まった作業が出たら(相談中に実行が決まったもの・作業中の追加対応を含む。雑談・不採用の案は対象外)、tasks.jsonに既存タスクがないかIDやキーワードで探す(全体を開かず、Pythonで`id`・`task`・`status`だけ一覧する)。あれば更新、無ければ新規。
+2. 書き換えは必ず`scripts/task_update.py`で行う。操作をJSONに書いて渡す:
+   ```json
+   [
+     {"op": "add", "parent": null, "task": {"id": "auto:PTD", "repo": "progress-tracker-dashboard", "task": "要件", "priority": "中", "status": "対応中", "wbsCategory": "アプリ作成", "nextAction": "次にやること", "note": "経緯・ユーザー指示の原文"}},
+     {"op": "set", "id": "PTD-190", "fields": {"status": "対応中", "nextAction": "…"}},
+     {"op": "decision", "id": "PTD-190", "decision": {"needed": true, "reason": "判断してほしいこと", "recommendation": "AIの推奨案", "since": "2027-01-02"}},
+     {"op": "room", "id": "PTD-190", "room": {"roomKey": "<get_sessionのid>", "role": "作業・実装ルーム", "main": true, "active": true, "since": "2027-01-02"}}
+   ]
+   ```
+   `python3 scripts/task_update.py ops.json -m "PTD-190: 状態更新(<ルーム名>)"`。成功すると「反映しました: <コミットID>」と出る。「未反映」と出たら、その旨をユーザーに報告する(計画タブのmetadataにも残す)。
+3. その場で反映するのは status(作業開始時に対応中)・nextAction・decision・rooms。判断が済んだら`decision.needed`をfalseにする。statusを完了にするのはユーザーの了承後(ルール30)。
+4. 夜にまとめるもの(detail・note・checkHistory・credit-log・schedule.actualEnd)は、従来どおり計画タブのmetadataに材料を残し、3aの今夜の記録で書く。今夜の記録もtask_update.pyの`history`操作で書いてよい(同じ日付×ルームは増えずに更新される)。
+5. 引き継ぎ: 新しいルームに引き継ぐときは、旧ルームの`room`を`active:false`にして残し(消さない)、新しいルームを`main:true`で登録する。
+6. 作業の終わりに、この会話で出た「実行が決まった作業」がtasks.jsonにすべてあるか、状態・次にやることが最新かを確かめる。
+7. ダッシュボードの🧭タスクWBS(wbs/)は閲覧専用で、tasks.jsonを5分ごと・画面復帰時に読み直す。pushしたら数分で画面に出る。
+
 ### 3b. ルーム一覧(ai-config.jsonのai.roomRegistry)
 
-- 新しいルームを作ったら(create_sessionで作った場合は作った側、ユーザーが作った場合はそのルーム自身が最初の作業で)、一覧の`rooms`に登録する: `name`・`sessionId`・`purpose`・`repos`・`recording`(`self-reserve`=3aの予約方式/`on-the-spot`=その場で記録/`manager-nightly`=マネージャールームの0時の処理)・`createdAt`・`lastRecordedAt`。
+- 新しいルームを作ったら(create_sessionで作った場合は作った側、ユーザーが作った場合はそのルーム自身が最初の作業で)、一覧の`rooms`に登録する: `name`・`sessionId`・`purpose`・`repos`・`recording`(`self-reserve`=3aの予約方式/`on-the-spot`=その場で記録/`manager-nightly`=マネージャールームの0時の処理)・`createdAt`・`lastRecordedAt`・`role`(マネージャールーム/作業・実装ルーム/タスク相談ルーム/その他)・`account`(「アカウントA」等の呼び名。メールアドレスは書かない。`list_sessions`(mine:true)に出るルームは同じアカウント。分からなければ書かない)。sessionIdとタイトルは`get_session`(引数なし)で自分のものを取る。
 - ルームが不要になったら一覧から外す(残っている「今夜の記録」の予約があれば`delete_trigger`で消す)。外したことはmanager-room-log.json等の記録とコミット履歴に残る。
 - マネージャールームの0時の処理は、一覧の各ルームについて、前日にそのルームから行われたコミット(コミットの`Claude-Session`の行で見分ける)があるのにtasks.jsonへの記録が無ければ、記録漏れとして報告する。
 
@@ -121,7 +142,7 @@ assert not dups and all(ids), (dups, ids.count(None))
 ## 5. マネージャールームの日次ログ
 
 - `data/manager-room-log.json`の`entries`へ、前日の会話(相談・決定・完了作業・未解決)を時系列で要約して追記する。新しいルームや他のルームへ引き継ぐときは、まずこのファイルを読む。
-- 同じ処理で次も確認する: 完了なのにdetailが空のタスク、credit-log.jsonへの書き漏れ、AI最新情報のC-番号の採番、data/inbox/の取り込み待ち、Task-WBS「各アプリ作成」との差分(全タスク対象・完了も削除しない・plannedEndはnullにしない)。詳しい手順はその定期処理の指示文が正本。
+- 同じ処理で次も確認する: 完了なのにdetailが空のタスク、credit-log.jsonへの書き漏れ、AI最新情報のC-番号の採番、data/inbox/の取り込み待ち。(Task-WBS「各アプリ作成」へのコピーは2027-01-02に廃止、PTD-190。Task-WBSは読み取り専用の記録)詳しい手順はその定期処理の指示文が正本。
 - 定期処理の紐付け先(session_id・trigger_id)はファイルに固定で書かず、`list_triggers`で確認する。
 
 ## 6. マネージャールームの作り直し(ローテーション)

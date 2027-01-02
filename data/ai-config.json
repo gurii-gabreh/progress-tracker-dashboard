@@ -697,6 +697,17 @@
         "夜の記録(0時・23:50の予約・その場で記録のどれでも)では、その日に扱った各タスクのcheckHistoryのその日の1件に、開始時刻start・終了時刻end(その日の最後のやり取り)・ルーム名room・時刻の出どころtimeSourceを書く。日付が変わったら新しい1件。時刻は会話の記録から取り、定期処理の時刻は入れない。推測では書かない(2027-01-01追加、ユーザー指示。room-recordsスキル3c)。",
         "経緯: 深夜の記録処理がマネージャールームの計画タブしか読めず、ServiceNow調査結果相談ルームの作業がtasks.jsonに0件だったことが2026-12-31に分かった。"
       ]
+    },
+    "taskLedger": {
+      "title": "🧭 タスク台帳(tasks.json)の運用",
+      "overview": "会話だけでタスクが自動登録・更新され、🧭タスクWBSで「今何をしているか・次に何をするか・何が止まっているか・どのルームで再開できるか」が分かるようにするルール(2027-01-02追加、PTD-190、claude-core-rules.mdルール35)。",
+      "points": [
+        "実行すると決まった作業は必ずtasks.jsonのタスクにする(雑談・不採用の案は登録しない)。既存タスクがあれば新規作成せず更新する",
+        "書き換えはscripts/task_update.py(最新取り込み→検証→push、拒否時は再試行)。GitHub Actions(validate-tasks.yml)がスキーマ・ID重複・日付形式・同じタスク×日付×ルームの重複を検証する",
+        "その場で反映: 状態(対応中)・次にやること・判断事項(decision)・対応ルーム(rooms)。夜にまとめて記録: detail・note・checkHistory・credit-log・実績日(ルール14)",
+        "ルームは作業開始時にget_sessionで自分のsessionIdを取り、ルーム一覧と担当タスクへ登録する。引き継ぎでは旧ルームを消さずactive:falseにする。取れない情報は推測で書かない",
+        "完了にするのはユーザー確認後(ルール30)。反映できなかったときは「未反映」と報告する"
+      ]
     }
   },
   "ai": {
@@ -1489,7 +1500,8 @@
           "recording": "manager-nightly",
           "createdAt": "2027-01-02",
           "lastRecordedAt": "2027-01-01",
-          "note": "2027-01-02、ユーザー指示「マネージャールームを作り直して」で旧session_011sXeDnezcsCBm78iqxinoE(マネージャールーム(2026-12-11〜))から付け替え。定期処理3本(日次ログtrig_01Y3GR9jqqr8pRCLvwXykdPM・CLAUDE.md毎日0時trig_019vTUe1EphWepY2rPhzKzbp・土日12時trig_013ESg9V2SCNxemDHqod366Q)を新ルームへ作り直し、旧3本は削除。"
+          "note": "2027-01-02、ユーザー指示「マネージャールームを作り直して」で旧session_011sXeDnezcsCBm78iqxinoE(マネージャールーム(2026-12-11〜))から付け替え。定期処理3本(日次ログtrig_01Y3GR9jqqr8pRCLvwXykdPM・CLAUDE.md毎日0時trig_019vTUe1EphWepY2rPhzKzbp・土日12時trig_013ESg9V2SCNxemDHqod366Q)を新ルームへ作り直し、旧3本は削除。",
+          "account": "アカウントA"
         },
         {
           "name": "ServiceNow調査結果 相談ルーム(常設)",
@@ -1501,7 +1513,8 @@
           ],
           "recording": "self-reserve",
           "createdAt": "2026-11-15",
-          "lastRecordedAt": "2027-01-01"
+          "lastRecordedAt": "2027-01-01",
+          "account": "アカウントA"
         },
         {
           "name": "Felo 調査結果 取り込みルーム(常設)",
@@ -1513,7 +1526,8 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2026-11-15",
-          "lastRecordedAt": null
+          "lastRecordedAt": null,
+          "account": "アカウントA"
         },
         {
           "name": "Grok 調査結果 取り込みルーム(常設)",
@@ -1525,7 +1539,8 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2026-11-15",
-          "lastRecordedAt": null
+          "lastRecordedAt": null,
+          "account": "アカウントA"
         },
         {
           "name": "AI技術公開サイト 構想ルーム",
@@ -1537,7 +1552,8 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2026-11-02",
-          "lastRecordedAt": null
+          "lastRecordedAt": null,
+          "account": "アカウントA"
         },
         {
           "name": "開発仕様書・課題管理表 後埋めルーム",
@@ -1549,7 +1565,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-12-30",
           "lastRecordedAt": "2027-01-01",
-          "note": "2026-12-31、ユーザー選択「その場で記録にする」(このルームは最初の依頼で都度記録と決まっていたため)。"
+          "note": "2026-12-31、ユーザー選択「その場で記録にする」(このルームは最初の依頼で都度記録と決まっていたため)。",
+          "account": "アカウントA"
         },
         {
           "name": "SN Check & Knowledge 構想ルーム",
@@ -1561,7 +1578,8 @@
           "recording": "on-the-spot",
           "createdAt": "2026-12-12",
           "lastRecordedAt": "2026-12-31",
-          "note": "2026-12-31、ユーザー選択: 扱うリポジトリはsn-check-knowledgeのみ/記録方法はその場で記録(12/12のルーム開設時からの都度記録を継続)。アプリ名は2026-12-28にCheck Sheet & Knowledgeへ表示名変更。"
+          "note": "2026-12-31、ユーザー選択: 扱うリポジトリはsn-check-knowledgeのみ/記録方法はその場で記録(12/12のルーム開設時からの都度記録を継続)。アプリ名は2026-12-28にCheck Sheet & Knowledgeへ表示名変更。",
+          "account": "アカウントA"
         },
         {
           "name": "ジャーナル専用ルーム(mirai-journal)",
@@ -1572,7 +1590,8 @@
           ],
           "recording": "self-reserve",
           "createdAt": "2026-12-09",
-          "lastRecordedAt": "2027-01-01"
+          "lastRecordedAt": "2027-01-01",
+          "account": "アカウントA"
         },
         {
           "name": "格言通知サイト 構想ルーム",
@@ -1584,7 +1603,8 @@
           ],
           "recording": "self-reserve",
           "createdAt": "2026-12-26",
-          "lastRecordedAt": "2027-01-01"
+          "lastRecordedAt": "2027-01-01",
+          "account": "アカウントA"
         },
         {
           "name": "daily-maxim 格言データ作成(動画→格言)引き継ぎ",
@@ -1595,7 +1615,8 @@
           ],
           "recording": "self-reserve",
           "createdAt": "2026-12-29",
-          "lastRecordedAt": "2026-12-31"
+          "lastRecordedAt": "2026-12-31",
+          "account": "アカウントA"
         },
         {
           "name": "SN PDI作業で実装確認ルーム12/15",
@@ -1607,7 +1628,8 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2026-12-14",
-          "lastRecordedAt": "2026-12-31"
+          "lastRecordedAt": "2026-12-31",
+          "account": "アカウントA"
         },
         {
           "name": "あとで見るメモ(案A) 構想ルーム",
@@ -1618,7 +1640,8 @@
           ],
           "recording": "self-reserve",
           "createdAt": "2026-11-15",
-          "lastRecordedAt": null
+          "lastRecordedAt": null,
+          "account": "アカウントA"
         },
         {
           "name": "報告・説明の練習ルーム",
@@ -1630,7 +1653,8 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2026-12-31",
-          "lastRecordedAt": "2026-12-31"
+          "lastRecordedAt": "2026-12-31",
+          "account": "アカウントA"
         },
         {
           "name": "CLAUDE.md一括最新化 作業ルーム(PTD-063)",
@@ -1651,7 +1675,8 @@
           ],
           "recording": "on-the-spot",
           "createdAt": "2027-01-01",
-          "lastRecordedAt": "2027-01-01"
+          "lastRecordedAt": "2027-01-01",
+          "account": "アカウントA"
         },
         {
           "name": "タスクWBS刷新 作業ルーム(PTD-190)",
@@ -1664,7 +1689,8 @@
           "recording": "self-reserve",
           "createdAt": "2027-01-02",
           "lastRecordedAt": null,
-          "note": "2027-01-02、ユーザー「推奨案で進める」によりマネージャールームがcreate_sessionで作成(PTD-190)。"
+          "note": "2027-01-02、ユーザー「推奨案で進める」によりマネージャールームがcreate_sessionで作成(PTD-190)。",
+          "account": "アカウントA"
         }
       ],
       "note": "2026-12-31、ユーザーが登録するルームを選択(AskUserQuestion)。記録方法は全て「作業した日だけ予約」(self-reserve)。reposが空のルームは扱うリポジトリをまだ確認していない(各ルームへの連絡時に確認する)。",
@@ -1674,7 +1700,25 @@
         "source": "gurii-gabreh/mirai-journal docs/work-log-requirements.md (fb47d07)",
         "procedure": "room-recordsスキル3c、claude-core-rules.mdルール14",
         "consumer": "mirai-journalがtasks.jsonを読み、日ごとのタスク別作業時間を表示する(同書6.)"
-      }
+      },
+      "accountNote": "account=Claudeアカウントの呼び名(メールアドレスは書かない)。2027-01-02時点の登録ルームはすべてlist_sessions(mine:true)で同じアカウントと確認できたためアカウントA(ユーザー了承01/02「全部『アカウントA』」)。別アカウントのルームができたらアカウントB。"
+    },
+    "taskLedger": {
+      "rule": "claude-core-rules.md ルール35",
+      "summary": "tasks.jsonを唯一の正本とし、AIが会話の中でタスクを登録・更新する。状態・次にやること・判断事項・対応ルームはその場でscripts/task_update.pyから反映し、実績(detail・note・checkHistory・credit-log)はルール14どおり夜にまとめて記録する。",
+      "schema": "data/tasks.schema.json(status=未着手/対応中/判断待ち/保留/完了/中止、wbsCategory、schedule{start,plannedEnd,actualEnd}、decision{needed,reason,recommendation,since}、rooms[{roomKey(=sessionId),role,main,active}])",
+      "tools": {
+        "update": "scripts/task_update.py ops.json -m <メッセージ>(操作: set/add(id=auto:接頭辞で採番)/history/room/decision)",
+        "validate": "scripts/tasks/validate_tasks.py",
+        "ci": ".github/workflows/validate-tasks.yml"
+      },
+      "roomRoles": [
+        "マネージャールーム",
+        "作業・実装ルーム",
+        "タスク相談ルーム",
+        "その他"
+      ],
+      "background": "2027-01-02、PTD-190(タスクWBS刷新)。Task-WBSとの二重管理をやめ、tasks.jsonに一元化した。ダッシュボードは閲覧専用(wbs/)。"
     }
   }
 }
