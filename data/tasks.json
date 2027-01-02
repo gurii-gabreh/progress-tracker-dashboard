@@ -1109,11 +1109,11 @@
       "task": "格言系ショート動画からの文字起こし",
       "priority": "中",
       "status": "対応中",
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "category": "manual",
-      "note": "2026-12-27〜29、作業ルームから派生したルームで実施。ユーザー指示の経緯:「送ったら要約して」→「動画単位でまとめて(報告を動画ごとに)」→「言いたいことのメインをタイトルに、補足説明をつける」→「今の格言も動画ごとにまとめて」→「勝手に格言を分けないで(動画1本=格言1件)」→「動画自体は削除してね、文言だけ見せる」→「コミットする」。発言者は動画内で名前が出ない場合は推測せず『発言者不明』(ユーザー了承済み)。 2026-12-30: ユーザー指示「これ、codex側で対応するようにしたい」→引き継ぎプロンプト作成。書き込み先は「inboxでお願い」、statusは定期処理9bの誤登録を避けるため「格言取り込み待ち」(ユーザー選択)、inbox READMEに追記。Web版Codexに動画を添付できるかが公式資料で確認できず、ユーザーがWhisper Webで文字起こしした文字をClaudeに貼る流れに変更(ユーザー選択「文字をClaudeに貼る」、理由はClaudeの使用量節約)。q008は「裏面」→「恨み」の読み替えを「案のまま登録」で了承。2026-12-31: 記録方法がself-reserveに変わり、ルーム一覧のreposをprogress-tracker-dashboardに登録(ユーザー確認)。",
-      "detail": "格言サイトdaily-maxim用のデータを動画から作成。faster-whisperは音声認識モデルの配布サーバー(cas-server.xethub.hf.co / us.aws.cdn.hf.co)がネットワーク設定で拒否され使えなかったため、ユーザー選択により動画の字幕を画像として切り出して読む方式に変更(格言の場面は1秒3枚で文言を確認)。データ形式は id/text/author/note のまま、text=動画で言いたいことのメイン(字幕の文言)、note=自分の言葉で書き直した補足説明(著作権配慮、文字起こし全文は保存しない)。サイト(tmp/daily-maxim/index.html)は1件を<details>で開閉式にし初期は閉じた状態に改修、test/check.jsに開閉確認を追加。 【2026-12-30〜31】Codex向け引き継ぎ(data/inbox/YYYY-MM-DD-daily-maxim-quotes.json、type daily-maxim-quotes、status 格言取り込み待ち)をdata/inbox/README.mdに明記(689d4d2)し、Whisper Web方式へ変えたため「現在は未使用」と追記(8da534b)。Whisper Web(ブラウザ内で動く文字起こし)の文字からq008「本当の勝利とはやり返すことではなく、恨みに使う力を自分の人生を進める力に変えること」(発言者不明)を登録(d962709)。ai-config.jsonのroomRegistryでこのルームのreposを登録(ee4292f)。",
-      "output": "tmp/daily-maxim/data/quotes.json(8件、q001〜q008)、tmp/daily-maxim/index.html、tmp/daily-maxim/test/check.js(コミット d36e19e・d962709)、data/inbox/README.md(格言データの受け渡し、689d4d2・8da534b)",
+      "note": "2026-12-27〜29、作業ルームから派生したルームで実施。ユーザー指示の経緯:「送ったら要約して」→「動画単位でまとめて(報告を動画ごとに)」→「言いたいことのメインをタイトルに、補足説明をつける」→「今の格言も動画ごとにまとめて」→「勝手に格言を分けないで(動画1本=格言1件)」→「動画自体は削除してね、文言だけ見せる」→「コミットする」。発言者は動画内で名前が出ない場合は推測せず『発言者不明』(ユーザー了承済み)。 2026-12-30: ユーザー指示「これ、codex側で対応するようにしたい」→引き継ぎプロンプト作成。書き込み先は「inboxでお願い」、statusは定期処理9bの誤登録を避けるため「格言取り込み待ち」(ユーザー選択)、inbox READMEに追記。Web版Codexに動画を添付できるかが公式資料で確認できず、ユーザーがWhisper Webで文字起こしした文字をClaudeに貼る流れに変更(ユーザー選択「文字をClaudeに貼る」、理由はClaudeの使用量節約)。q008は「裏面」→「恨み」の読み替えを「案のまま登録」で了承。2026-12-31: 記録方法がself-reserveに変わり、ルーム一覧のreposをprogress-tracker-dashboardに登録(ユーザー確認)。 2027-01-01: テスト出力の画面キャプチャを.gitignoreへ(ユーザー選択「無視リストに入れる」)。格言通知サイト構想ルームからdaily-maximがgurii-gabreh/daily-maximへ移ったと連絡(DMX-001)を受け、不要になった行を削除(ユーザー選択「その行を消す」)、このルームにdaily-maximを接続(ユーザー選択「今接続する」)。",
+      "detail": "格言サイトdaily-maxim用のデータを動画から作成。faster-whisperは音声認識モデルの配布サーバー(cas-server.xethub.hf.co / us.aws.cdn.hf.co)がネットワーク設定で拒否され使えなかったため、ユーザー選択により動画の字幕を画像として切り出して読む方式に変更(格言の場面は1秒3枚で文言を確認)。データ形式は id/text/author/note のまま、text=動画で言いたいことのメイン(字幕の文言)、note=自分の言葉で書き直した補足説明(著作権配慮、文字起こし全文は保存しない)。サイト(tmp/daily-maxim/index.html)は1件を<details>で開閉式にし初期は閉じた状態に改修、test/check.jsに開閉確認を追加。 【2026-12-30〜31】Codex向け引き継ぎ(data/inbox/YYYY-MM-DD-daily-maxim-quotes.json、type daily-maxim-quotes、status 格言取り込み待ち)をdata/inbox/README.mdに明記(689d4d2)し、Whisper Web方式へ変えたため「現在は未使用」と追記(8da534b)。Whisper Web(ブラウザ内で動く文字起こし)の文字からq008「本当の勝利とはやり返すことではなく、恨みに使う力を自分の人生を進める力に変えること」(発言者不明)を登録(d962709)。ai-config.jsonのroomRegistryでこのルームのreposを登録(ee4292f)。 【2027-01-01】.gitignoreにtmp/daily-maxim/test/out/を追加(b73726f)→移行により削除(034d856)。gurii-gabreh/daily-maximをこのルームに接続し、data/quotes.json 8件(q001〜q008)・test/check.js全項目成功を確認(変更なし)。",
+      "output": "gurii-gabreh/daily-maxim の data/quotes.json(8件、q001〜q008)、index.html、test/check.js(progress-tracker-dashboardのtmp/daily-maximから移行済み、7a53be5)。data/inbox/README.md(格言データの受け渡し、現在は未使用)",
       "issues": [
         {
           "id": "ISS-077",
@@ -1170,7 +1170,7 @@
           ]
         }
       ],
-      "nextAction": "文字起こしが貼られるたびに、動画1本=格言1件で案を出し、確認後にquotes.jsonへ追加(次はq009、目安30件)。",
+      "nextAction": "ユーザーがWhisper Webの文字起こしを貼るたびに、動画1本=格言1件で案(要約+タイトル)を出し、確認後に gurii-gabreh/daily-maxim の data/quotes.json へ追加する(次はq009、目安30件、push前にユーザー確認)。",
       "checkHistory": [
         {
           "date": "2026-12-29",
@@ -1183,6 +1183,15 @@
         {
           "date": "2026-12-31",
           "result": "ai-config.jsonのroomRegistry更新後、JSONとして読めることを確認。今夜の記録をsend_laterで予約し、同名の予約が無いことを事前確認。"
+        },
+        {
+          "date": "2027-01-01",
+          "summary": ".gitignore対応(追加→daily-maxim移行で削除)、daily-maximリポジトリ接続とデータ・テスト確認。",
+          "result": "daily-maximで node test/check.js 全項目成功(8件・ID重複なし)。progress-tracker-dashboardのgit statusが空であることを確認。",
+          "start": "00:49",
+          "end": "11:33",
+          "room": "daily-maxim 格言データ作成(動画→格言)引き継ぎ",
+          "timeSource": "conversation"
         }
       ],
       "wbsCategory": "アプリ作成",
