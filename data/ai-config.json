@@ -1500,7 +1500,7 @@
           ],
           "recording": "manager-nightly",
           "createdAt": "2027-01-02",
-          "lastRecordedAt": "2027-01-01",
+          "lastRecordedAt": "2027-01-02",
           "note": "2027-01-02、ユーザー指示「マネージャールームを作り直して」で旧session_011sXeDnezcsCBm78iqxinoE(マネージャールーム(2026-12-11〜))から付け替え。定期処理3本(日次ログtrig_01Y3GR9jqqr8pRCLvwXykdPM・CLAUDE.md毎日0時trig_019vTUe1EphWepY2rPhzKzbp・土日12時trig_013ESg9V2SCNxemDHqod366Q)を新ルームへ作り直し、旧3本は削除。",
           "account": "アカウントA",
           "role": "マネージャールーム"
