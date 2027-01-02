@@ -375,3 +375,4 @@ details.past-rooms > summary, details.sec > summary { cursor: pointer; min-heigh
 .dc-qs { margin-top: 6px; }
 .dc-qs ol { margin: 4px 0 0; padding-left: 1.4em; }
 @media (min-width: 761px) { .q-actions { flex-direction: row; } .q-actions .q-btn { flex: 1 1 0; } }
+.m-review { margin-top: 8px; font-size: 14px; color: var(--hold-fg); overflow-wrap: anywhere; }

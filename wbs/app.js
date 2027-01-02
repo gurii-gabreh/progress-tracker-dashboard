@@ -803,7 +803,8 @@ function taskBodyHtml(n) {
   // 現在の状況・問題点
   const cs = t.currentSummary && once(t.currentSummary) ? t.currentSummary : "";
   const blockers = (Array.isArray(t.blockers) ? t.blockers : []).filter(Boolean);
-  const statusHtml = cs || blockers.length ? sec("📌 現在の状況", `${cs ? `<p class="m-p">${esc(cs)}</p>` : ""}${blockers.length ? `<div class="m-sub">⚠ 問題点</div><ul class="m-list">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}`) : "";
+  const review = typeof t.needsReview === "string" && t.needsReview.trim() ? `<div class="m-review">⚠ 要確認: ${esc(t.needsReview)}</div>` : "";
+  const statusHtml = cs || blockers.length || review ? sec("📌 現在の状況", `${cs ? `<p class="m-p">${esc(cs)}</p>` : ""}${blockers.length ? `<div class="m-sub">⚠ 問題点</div><ul class="m-list">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}${review}`) : "";
 
   // 判断事項
   const qs = activeQuestions(t), openQs = qs.filter((q) => q.status !== "answered");
@@ -870,7 +871,15 @@ function taskBodyHtml(n) {
   if (t.content) techParts.push(`<div class="body">${esc(Array.isArray(t.content) ? t.content.map((c) => `・${typeof c === "string" ? c : JSON.stringify(c)}`).join("\n") : typeof t.content === "string" ? t.content : JSON.stringify(t.content))}</div>`);
   if (t.title && t.task && normTxt(t.task) !== normTxt(t.title) && !overview && once(t.task)) techParts.push(`<p class="m-p"><b>正式名称:</b> ${esc(t.task)}</p>`);
   const lg = t.legacy && typeof t.legacy === "object" ? Object.entries(t.legacy).filter(([k, v]) => !["savedAt", "by"].includes(k) && v) : [];
-  if (lg.length) techParts.push(`<details class="m-more"><summary>整理前の元の文章(${lg.length}項目)</summary>${lg.map(([k, v]) => `<div class="m-sub">${esc(k)}</div><div class="body">${esc(typeof v === "string" ? v : JSON.stringify(v, null, 1))}</div>`).join("")}</details>`);
+  if (lg.length) { // 元の値どうしが同じ文章なら2回目は「〜と同じ」とだけ出す
+    const shown = new Map();
+    techParts.push(`<details class="m-more"><summary>整理前の元の文章(${lg.length}項目)</summary>${lg.map(([k, v]) => {
+      const str = typeof v === "string" ? v : JSON.stringify(v, null, 1); const key = normTxt(str);
+      if (shown.has(key)) return `<div class="m-sub">${esc(k)}</div><p class="m-p muted">(${esc(shown.get(key))}と同じ)</p>`;
+      if (seen.has(key)) return `<div class="m-sub">${esc(k)}</div><p class="m-p muted">(上に表示している文章と同じ)</p>`;
+      shown.set(key, k); return `<div class="m-sub">${esc(k)}</div><div class="body">${esc(str)}</div>`;
+    }).join("")}</details>`);
+  }
 
   const links = [];
   if (n.repo && !["勉強", "ルーティン", "相談事項"].includes(n.repo) && /^[A-Za-z0-9._-]+$/.test(n.repo)) links.push(`<a href="https://github.com/gurii-gabreh/${esc(n.repo)}" target="_blank" rel="noopener">📦 ${esc(n.repo)}(GitHub)</a>`);

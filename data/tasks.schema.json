@@ -352,6 +352,10 @@
               "type": "string"
             }
           }
+        },
+        "needsReview": {
+          "type": "string",
+          "description": "記録だけでは意味が曖昧で整理できなかった点(要確認、PTD-191)"
         }
       }
     },
